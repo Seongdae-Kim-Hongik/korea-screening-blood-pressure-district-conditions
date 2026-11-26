@@ -1,5 +1,4 @@
 #  읽기만: 04_분석/HBP/{config,panel,panel_INFO,HM_best}_HBP_std3.*, results_std3/nb_HBP.graph. 쓰기: 04_분석/HBP/results_std3_extra2/
-#  사용(01_스크립트/): ST_GRAPH=... Rscript 88x_hbpx_extra2.R <GROUP>   GROUP = vp(D163) | bch(D145) | forced(D264) | log1p(B079b)
 suppressPackageStartupMessages({library(INLA);library(sf);library(spdep);library(jsonlite)})
 GROUP<-commandArgs(trailingOnly=TRUE)[1];stopifnot(!is.na(GROUP))
 TAG<-"HBP";SUF<-"_std3"
@@ -42,7 +41,6 @@ area_eff<-function(m,lab){sr<-m$summary.random$area[1:n,]
     P_gt1=sapply(1:n,function(i)1-inla.pmarginal(0,m$marginals.random$area[[i]])),stringsAsFactors=FALSE)}
 set.seed(20261126)
 
-## D163 — 분산 비 사후 구간(88h 점추정 복제 + 사후표본 1000)
 if(GROUP=="vp"){t0<-Sys.time()
   m<-fit(MAINV,config=TRUE,cpo=TRUE);LOG("main refit WAIC %.2f",m$waic$waic);save_fit("D163_main_refit_fixed",m,MAINV,DD,t0,"주모형 재적합(88h 와 같은 사양·config=TRUE)")
   X<-model.matrix(as.formula(paste("~",paste(bt(MAINV),collapse="+"))),DD);colnames(X)<-gsub("`","",colnames(X));Xc<-X[,-1,drop=FALSE]
@@ -68,12 +66,10 @@ if(GROUP=="vp"){t0<-Sys.time()
     draw_lo95=c(apply(RS[,nm],2,quantile,0.025),quantile(RS[,"tot"],0.025)),draw_hi95=c(apply(RS[,nm],2,quantile,0.975),quantile(RS[,"tot"],0.975)),n_draws=NS)
   write.csv(out,file.path(RES,"D163_variance_partition_CrI.csv"),row.names=FALSE);print(out);LOG("done %.1f min",as.numeric(difftime(Sys.time(),t0,units="mins")))}
 
-## D145 — 2019-24 행정 변경 시군구 제외(군위 2023 경북→대구, 부천 2024 일반구 부활): cases NA, 그래프 유지
 if(GROUP=="bch"){t0<-Sys.time();EXR<-c("대구시군위군","경기도부천시");stopifnot(all(EXR%in%DD$fbd_region))
   d<-DD;d$cases[d$fbd_region%in%EXR]<-NA;m<-fit(MAINV,data=d)
   save_fit("D145_excl_boundary_2019_24",m,MAINV,d,t0,"군위군(2023-07 경북→대구)·부천시(2024-01 일반구 부활) 6년 cases 결측 처리, 그래프·공변량 z 유지")}
 
-## D264 — 강제통제 5개만 vs 주모형(10+5): 지역효과(BYM2 총효과, log RR) 같은 척도 비교
 if(GROUP=="forced"){t0<-Sys.time()
   m1<-fit(MAINV);save_fit("D264_main_refit",m1,MAINV,DD,t0,"주모형 재적합");t0<-Sys.time()
   m0<-fit(FORCED);save_fit("D264_forced_only",m0,FORCED,DD,t0,"강제통제 5개만")
@@ -92,7 +88,6 @@ if(GROUP=="forced"){t0<-Sys.time()
     prec_area_forced=hp(m0,"^Precision for area"),prec_area_main=hp(m1,"^Precision for area"),phi_forced=hp(m0,"^Phi for area"),phi_main=hp(m1,"^Phi for area"))
   write.csv(out,file.path(RES,"D264_forced_vs_main_compare.csv"),row.names=FALSE);print(out);print(table(forced=c0,main=c1))}
 
-## B079b — 585j 정의: 주모형 연속 공변량 전부 raw → x<0 NA → log1p → NA 평균 대치 → z(scale)
 if(GROUP=="log1p"){t0<-Sys.time();d<-DD
   for(v in MAINV){x<-d[[paste0(v,"_raw")]];stopifnot(!is.null(x));x[x<0]<-NA;z<-log1p(x);z[is.na(z)]<-mean(z,na.rm=TRUE);d[[v]]<-as.numeric(scale(z))}
   m<-fit(MAINV,data=d);save_fit("B079b_all_log1p_z",m,MAINV,d,t0,"585j 규칙: 주모형 15변수 모두 log(x+1) 뒤 z(1 SD), RR 은 log1p 척도 1 SD 당")}

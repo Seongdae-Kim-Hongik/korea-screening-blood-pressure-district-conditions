@@ -28,6 +28,6 @@ others=[k for k in X0.columns if k not in('village_sport_fac_per100k','basic_liv
 for k in others: assert np.allclose(X[k].astype(float),X0s[k].astype(float),equal_nan=True),k
 os.makedirs(f'{W}/panel_correction/out',exist_ok=True)
 pd.DataFrame(rows).to_csv(f'{W}/panel_correction/out/changed_cells_HBP.csv',index=False,encoding='utf-8-sig')
-out=f'{W}/sk/02_패널/EXT_canonical_pool_HBP_261118.csv'   # 같은 이름(sets json extra_columns가 이 이름을 가리킴), v2 트리에만
+out=os.path.join(os.environ.get('ST_ROOT', '.'), '02_패널', 'EXT_canonical_pool_HBP_261118.csv')
 X.to_csv(out,index=False,encoding='utf-8-sig'); X.to_csv(f'{W}/panel_correction/out/EXT_canonical_pool_HBP_corrected.csv',index=False,encoding='utf-8-sig')
 assert sha(DB)==h0; print('v1 pool',sha(P1)[:12],'v2 pool',sha(out)[:12],'sqlite',h0[:12])

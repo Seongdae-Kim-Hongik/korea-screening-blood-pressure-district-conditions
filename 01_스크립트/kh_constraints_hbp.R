@@ -1,4 +1,3 @@
-# kh_constraints.R — 성분 인식 Knorr-Held II·III·IV 행렬·제약(2026-11-04, BRCA kh_repair/kh_constraints.R에서 일반화 이식; 원 검증: final_cc2/validation.json)
 # rankdef: II = n, III = cT, IV = n + c(T-1); 성분별 inla.scale.model. 단일 노드 성분은 중단.
 # Pure matrix construction; never fits a model. Spatial order = saved graph order.
 # time-major vectorization: st = (time - 1) * n + area.

@@ -43,13 +43,13 @@ def ref(k):   # Elsevier 번호형(저널 예시): A.B. Author, ..., Title, J. A
     return s + "." + (f" https://doi.org/{r['doi']}." if r.get("doi") else "")
 
 _PROT = re.compile(r"\d{7}-\d{6}-HR-\d{3}|\d{4}-\d{4}-\d{4}-\d{3}[\dX]|https?://\S+|10\.\d{4,}/\S+")
-def dashes(text):   # D171·D296: 숫자·로마숫자·서수 범위 하이픈 → en dash(IRB·ORCID·URL·DOI는 보호)
+def dashes(text):
     keep = []; t = _PROT.sub(lambda m: (keep.append(m.group(0)), f"\x00{len(keep)-1}\x00")[1], text)
-    t = re.sub(r"(?<=[\d%])-(?=\d)", "\u2013", t); t = re.sub(r"(?<=\bS\d)-(?=S\d)|(?<=\bS\d\d)-(?=S\d)", "\u2013", t); t = re.sub(r"\b(I|II|III|IV)-(I|II|III|IV)\b", "\\1\u2013\\2", t); t = re.sub(r"(\d+th)-(\d+th)", "\\1\u2013\\2", t); t = re.sub(r"\(([A-Z])-([A-Z])\)", "(\\1\u2013\\2)", t)   # r3 A D171: 패널 범위 (A-C) → en dash   # r2 A D171·D296: %-범위(32.0%-33.3%)·S8-S20 추가
+    t = re.sub(r"(?<=[\d%])-(?=\d)", "\u2013", t); t = re.sub(r"(?<=\bS\d)-(?=S\d)|(?<=\bS\d\d)-(?=S\d)", "\u2013", t); t = re.sub(r"\b(I|II|III|IV)-(I|II|III|IV)\b", "\\1\u2013\\2", t); t = re.sub(r"(\d+th)-(\d+th)", "\\1\u2013\\2", t); t = re.sub(r"\(([A-Z])-([A-Z])\)", "(\\1\u2013\\2)", t)
     return re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m.group(1))], t)
 class TX(JKMS):
     raw = False; table_bold = True
-    def __init__(self, *a, **k):   # E183: Normal 단일 행간(본문·초록·참고문헌만 더블), E179·E189: 줄번호 없음(Elsevier 자동 부여)
+    def __init__(self, *a, **k):
         super().__init__(*a, **k)
         from docx.enum.text import WD_LINE_SPACING
         self.doc.styles["Normal"].paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
@@ -58,17 +58,17 @@ class TX(JKMS):
     def _emit(self, p, text, sz=12, bold=False, italic=False):
         if not self.raw: text = re.sub(r"(^|[\s(])-(?=\d)", "\\1\u2212", dashes(text))
         r = super()._emit(p, text, sz, bold, italic)
-        for run in p.runs:   # 인용 번호 범위 [8-11] → [8–11](D171)
+        for run in p.runs:
             if run.text.startswith("[") and re.fullmatch(r"\[[\d, \-]+\]", run.text): run.text = run.text.replace("-", "\u2013")
         return r
-    HEAD_EXTRA = {}   # r2 A E192: 쪽 끝 고립 제목은 앞 간격만 늘려 다음 쪽으로(30b 2-1, keepNext·쪽 나눔 금지)
-    def head(self, text, level=1):   # E182·E186: 절 14 pt·앞 16 pt, 소절 12 pt·앞 12 pt, 단일 행간
+    HEAD_EXTRA = {}
+    def head(self, text, level=1):
         c = self.counting; self.counting = False; ex = self.HEAD_EXTRA.get(text, 0)
         if level == 1: p = self.para(text, sz=14, bold=True, double=False, before=16 + ex, after=4)
         elif level == 2: p = self.para(text, sz=12, bold=True, double=False, before=12 + ex, after=2)
         else: p = self.para(text, sz=12, italic=True, double=False, before=6, after=0)
         self.counting = c; return p
-    def decl_head(self, text):   # E186: 선언 헤딩 앞 24·뒤 6
+    def decl_head(self, text):
         c = self.counting; self.counting = False; p = self.para(text, sz=12, bold=True, double=False, before=24, after=6); self.counting = c; return p
     def landscape_section(self):
         s = super().landscape_section()
@@ -84,7 +84,7 @@ COVLAB = [("Physical activity", [("walking_rate", "Walking rate, % of adults"), 
           ("Deprivation and care reach", [("screening_uptake", "Screening uptake, % of invited"), ("im_specialists", "Internal medicine specialists per 100,000 residents"), ("basic_livelihood_rate", "Public assistance recipients per 100 residents")]),
           ("Fixed adjustments", [("urban_population_share", "Urban population share, % of residents"), ("physicians_per_1000", "Physicians per 1,000 residents"), ("sex_ratio", "Sex ratio, men per 100 women"), ("fiscal_independence", "Fiscal autonomy, %"), ("pop80_share", "Aged 80 years or older, % of residents")])]
 def short(lab): return re.sub(r", (% of (adults|residents|invited)|men per 100 women|%)$", "", lab)   # 표 2 라벨(단위 없이, 표 1과 같은 문자열 앞부분)
-def table1():   # r1 A2 B240b: 직접 연령표준화율 행(S22, 전국 N139 성×15연령, 표준 = 2019–24 전국 수검자), 조율 일치 assert
+def table1():
     import pandas as pd
     T = N["T1"]; cols = ["2019-2021", "2022-2024", "2019-2024"]
     S22 = pd.read_csv(os.path.join(MS, "..", "results_std3_extra", "S22_table1_rates.csv"), encoding="utf-8-sig").set_index("period")
@@ -100,7 +100,7 @@ def table1():   # r1 A2 B240b: 직접 연령표준화율 행(S22, 전국 N139 �
     foot = (f"N = {N['n_districts']} districts; {th(N['n_rows'])} district-years in 2019-2024. <sup>a</sup>National rate directly standardized for sex and 15 age groups to all examinees in 2019-2024. <sup>b</sup>Observed over expected examinees meeting the criterion (sex- and age-standardized), summed over the period. "
             "Means and SDs over district-years; survey rates are age-standardized Community Health Survey rates. Abbreviations: n, number; SD, standard deviation.")
     return ("Table 1. Elevated blood pressure at screening and district characteristics by period, Korea", ["Characteristic"] + cols, rows, foot)
-def table2():   # E082: 그림 2와 겹치는 열(KH·비교 결과)은 빼고 주모형 15항+부분집합 비율만(사양별 전체는 보충 표)
+def table2():
     rows = []; f = lambda x: f"{x[0]:.3f} ({x[1]:.3f}-{x[2]:.3f})" if x else "–"
     for g, vs in COVLAB:
         rows.append(["__H__", g])
@@ -118,7 +118,7 @@ FIGCAP = {
  1: "Elevated blood pressure at health screening across Korean districts. (A) Standardized ratio summed over 2019-2024; solid outlines, Getis-Ord Gi* hot spots; dashed outlines, cold spots (<i>P</i> < 0.05, exploratory, uncorrected). (B) National share of examinees meeting the criterion; the shaded band marks 2018 (partial table, excluded). (C) Median obesity, public assistance, public sports facilities, and population density by hot-spot, other, and cold-spot districts, relative to the highest group. Map lines delineate study areas and do not necessarily depict accepted national boundaries.",
  2: "Rate ratios per 1 standard deviation of 4 district characteristics across model specifications: principal model, Knorr-Held types II-IV (type I in Supplementary Table " + C.S("§struct§") + "), province-by-year effects, Spatial+, and the principal model refitted to treated and to newly suspected hypertension (comparison outcomes). Numbers give the rate ratio; horizontal lines show 95% credible intervals; filled markers, credible (interval excludes 1); open markers, interval includes 1; dotted vertical line, rate ratio = 1.",
 }
-def _fit(header, rows, avail, tiers=(10, 9.5, 9, 8.5, 8), pad=0.65, first_min=0.44, oneline=True):   # E126: 일반 공백만 끊음(NBSP 유지), E125: 첫 열 ≥44%, E131: 8 pt 미만 금지
+def _fit(header, rows, avail, tiers=(10, 9.5, 9, 8.5, 8), pad=0.65, first_min=0.44, oneline=True):
     import tablefit as TF
     data = [r for r in rows if r and r[0] not in ("__H__", "__SP__")]; ncol = len(header)
     sp = lambda c: [t for t in re.split(r" +", c) if t]
@@ -138,7 +138,7 @@ def _fit(header, rows, avail, tiers=(10, 9.5, 9, 8.5, 8), pad=0.65, first_min=0.
             k = (avail - 0.02) / sum(ws); ws = [w * k for w in ws]
             return fs, ws
     raise ValueError("표가 8 pt로도 폭에 안 들어감 — 가로 쪽 또는 열 분리")
-def put_table(J, t, fs=10, first_min=0.44, oneline=True):   # AJC: 표 각주는 표 밖 문단(3선 표 마지막 행 아래 가로줄 유지, check_docx_gate). E115b: 표 제목 앞 18 pt·뒤 4 pt, E182: 제목 11 pt, E162: 각주 10 pt 단일
+def put_table(J, t, fs=10, first_min=0.44, oneline=True):
     from docx.enum.text import WD_LINE_SPACING
     c = J.counting; J.counting = False
     sec = J.doc.sections[-1]; avail = (sec.page_width - sec.left_margin - sec.right_margin) / 360000
@@ -148,14 +148,14 @@ def put_table(J, t, fs=10, first_min=0.44, oneline=True):   # AJC: 표 각주는
     tp.paragraph_format.space_before = Pt(18); tp.paragraph_format.space_after = Pt(4); tp.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
     for r in tp.runs: r.font.size = Pt(11)
     tb = J.doc.tables[-1]
-    for row in tb.rows:   # E136: 그룹 경계 spacer 행(약 170 twips)
+    for row in tb.rows:
         if row.cells[0].text.strip() == "__SP__":
             for cc in row.cells:
                 cc.text = ""
                 for rr in cc.paragraphs[0].runs: rr.font.size = Pt(2)
                 cc.paragraphs[0].paragraph_format.line_spacing = Pt(2)
             trPr = row._tr.get_or_add_trPr(); h = OxmlElement("w:trHeight"); h.set(qn("w:val"), "170"); h.set(qn("w:hRule"), "exact"); trPr.append(h)
-    if not oneline:   # 긴 글 표: 데이터 칸 왼쪽 정렬(r2 A E133: 행간은 다른 표와 같은 글자 2배 exact)
+    if not oneline:
         from docx.enum.text import WD_ALIGN_PARAGRAPH
         for row in list(tb.rows)[1:]:
             for cc in row.cells:
@@ -166,7 +166,7 @@ def put_table(J, t, fs=10, first_min=0.44, oneline=True):   # AJC: 표 각주는
 from docx.oxml import OxmlElement
 
 def front(J, wc_line=None):
-    J.para(f"<b>{TITLE}</b>", sz=16, double=False, after=2)   # r2 A E197: 제목면 간격을 줄여 초록 전체를 1쪽에
+    J.para(f"<b>{TITLE}</b>", sz=16, double=False, after=2)
     J.para("Seongdae Kim<sup>a</sup>", sz=12, double=False, before=2); J.para(f"<sup>a</sup>{ADDRESS}", sz=9, double=False)
     J.para(f"<b>Corresponding author:</b> Seongdae Kim, PhD (address above). Email: {EMAIL}. <b>ORCID:</b> https://orcid.org/{ORCID}", sz=11, double=False, before=2)
     if wc_line: J.para(f"<b>Word count:</b> {wc_line}", sz=11, double=False, before=1)
@@ -174,7 +174,7 @@ def front(J, wc_line=None):
     c_ = J.counting; J.counting = False; J.para("<b>Abstract</b>", sz=14, double=False, before=3, after=0); J.counting = c_
     J.para(" ".join(f"<b>{h}:</b> {t}" for h, t in C.ABSTRACT), align="justify")
 DECL_ORDER = ("CRediT authorship contribution statement", "Declaration of competing interest", "Funding", "Ethical approval", "Data availability",
-              "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process", "Acknowledgments")   # D316: CRediT → COI → Funding → Ethical approval → Data availability → (AI·Acknowledgments 참고문헌 직전)
+              "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process", "Acknowledgments")
 def build(wc_line=None):
     J = TX(cite="bracket"); front(J, wc_line); J.counting = True
     J.head("1. Introduction", 1)
@@ -200,18 +200,18 @@ def build(wc_line=None):
     for h in DECL_ORDER: J.decl_head(h); J.para(TXT[h], align="justify")
     assert sorted(set(J.cites)) == KEYS, (set(J.cites) ^ set(KEYS))
     J.head("References", 1); J.raw = True; rl = []
-    for n, k in enumerate(J.cites, 1):   # 참고문헌 더블(E183), 제목 속 범위 en dash(D171), DOI 앞 줄바꿈(E156b)
+    for n, k in enumerate(J.cites, 1):
         s = dashes(f"[{n}] {ref(k)}"); rl.append(s)
         if " https://doi.org/" in s:
-            a_, d_ = s.split(" https://doi.org/", 1); p = J.para(a_); p.add_run(" ").add_break();   # r3 #14: 줄바꿈 앞 공백(텍스트 추출 시 DOI 붙음 방지)
+            a_, d_ = s.split(" https://doi.org/", 1); p = J.para(a_); p.add_run(" ").add_break();
             J._emit(p, "https://doi.org/" + d_, 12)
         else: J.para(s)
     J.raw = False
     J.head("Figure legends", 1)
-    for k in sorted(FIGCAP):   # E162: 범례 제목 11 pt 볼드·본문 10 pt·단일 행간
-        p = J.para(f"<b>Figure {k}.</b>", sz=11, double=False, before=14, align="justify"); J._emit(p, " " + FIGCAP[k], 10)   # E186: 범례 앞 14 pt
+    for k in sorted(FIGCAP):
+        p = J.para(f"<b>Figure {k}.</b>", sz=11, double=False, before=14, align="justify"); J._emit(p, " " + FIGCAP[k], 10)
     J.counting = False
-    J.page_break(); put_table(J, table1(), fs=9); J.page_break(); put_table(J, table2(), fs=9)   # r2 A E131·E182: 본문 표 9 pt
+    J.page_break(); put_table(J, table1(), fs=9); J.page_break(); put_table(J, table2(), fs=9)
     return J, rl
 ETHICS_DECL = "Reported in the Methods (section 2.4)."
 
@@ -229,7 +229,7 @@ def _sections(path):
     return s, i, j, k, f, " ".join(cells), tcells_dup
 def counts(path):   # AJC: 본문 전체(초록 제외)+참고문헌+범례. 제목면·초록은 빼고, Introduction부터 끝(표 제목·각주 포함)까지
     s, i, j, k, f, tc, tcd = _sections(path)
-    wc = lambda x: len(re.findall(r"\S+", x)); ws = lambda x: len([t for t in re.split(r"[\s\-–—/]+", x) if t])   # D383 엄격 집계: 하이픈·en dash·슬래시도 나눔, 병합 셀 1회
+    wc = lambda x: len(re.findall(r"\S+", x)); ws = lambda x: len([t for t in re.split(r"[\s\-–—/]+", x) if t])
     body = wc(s[i:j]); rest_text = wc(s[j:k]); refs = wc(s[k:f]); legends = wc(s[f:])
     return dict(body=body, perspectives_decl=rest_text, refs=refs, legends=legends, tables_all_cells=wc(tcd), total_ex_tables=body + rest_text + refs + legends,
                 total_incl_tables=body + rest_text + refs + legends + wc(tcd), strict_total=ws(s[i:]) + ws(tc))
@@ -245,13 +245,13 @@ if __name__ == "__main__":
     J, rl = build(f"{W0['total_incl_tables']:,} (text, references, legends, and tables; abstract {aw})"); J.doc_title = "Manuscript"; J.save(p); W = counts(p)
     assert W == W0, (W, W0)
     assert W["total_incl_tables"] <= 4900, W
-    assert W["strict_total"] <= 5000, W   # D383: 엄격 집계(하이픈·슬래시 분리)도 5,000 이하
+    assert W["strict_total"] <= 5000, W
     to_pdf(p)
-    from pypdf import PdfReader   # r2 A E192: 렌더 PDF에서 쪽 끝 고립 제목을 찾아 앞 간격을 늘려 다시 빌드(최대 4회)
+    from pypdf import PdfReader
     HEADS = {x for x in ["1. Introduction", "2. Methods", "3. Results", "4. Discussion", "5. Conclusions", "Clinical perspectives", "References", "Figure legends"]
              + [f"2.{i}. {x[0]}" for i, x in enumerate(C.METHODS, 1)] + [f"3.{i}. {x[0]}" for i, x in enumerate(C.RESULTS, 1)]
              + [f"4.{k}. {t[4:].strip()}" for k, t in enumerate([t for t in C.DISCUSSION if t.startswith("### ")], 1)]} | set(DECL_ORDER)
-    for it in range(8):   # r3 A2: 고립 제목 재빌드 최대 8회(4회에서 4.2가 남음)
+    for it in range(8):
         orph = [L[-1].strip() for pg in PdfReader(p[:-5] + ".pdf").pages for L in [[l for l in pg.extract_text().split("\n") if l.strip()]] if L and L[-1].strip() in HEADS]
         print("E192 고립 제목", it, orph)
         if not orph: break
@@ -260,9 +260,9 @@ if __name__ == "__main__":
     assert not orph, orph
     open(os.path.join(OUT, "wordcount_ajc.txt"), "w").write("".join(f"{k}={v}\n" for k, v in W.items()) + f"abstract_words={aw}\nrefs_n={len(KEYS)}\ntables=2\nfigures=2\ntitle_words={len(TITLE.split())}\n")
     open(os.path.join(OUT, "references.txt"), "w").write("\n".join(rl))
-    open(os.path.join(OUT, "portal_AI_statement.txt"), "w").write(AI_STATEMENT + "\n")   # r2 A D330: 포털 입력 문구도 같은 정의에서
+    open(os.path.join(OUT, "portal_AI_statement.txt"), "w").write(AI_STATEMENT + "\n")
     from docx import Document; from docx.shared import Cm; h = Document(); sec = h.sections[0]; sec.page_width, sec.page_height = Cm(21), Cm(29.7); sec.left_margin = sec.right_margin = sec.top_margin = sec.bottom_margin = Cm(2.54)
     h.styles["Normal"].font.name = "Times New Roman"; h.styles["Normal"].font.size = Pt(12)
-    for x in C.HIGHLIGHTS: h.add_paragraph(x, style="List Bullet")   # E300: 제목 문단 없이 불릿 4줄만(파일명이 Highlights)
+    for x in C.HIGHLIGHTS: h.add_paragraph(x, style="List Bullet")
     h.core_properties.author = "Seongdae Kim"; h.core_properties.title = "Highlights"; h.save(os.path.join(OUT, "Highlights.docx"))
     print(W, "| abstract", aw, "| refs", len(KEYS))

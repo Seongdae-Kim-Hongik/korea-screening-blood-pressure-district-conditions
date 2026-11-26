@@ -32,7 +32,7 @@ for k in (2, 3, 4):
     cells += [dict(rule="village", threshold=k, sigungu_cd=a, year=b, kind=c) for a, b, c in fl]
 V1 = pd.read_csv(f"{R0}/02_패널/EXT_canonical_pool_HBP_261118.csv", encoding="utf-8-sig", dtype={"sigungu_cd": str})
 C = pd.read_csv(f"{W}/panel_correction/out/EXT_canonical_pool_HBP_corrected.csv", encoding="utf-8-sig", dtype={"sigungu_cd": str})
-CAN = os.path.expandvars("$ST_GPT_DATASET") + "/00_재구축_원자료_GPT버전/원본수집_GPT버전/R_Studio/FBD_DATA_ZIP/통합자료_261030/01_공변량_229x2011_2024.csv"   # 정정 전 정본 통합자료(붕괴값 포함, 읽기만)
+CAN = os.path.expandvars("$ST_GPT_DATASET") + "/00_재구축_원자료_GPT버전/원본수집_GPT버전/R_Studio/FBD_DATA_ZIP/통합자료_261030/01_공변량_229x2011_2024.csv"
 CC = pd.read_csv(CAN, encoding="utf-8-sig", dtype={"sigungu_cd": str})
 bl = CC.pivot(index="sigungu_cd", columns="year", values="basic_livelihood_recipient_rate")
 cdmap = V1.drop_duplicates("sigungu_cd").set_index("sigungu_cd").fbd_region
@@ -45,7 +45,7 @@ for p in (0.10, 0.20, 0.33, 0.50):
                      overlap_with_original_S6_dev=np.nan, original_S6_dev_cells=np.nan,
                      note=f"정정 전 대비 v2(관측 복원) |변화|>0.005 칸 2021-23 = {int(((blv2[[2021,2022,2023]] - bl[[2021,2022,2023]]).abs() > 0.005).values.sum())}; 걸린 시군구: " + ",".join(sorted(set(str(cdmap.get(r, r)) for r, _ in idx)))))
     cells += [dict(rule="basic_livelihood", threshold=p, sigungu_cd=r, year=y, kind="붕괴") for r, y in idx]
-P = pd.read_csv(f"{W}/sk/04_분석/HBP/panel_HBP_std3.csv", encoding="utf-8-sig").sort_values(["fbd_region", "year"])
+P = pd.read_csv(f"{R}/04_분석/HBP/panel_HBP_std3.csv", encoding="utf-8-sig").sort_values(["fbd_region", "year"])
 MV = ["ext__walking_rate", "moderate_pa_rate", "ext__public_sport_fac_per100k", "ext__village_sport_fac_per100k", "obesity_rate", "ext__high_risk_drinking", "ext__smoking_rate", "ext__screening_uptake",
       "im_specialists_per_100k", "basic_livelihood_rate", "urban_population_share", "physicians_per_1000", "sex_ratio", "fiscal_independence", "pop80_share"]
 for k in (2, 3, 4, 5):

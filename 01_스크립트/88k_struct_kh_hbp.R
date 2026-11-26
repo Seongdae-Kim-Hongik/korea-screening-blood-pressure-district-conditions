@@ -1,4 +1,3 @@
-# 88k — (2026-10-21 공통판: TAG·FOCAL 환경변수, S20_panel_extra 없으면 건너뜀, 산출 S43_; 쓰는 그룹 nb·struct·kh·combine) 원본 88 — 정신질환(MENTAL, 주분석 판 std) 리뷰어 대비 민감도·보충 분석. 81 의 우도(NB)·강제통제·주 세트(S1_narrative_full)·prior·제약을 그대로 재사용.
 #  사용(01_스크립트/ 에서): Rscript 88_mental_sensitivity.R <GROUP>   GROUP = nb | struct | kh | conf | period | maps | combine
 #  입력(읽기만): 04_분석/MENTAL/{config,panel,panel_INFO,HM_best}_MENTAL_std.*, results_std/nb_MENTAL.graph, results_std/S9·S10, results_std/S20_panel_extra.csv(88a)
 #  산출(새 이름만): results_std/S43_part_<analysis>.csv(분석별) → combine: results_std/S43_sensitivity_IRR.csv(긴 형식) · S43_sensitivity_fit.csv
@@ -8,9 +7,9 @@
 #    period = 2020-21 제외·2015년 시작·경계변경 4곳 제외·boundary_flag 전체 제외·치매 제외 E(E_std_nondem)
 suppressPackageStartupMessages({library(INLA);library(sf);library(spdep);library(jsonlite);library(Matrix)})
 args<-commandArgs(trailingOnly=TRUE);GROUP<-args[1];stopifnot(!is.na(GROUP))
-TAG<-Sys.getenv("TAG",unset="MENTAL");FOCAL<-Sys.getenv("FOCAL",unset="walking_practice_rate");VER<-Sys.getenv("ST_VER",unset="std");SUF<-paste0("_",VER)   # _v 사본(2026-10-19): 판 인자화, 원본 88*.R 은 std 고정 그대로
+TAG<-Sys.getenv("TAG",unset="MENTAL");FOCAL<-Sys.getenv("FOCAL",unset="walking_practice_rate");VER<-Sys.getenv("ST_VER",unset="std");SUF<-paste0("_",VER)
 ROOT<-normalizePath(file.path(dirname(sub("--file=","",grep("--file=",commandArgs(),value=TRUE))),".."))
-source(file.path(ROOT,"01_스크립트","kh_constraints_hbp.R"))   # 2026-11-04 성분 인식 KH
+source(file.path(ROOT,"01_스크립트","kh_constraints_hbp.R"))
 SHP<-Sys.getenv("ST_SHP",file.path(normalizePath(file.path(dirname(sub("--file=","",grep("--file=",commandArgs(),value=TRUE))),"..")),"data","boundary","final.shp"))
 OUTD<-file.path(ROOT,"04_분석",TAG);RES<-file.path(OUTD,paste0("results",SUF));FIG<-file.path(OUTD,paste0("figs",SUF))
 inla.setOption(num.threads="1:1")
@@ -29,11 +28,11 @@ WIN<-INFO$windows
 G<-st_read(SHP,quiet=TRUE);G$region<-enc2utf8(G$region);n<-nrow(G)
 nb<-poly2nb(G,queen=TRUE);isl<-which(card(nb)==0);cen<-st_coordinates(st_centroid(st_geometry(G)))
 if(length(isl)){kn<-knearneigh(cen,k=1)$nn;for(i in isl){j<-kn[i,1];nb[[i]]<-sort(unique(c(nb[[i]][nb[[i]]>0],j)));nb[[j]]<-sort(unique(c(nb[[j]][nb[[j]]>0],i)))}}
-if(nzchar(Sys.getenv("ST_GRAPH"))){sg<-inla.read.graph(Sys.getenv("ST_GRAPH"));stopifnot(sg$n==nrow(G));for(i in seq_len(sg$n))nb[[i]]<-as.integer(sort(sg$nbs[[i]]));attr(nb,"sym")<-TRUE}   # 2026-11-04: ST_GRAPH 지정 시 외부 그래프(예 593 edge contact) 사용, 미지정이면 기존 queen+섬 규칙
+if(nzchar(Sys.getenv("ST_GRAPH"))){sg<-inla.read.graph(Sys.getenv("ST_GRAPH"));stopifnot(sg$n==nrow(G));for(i in seq_len(sg$n))nb[[i]]<-as.integer(sort(sg$nbs[[i]]));attr(nb,"sym")<-TRUE}
 g<-inla.read.graph(file.path(RES,sprintf("nb_%s.graph",TAG)));stopifnot(g$n==n,all(g$nnbs==card(nb)))
 DD<-DD[order(DD$year,match(DD$fbd_region,G$region)),];DD$area<-match(DD$fbd_region,G$region);Y0<-min(DD$year);DD$time<-DD$year-Y0+1;DD$yiid<-DD$time;DD$id<-seq_len(nrow(DD))
 pcU<-function(u=0.5,a=0.01,pu=0.5,pa=2/3)list(prec=list(prior="pc.prec",param=c(u,a)),phi=list(prior="pc",param=c(pu,pa)))
-pc<-pcU();pcp<-list(prec=list(prior="pc.prec",param=c(0.5,0.01)));if(nzchar(Sys.getenv("KH_INIT")))pcp$prec$initial<-as.numeric(Sys.getenv("KH_INIT"))   # 2026-11-05 HTN KH II Q 음수 assert 시 초기 로그정밀도 지정 재시도
+pc<-pcU();pcp<-list(prec=list(prior="pc.prec",param=c(0.5,0.01)));if(nzchar(Sys.getenv("KH_INIT")))pcp$prec$initial<-as.numeric(Sys.getenv("KH_INIT"))
 CF<-list(mean=0,prec=4,mean.intercept=0,prec.intercept=0.001)
 SPf<-function(gr="g",hyper="pc",extra="")sprintf("f(area,model='bym2',graph=%s,scale.model=TRUE,constr=TRUE,hyper=%s%s)",gr,hyper,extra)
 TI<-"f(time,model='rw1',scale.model=TRUE,hyper=pcp)";IT<-"f(yiid,model='iid',hyper=pcp)"
@@ -81,7 +80,7 @@ if(GROUP=="struct"){
 
 ## ───────── 3. Knorr-Held II·III·IV ─────────
 if(GROUP=="kh"){
-  khfit<-function(type,d) kh_fit_repaired(type,d,MAINV)   # 2026-11-04 성분 인식 제약(kh_constraints.R)
+  khfit<-function(type,d) kh_fit_repaired(type,d,MAINV)
   for(ty in c("II","III","IV")){an<-sprintf("KH_type%s",ty);if(done(an))next
     inla.setOption(inla.timeout=if(ty=="IV")5400 else 0)
     t0<-Sys.time();m<-khfit(ty,DD);note<-sprintf("Knorr-Held Type %s(BYM2+RW1+iid 위에 공간×시간 상호작용, 합 0 제약)",ty);d<-DD
@@ -92,10 +91,10 @@ if(GROUP=="kh"){
 
 
 if(GROUP=="kh4x"){
-  khfit<-function(type,d) kh_fit_repaired(type,d,MAINV)   # 2026-11-04 성분 인식 제약(kh_constraints.R)
+  khfit<-function(type,d) kh_fit_repaired(type,d,MAINV)
 
   ROBV<-{x<-read.csv(file.path(RES,"S7_multiverse_summary.csv"),stringsAsFactors=FALSE);x$cov[x$robust]}
-  khv<-function(vars,d) kh_fit_repaired("IV",d,vars)   # 2026-11-04 성분 인식 제약(kh_constraints.R)
+  khv<-function(vars,d) kh_fit_repaired("IV",d,vars)
   inla.setOption(inla.timeout=5400)
   SUB<-Sys.getenv("SUB","all")
   if(SUB%in%c("all","a")&&!done("KH4_bw_twoway")){d<-DD;BW<-character(0)
@@ -198,11 +197,11 @@ if(GROUP=="maps"){suppressPackageStartupMessages({library(ggplot2);library(dplyr
 if(GROUP=="review"){
   F50<-file.path(RES,"S50_resid_moran_by_spec.csv");F50p<-file.path(RES,"S50_parsimonious.csv");F50r<-file.path(RES,"S50_region_slopes.csv")
   OBSR<-G$region%in%unique(DD$fbd_region[!is.na(DD$cases)])
-  moran_obs<-function(x,regions){k<-!is.na(x);if(sum(k)<10)return(list(statistic=NA,p.value=NA));kk<-G$region%in%regions[k];nbk<-subset(nb,kk);lwk<-nb2listw(nbk,style="W",zero.policy=TRUE);moran.mc(x[k][match(G$region[kk],regions[k])],lwk,999,zero.policy=TRUE,alternative="two.sided")}   # 2026-11-18 잔차 Moran 양측 순열(음의 I=과평활도 잡음)
+  moran_obs<-function(x,regions){k<-!is.na(x);if(sum(k)<10)return(list(statistic=NA,p.value=NA));kk<-G$region%in%regions[k];nbk<-subset(nb,kk);lwk<-nb2listw(nbk,style="W",zero.policy=TRUE);moran.mc(x[k][match(G$region[kk],regions[k])],lwk,999,zero.policy=TRUE,alternative="two.sided")}
   rmoran<-function(m){mu<-m$summary.fitted.values$mean*DD$E;sz<-if(MAINFAM=="nbinomial")m$summary.hyperpar[grep("size",rownames(m$summary.hyperpar))[1],"mean"] else Inf
     pr<-(DD$cases-mu)/sqrt(mu+mu^2/sz);pra<-tapply(pr,DD$area,mean);set.seed(1);mm<-moran_obs(as.numeric(pra[as.character(which(OBSR))]),G$region[OBSR]);c(I=round(unname(mm$statistic),4),p=round(mm$p.value,4))}
   S7s<-read.csv(file.path(RES,"S7_multiverse_summary.csv"),stringsAsFactors=FALSE);ROBV<-S7s$cov[S7s$robust%in%c(TRUE,"TRUE","True")]
-  if(nzchar(Sys.getenv("ROBV_OVERRIDE")))ROBV<-strsplit(Sys.getenv("ROBV_OVERRIDE"),",")[[1]]   # 2026-11-08 IHD: 강건 변수 0개일 때 주모형 credible 변수로 간결 모형·권역 기울기(사후, 보고 시 명시)
+  if(nzchar(Sys.getenv("ROBV_OVERRIDE")))ROBV<-strsplit(Sys.getenv("ROBV_OVERRIDE"),",")[[1]]
   LOG("robust: %s",paste(ROBV,collapse=", "))
   specs<-list(principal=list(v=MAINV,sp=SPf()),forced_only=list(v=FORCED,sp=SPf()),parsimonious=list(v=unique(c(ROBV,FORCED)),sp=SPf()),
               no_spatial=list(v=MAINV,sp=""),iid_district=list(v=MAINV,sp="f(area,model='iid',hyper=pcp)"),icar_district=list(v=MAINV,sp="f(area,model='besag',graph=g,scale.model=TRUE,constr=TRUE,hyper=pcp)"),

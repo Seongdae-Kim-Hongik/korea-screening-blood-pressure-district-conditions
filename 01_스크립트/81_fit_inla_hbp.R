@@ -1,7 +1,5 @@
-#  바뀐 점(r1 B025·B027·B029·B180b·B180c): ① S7 워커(ST_MV_RANGE)는 그래프를 tempdir()/pid별 파일로 씀(공유 RES/nb_<TAG>.graph 동시 쓰기 없음)
 #  ② irr()가 행 이름을 지우고(unname) IRR·lo·hi NA 0을 stopifnot ③ 재시도 사다리 = 같은 설정 2회 → strategy=gaussian → gaussian+eb, 적합 객체에 attr(fallback) 0–3
 #  ④ S7 결과에 fallback 열. 결과 수치를 바꾸는 변경은 없음(①은 같은 그래프 내용, ②는 검사만, ③④는 실패 시에만 갈림). 실행하면 결과 폴더를 새 이름(ST_VER)으로 할 것.
-#  2026-10-19 반영: 미관측·연도별 결측 시군구 Moran NA 처리(moran_obs, 관측 지역 부분그래프) — _PATCH_NOTES.md
 #  모형: cases ~ offset(log E) + forced + set + f(area, bym2, PC) + f(time, rw1) + f(yiid, iid)  [+ f(id, iid) Type I 민감도]
 #  단계(각 CSV 저장, 있으면 건너뜀): S1 우도 선택 → S2 세트 비교·선정(rules) → S3 주모형·음성대조·공간 RR·잔차 Moran
 #          → S4 창별 재적합 + 창×변수 상호작용 → S5 COVID 전후 → S6 연도별 Moran → S7 다중우주 → S9 Type I 민감도
@@ -11,7 +9,7 @@ ROOT<-normalizePath(file.path(dirname(sub("--file=","",grep("--file=",commandArg
 SHP<-Sys.getenv("ST_SHP",file.path(normalizePath(file.path(dirname(sub("--file=","",grep("--file=",commandArgs(),value=TRUE))),"..")),"data","boundary","final.shp"))
 VER<-Sys.getenv("ST_VER",unset="");SUF<-if(nzchar(VER))paste0("_",VER) else ""   # 버전 분기
 OUTD<-file.path(ROOT,"04_분석",TAG);RES<-file.path(OUTD,paste0("results",SUF));dir.create(RES,showWarnings=FALSE)
-NT<-as.integer(Sys.getenv("ST_THREADS",unset="1"));inla.setOption(num.threads=sprintf("%d:1",NT))   # 2026-10-19 실측: 2스레드면 같은 모형 WAIC가 ±50 요동(phi 0.84~0.99) → 1스레드(±4)로 고정, 세트 비교 재현성 확보
+NT<-as.integer(Sys.getenv("ST_THREADS",unset="1"));inla.setOption(num.threads=sprintf("%d:1",NT))
 S<-fromJSON(file.path(OUTD,sprintf("config_%s%s.json",TAG,SUF)),simplifyVector=TRUE);RU<-S$rules   # 80이 정규화해 저장한 설정(sets json 원본은 _st_config가 해석)
 INFO<-fromJSON(file.path(OUTD,sprintf("panel_INFO_%s%s.json",TAG,SUF)))
 META<-read.csv(file.path(OUTD,sprintf("panel_META_%s%s.csv",TAG,SUF)),fileEncoding="UTF-8-BOM",stringsAsFactors=FALSE)
@@ -30,12 +28,12 @@ LOG<-function(...)cat(sprintf("[81 %s] ",format(Sys.time(),"%H:%M:%S")),sprintf(
 ## ── 이웃행렬: queen 인접, 고립 폴리곤은 최근접 1개 연결(대칭화) ──
 G<-st_read(SHP,quiet=TRUE);G$region<-enc2utf8(G$region)
 stopifnot(all(unique(DD$fbd_region)%in%G$region));OBSR<-G$region%in%unique(DD$fbd_region)   # 미관측 시군구(outcome 전 연도 결측)는 그래프에 남기고 모형에서는 자료 없음
-GF<-if(nzchar(Sys.getenv("ST_MV_RANGE")))file.path(tempdir(),sprintf("nb_%s_%d.graph",TAG,Sys.getpid())) else file.path(RES,sprintf("nb_%s.graph",TAG));   # r1 B025: 워커는 pid별 임시 그래프
+GF<-if(nzchar(Sys.getenv("ST_MV_RANGE")))file.path(tempdir(),sprintf("nb_%s_%d.graph",TAG,Sys.getpid())) else file.path(RES,sprintf("nb_%s.graph",TAG));
 NBF<-file.path(RES,sprintf("nb_%s_summary.csv",TAG))
 nb<-poly2nb(G,queen=TRUE);isl<-which(card(nb)==0)
 if(length(isl)){cen<-st_coordinates(st_centroid(st_geometry(G)));kn<-knearneigh(cen,k=1)$nn
   for(i in isl){j<-kn[i,1];nb[[i]]<-sort(unique(c(nb[[i]][nb[[i]]>0],j)));nb[[j]]<-sort(unique(c(nb[[j]][nb[[j]]>0],i)))}}
-if(nzchar(Sys.getenv("ST_GRAPH"))){sg<-inla.read.graph(Sys.getenv("ST_GRAPH"));stopifnot(sg$n==nrow(G));for(i in seq_len(sg$n))nb[[i]]<-as.integer(sort(sg$nbs[[i]]));attr(nb,"sym")<-TRUE}   # 2026-11-04: ST_GRAPH 지정 시 외부 그래프(예 593 edge contact) 사용, 미지정이면 기존 queen+섬 규칙
+if(nzchar(Sys.getenv("ST_GRAPH"))){sg<-inla.read.graph(Sys.getenv("ST_GRAPH"));stopifnot(sg$n==nrow(G));for(i in seq_len(sg$n))nb[[i]]<-as.integer(sort(sg$nbs[[i]]));attr(nb,"sym")<-TRUE}
 stopifnot(all(card(nb)>0));nb2INLA(GF,nb);g<-inla.read.graph(GF);lw<-nb2listw(nb,style="W",zero.policy=TRUE)
 nbo<-subset(nb,OBSR);lwo<-nb2listw(nbo,style="W",zero.policy=TRUE);GO<-G$region[OBSR]   # Moran용: 관측 시군구만
 moran_obs<-function(x,regions,alt="greater"){k<-!is.na(x);if(sum(k)<10)return(list(statistic=NA,p.value=NA,expected_I=NA));kk<-G$region%in%regions[k];nbk<-subset(nb,kk);lwk<-nb2listw(nbk,style="W",zero.policy=TRUE);mm<-moran.mc(x[k][match(G$region[kk],regions[k])],lwk,999,zero.policy=TRUE,alternative=alt);mm$expected_I<- -1/(sum(kk)-1);mm}   # METS 패치: NA 지역 제외 부분그래프 Moran
@@ -52,13 +50,13 @@ fitf<-function(vars,fam,data=DD,cpo=TRUE,typeI=FALSE,extra=character(0),re=TRUE,
   rhs<-c("1",bt(vars),extra,if(re)c(SP,TI,IT),if(typeI)ST1);form<-as.formula(paste("cases ~",paste(rhs,collapse="+")))
   ci<-if(identical(robust,"gaussian"))list(control.vb=list(emergency=50),strategy="gaussian") else if(isTRUE(robust))list(control.vb=list(emergency=50),int.strategy="eb",strategy="gaussian") else list(control.vb=list(emergency=50))
   inla(form,family=fam,data=data,E=data[[ecol]],control.fixed=CF,control.compute=list(dic=TRUE,waic=TRUE,cpo=cpo,config=FALSE),control.inla=ci,verbose=FALSE)}
-safefit<-function(...){   # r1 B180b: 같은 설정 2회 → gaussian → gaussian+eb, attr(fallback)=0..3
+safefit<-function(...){
   tries<-list(function()fitf(...),function()fitf(...),function()fitf(...,robust="gaussian"),function()fitf(...,robust=TRUE))
   for(k in seq_along(tries)){m<-tryCatch(tries[[k]](),error=function(e){message(sprintf("  ✗ fit try %d failed: %s",k,conditionMessage(e)));NULL});if(!is.null(m)){attr(m,"fallback")<-k-1L;return(m)}}
   NULL}
 irr<-function(m,v){r<-m$summary.fixed[v,,drop=FALSE];o<-data.frame(cov=v,IRR=round(exp(r$mean),3),lo=round(exp(r$`0.025quant`),3),hi=round(exp(r$`0.975quant`),3),
   P_gt1=round(1-INLA::inla.pmarginal(0,m$marginals.fixed[[v]]),3),cred=unname(r$`0.025quant`>0|r$`0.975quant`<0),stringsAsFactors=FALSE)
-  rownames(o)<-NULL;stopifnot(!anyNA(o$IRR),!anyNA(o$lo),!anyNA(o$hi));o}   # r1 B027
+  rownames(o)<-NULL;stopifnot(!anyNA(o$IRR),!anyNA(o$lo),!anyNA(o$hi));o}
 fitstat<-function(m,fam){cp<-m$cpo$cpo;data.frame(family=fam,WAIC=round(m$waic$waic,1),DIC=round(m$dic$dic,1),LCPO=round(-mean(log(cp[is.finite(cp)&cp>0])),4),cpo_fail=sum(m$cpo$failure>0,na.rm=TRUE),
   phi=round(if("Phi for area"%in%rownames(m$summary.hyperpar))m$summary.hyperpar["Phi for area","mean"] else NA,3),
   size=round(if(any(grepl("size",rownames(m$summary.hyperpar))))m$summary.hyperpar[grep("size",rownames(m$summary.hyperpar))[1],"mean"] else NA,3))}
@@ -108,7 +106,6 @@ if(!all(file.exists(F3,F3f,F3n,F6,F8))){
   agg<-aggregate(cbind(cases,E)~fbd_region,DD,sum);rr$SIR_obs<-round((agg$cases/agg$E)[match(rr$fbd_region,agg$fbd_region)],3)
   write.csv(rr,F6,row.names=FALSE)
   ye<-m$summary.random$time;write.csv(data.frame(year=Y0+ye$ID-1,rw1_mean=round(ye$mean,4),lo=round(ye$`0.025quant`,4),hi=round(ye$`0.975quant`,4)),F3y,row.names=FALSE)
-  # 잔차 Moran(적합값 기준 Pearson, 시군구 평균) — 2026-11-18 양측 순열 검정(음의 I=과평활도 잡음, UROP 말라리아 교훈), 관측 log SIR은 한쪽(greater) 유지
   mu<-m$summary.fitted.values$mean*DD$E;sz<-if(MAINFAM=="nbinomial")m$summary.hyperpar[grep("size",rownames(m$summary.hyperpar))[1],"mean"] else Inf
   pr<-(DD$cases-mu)/sqrt(mu+mu^2/sz);pra<-tapply(pr,DD$area,mean);set.seed(1)
   mr<-moran_obs(as.numeric(pra[as.character(which(OBSR))]),GO,alt="two.sided");mo<-moran_obs(log(agg$cases/agg$E)[match(GO,agg$fbd_region)],GO)
@@ -164,7 +161,7 @@ if(!file.exists(F7)){set.seed(20261019);POOL<-CAND;inla.setOption(inla.timeout=6
   if(nzchar(RNG)){ab<-as.integer(strsplit(RNG,"-")[[1]]);SPSEL<-ab[1]:ab[2];F7r<-file.path(RES,sprintf("S7_multiverse_results_part_%d_%d.csv",ab[1],ab[2]));LOG("S7 worker range %d-%d",ab[1],ab[2])}
   sp<-read.csv(F7s,stringsAsFactors=FALSE);mv<-if(file.exists(F7r))read.csv(F7r,stringsAsFactors=FALSE) else NULL;t0<-Sys.time()
   for(i in sp$spec){if(!is.null(SPSEL)&&!(i%in%SPSEL))next;if(!is.null(mv)&&i%in%mv$spec)next;vv<-strsplit(sp$vars[sp$spec==i],"\\|")[[1]];m<-safefit(c(vv,FORCED),MAINFAM,cpo=FALSE);if(is.null(m)){LOG("S7 spec %d skipped (fit failed/timeout)",i);next}
-    r<-do.call(rbind,lapply(vv,function(v)irr(m,v)));r$spec<-i;r$nvar<-length(vv);r$fallback<-if(is.null(attr(m,"fallback")))NA_integer_ else attr(m,"fallback");   # r1 B180c
+    r<-do.call(rbind,lapply(vv,function(v)irr(m,v)));r$spec<-i;r$nvar<-length(vv);r$fallback<-if(is.null(attr(m,"fallback")))NA_integer_ else attr(m,"fallback");
     mv<-rbind(mv,r);if(i%%10==0){write.csv(mv,F7r,row.names=FALSE);LOG("S7 spec %d/%d · %.1f min elapsed",i,nrow(sp),as.numeric(difftime(Sys.time(),t0,units="mins")))}}
   write.csv(mv,F7r,row.names=FALSE);inla.setOption(inla.timeout=0)
   if(!is.null(SPSEL)){LOG("S7 worker %s done (%d specs)",RNG,length(unique(mv$spec)));quit(save="no",status=0)}

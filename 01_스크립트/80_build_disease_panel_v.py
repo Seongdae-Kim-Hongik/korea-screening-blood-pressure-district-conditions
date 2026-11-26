@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# 80_v — (사본 2026-10-19: sets json extra_columns 로 02_패널 파일 열 병합; 나머지 원본과 동일) 질환 패널 생성 (시군구×연도, 2011~2024). 사용: python3 80_build_disease_panel.py <TAG>
 #  입력: 02_패널/MASTER_시군구_연도_wide.parquet, 04_분석/<TAG>/sets_<TAG>.json(+hypothesis_table_<TAG>.csv) → _st_config.load_config 로 정규화, 지도 final.shp(면적)
 #  처리: outcome·population·forced·세트·음성대조 변수 추출 → transform(per100k/per1k/pct_of_pop/pct_of_area/log/log1p/none)
 #        → 결측 대치(시군구 내 앞뒤 연도 선형 보간 → 시군구 평균 → 연도 전국 평균; 건수 기록) → z 표준화(전체 풀링, per 1 SD)
@@ -18,13 +17,11 @@ OFFC = C.get("offset_column", "population"); OFFS = C.get("offset_sensitivity");
 
 M = pd.read_parquet(os.path.join(ROOT, "02_패널", "MASTER_시군구_연도_wide.parquet"))
 M.columns = [NFC(c) for c in M.columns]
-# ── (_v 사본, 2026-10-19 R14) 외부 공변량 병합: sets json "extra_columns" = {"<마스터식 열 이름>": ["<02_패널 파일>", "<원본 열>"]} → M 에 (year, fbd_region) 병합 ──
 _EXT = json.load(open(os.path.join(OUT, f"sets_{TAG}{SUF}.json"), encoding="utf-8")).get("extra_columns") or {}
 for _nc, (_f, _c) in _EXT.items():
     _X = pd.read_csv(os.path.join(ROOT, "02_패널", _f), encoding="utf-8-sig")[["year", "fbd_region", _c]].rename(columns={_c: NFC(_nc)}); _X["fbd_region"] = _X.fbd_region.map(NFC)
     _n = len(M); M["fbd_region"] = M.fbd_region.map(NFC); M = M.merge(_X, on=["year", "fbd_region"], how="left", validate="many_to_one"); assert len(M) == _n
     print(f"[80v] 외부 열 병합 {NFC(_nc)} ← 02_패널/{_f}:{_c} (2011-24 비결측 {int(M.loc[(M.year >= 2011) & (M.year <= 2024), NFC(_nc)].notna().sum())}행)")
-# ── (2026-11-04) 인구 교정: sets json "population_override" = [{"year":Y,"fbd_region":R,"population":N,"source":"..."}] → M.population 대체(원 값 출력) ──
 for _o in (json.load(open(os.path.join(OUT, f"sets_{TAG}{SUF}.json"), encoding="utf-8")).get("population_override") or []):
     _m = (M.year == int(_o["year"])) & (M.fbd_region.map(NFC) == NFC(_o["fbd_region"])); assert _m.sum() == 1, _o
     print(f"[80v] 인구 교정 {_o['year']} {_o['fbd_region']}: {M.loc[_m, 'population'].iloc[0]:,.0f} → {_o['population']:,} ({_o.get('source','')})"); M.loc[_m, "population"] = float(_o["population"])

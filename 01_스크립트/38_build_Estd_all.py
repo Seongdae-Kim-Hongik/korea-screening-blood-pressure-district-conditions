@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# 38 — 9개 질환 시군구 간접 연령표준화 기대건수 E_std (36·37 일반화, 공간 선별 std 재판정용, 2026-10-19)
 #  ① 298분류 → 질환 매핑: KOSIS 298분류 명칭(축 15350AF5) + 건강보험통계 「298 질병분류참조표」(00_원천/NHIS_전국_질병분류_연령/2019·2020 .hwp, 코드별 ICD 범위)
 #     → 코드의 ICD 범위가 질환 정의 범위 안에 완전히 들어가면 포함, 일부만 겹치면 '부분 겹침'으로 표시·제외(판단 근거 열에 기록)
 #     → 04_분석/00_298코드_질환매핑.csv
@@ -22,7 +21,7 @@ spec = importlib.util.spec_from_file_location("m36", os.path.join(HERE, "36_buil
 spec40 = importlib.util.spec_from_file_location("m40", os.path.join(HERE, "40_region_crosswalk.py")); m40 = importlib.util.module_from_spec(spec40); spec40.loader.exec_module(m40)
 NFC = m36.NFC; AGES = m36.AGES
 SRC = os.path.join(ROOT, "00_원천", "NHIS_전국_질병분류_연령")
-FBDZIP = os.environ.get("ST_FBDZIP") or os.path.expandvars("$ST_DATA_ROOT") + "/기타/R_Studio/FBD_DATA_ZIP"   # 2026-11-04: ST_FBDZIP=교정 사본 폴더(창원 2023 2022값 복사 결함, BRCA population_final_audit/raw_corrected)
+FBDZIP = os.environ.get("ST_FBDZIP") or os.path.expandvars("$ST_DATA_ROOT") + "/기타/R_Studio/FBD_DATA_ZIP"
 TAGS = ["PERIO", "INFECT", "ARTH", "HTN", "MENTAL", "DM", "LIVER", "BRCA", "GCA"]
 DEF = {  # 질환 정의 ICD 범위(포함 구간 목록) — 건보 주요질환 정의
     "PERIO": [("K00", "K01"), ("K03", "K08")], "INFECT": [("A00", "B99")], "ARTH": [("M00", "M19"), ("M22", "M25")], "HTN": [("I10", "I15")],

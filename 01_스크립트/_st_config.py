@@ -1,6 +1,5 @@
 # _st_config — 질환 설정(sets_<TAG>.json + hypothesis_table_<TAG>.csv) 정규화. 80·82가 공용으로 씀.
 #  두 가지 json 스키마를 모두 받는다: (a) 파이프라인 초안형(variable_key + hypothesis_table source_column/transform/label_en/label_ko)
-#  (b) 문헌 에이전트형(마스터 열 이름을 키로 쓰고 json "transform" 사전, rules.main_model_note/vif_drop/multiverse_specs)
 #  산출(80이 저장): 04_분석/<TAG>/config_<TAG>.json — forced/candidates/negatives/sets(내부 키), vars(key→column·transform·label), rules(정규화)
 import os, re, json, unicodedata
 import pandas as pd
@@ -45,10 +44,10 @@ def load_config(TAG):
     forced = [NFC(v) for v in S["forced"]]; neg = [NFC(v) for v in S.get("negative_controls", [])]
     sets = {k: [NFC(v) for v in vs] for k, vs in S["sets"].items() if not k.upper().startswith("REF_")}   # REF_* 는 기준모형(81이 따로 적합)
     OBES = "kchs__DT_H_OBE_OBE__SR"; sens_sets = []; sens_only = []
-    if TAG != "METS" and "S1_narrative_full" in sets and OBES not in sets["S1_narrative_full"]:   # PLAN R2(2026-10-19): 민감도 세트 S1b = S1 + KCHS 비만율, 주모형 선정 후보 제외
+    if TAG != "METS" and "S1_narrative_full" in sets and OBES not in sets["S1_narrative_full"]:
         sets["S1b_obesity_sensitivity"] = sets["S1_narrative_full"] + [OBES]; sens_sets.append("S1b_obesity_sensitivity")
         if not any(OBES in vs for k, vs in sets.items() if k not in sens_sets): sens_only.append(OBES)
-    for _v in (S.get("sensitivity_only_extra") or []):   # 2026-11-06: sets json "sensitivity_only_extra" = 주모형 밖 민감도 전용 변수(예 관외진료 비율, 88k review access)
+    for _v in (S.get("sensitivity_only_extra") or []):
         if NFC(_v) not in sens_only: sens_only.append(NFC(_v))
     cand = []
     for sn, vs in sets.items():

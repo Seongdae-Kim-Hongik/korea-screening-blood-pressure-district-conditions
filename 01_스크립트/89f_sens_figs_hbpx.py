@@ -12,7 +12,6 @@ LAB = {"ext__walking_rate": "Walking practice", "moderate_pa_rate": "Moderate PA
        "obesity_rate": "Obesity", "ext__high_risk_drinking": "High-risk drinking", "ext__smoking_rate": "Smoking", "ext__screening_uptake": "Screening uptake", "im_specialists_per_100k": "IM specialists", "basic_livelihood_rate": "Basic-livelihood recipients"}
 FOC = ["ext__public_sport_fac_per100k", "obesity_rate", "basic_livelihood_rate"]
 MAIN = pd.read_csv(f"{R}/S3_main_IRR.csv").set_index("cov")
-# ── 1. 관측·적합·잔차 지도(E084) ──
 F = pd.read_csv(f"{R}/S20_fitted_main.csv"); F["fbd_region"] = F.fbd_region.map(NFC); F["mu"] = F.fitted_RR * F.E
 def agg(x): a = x.groupby("fbd_region")[["cases", "E", "mu"]].sum(); a["SIR_obs"] = a.cases / a.E; a["RR_fit"] = a.mu / a.E; a["resid"] = a.cases / a.mu; return a
 G = gpd.read_file(os.environ.get("ST_SHP", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "boundary", "final.shp"))); G["region"] = G.region.map(NFC)
@@ -28,7 +27,6 @@ for i, (nm, _) in enumerate(PER):
         ax = axs[i, j]; a.plot(column=col, ax=ax, cmap="RdBu_r", norm=TwoSlopeNorm(1, 1 - lim, 1 + lim), linewidth=0.1, edgecolor="grey", legend=True, legend_kwds={"shrink": 0.6})
         ax.set_axis_off(); ax.set_title(f"{ttl}\n{nm}", fontsize=8)
 plt.tight_layout(); fig.savefig(f"{O}/HBP_S_obs_fit_resid_map.png", dpi=300, facecolor="white"); plt.close(fig)
-# ── 2. 음성대조(B195) ──
 NC = pd.read_csv(f"{R}/S3_negcontrol.csv"); ND = pd.read_csv(f"{R}/S41_nco_detail.csv"); RD = pd.read_csv(f"{RX}/S43_part_negctl_road.csv")
 rows = [("Exposure: " + r.label_en, r.IRR, r.lo, r.hi, r.cred) for r in NC.itertuples()]
 rd = RD[RD["cov"] == "road_pavement_rate"].iloc[0]; rows.append(("Exposure: road pavement rate (added)", rd.IRR, rd.lo, rd.hi, bool(rd.cred)))

@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-#  정본 통합자료(통합자료_261030/01_공변량_229x2011_2024.csv)
-#   im_specialists_per100k = 내과 전문의 ÷ 정본 인구 × 10만 — 가능 요인(공급)
 #   tertiary_educated_share= 대졸 이상 비율(%) — 소인(교육; 인구총조사 사이 보간·2020 이후 고정)
 #   unmet_need_rate        = KCHS 연간 미충족의료율(병의원) SR, 2011-18 DT_NECE_NOTTREAT + 2019-24 DT_117075_NECE_NTR02 이어 붙임(표 교체, 지표명 동일)
 #  산출: 02_패널/EXT_canonical_pool_LIPT_261111.csv

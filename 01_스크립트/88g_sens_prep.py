@@ -50,7 +50,7 @@ for line in L[1:]:
     if len(t) >= 2:
         i = int(t[0]) - 1
         for j in t[2:]: A[i, int(j) - 1] = 1
-A = np.maximum(A, A.T); Lap = np.diag(A.sum(1)) - A; w, V = np.linalg.eigh(Lap); K = int(round(0.1 * n)); C0 = int((w < 1e-8).sum()); Bk = V[:, C0:C0 + K]   # 2026-11-04: 연결성분 c개면 영고유값 c개를 모두 건너뜀(BRCA cc2 Spatial+와 같은 정의; 이전엔 첫 1개만 건너뛰어 성분 지시 벡터가 섞임)
+A = np.maximum(A, A.T); Lap = np.diag(A.sum(1)) - A; w, V = np.linalg.eigh(Lap); K = int(round(0.1 * n)); C0 = int((w < 1e-8).sum()); Bk = V[:, C0:C0 + K]
 print(f"Spatial+: components(zero eigenvalues) {C0}, K {K}, eigen range {w[C0]:.4f}-{w[C0+K-1]:.4f}")
 area = dict(zip(s6.fbd_region, s6.area)); idx = P.fbd_region.map(area).values - 1; Ba = np.column_stack([np.ones(len(P)), Bk[idx]])
 X = key.copy()

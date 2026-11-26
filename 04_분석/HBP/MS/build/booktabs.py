@@ -1,6 +1,5 @@
 #  위선 sz6 + 머리행 아래선 sz4 + 마지막 행 아래선 sz6(셀 수준), 세로줄·행간선·음영·표 스타일 없음,
 #  고정 레이아웃, 표 폭 = 그 표가 속한 섹션의 사용 폭(gridCol 비례 확대·축소, tcW는 gridSpan 고려).
-#  2026-10-21 SPPE ESM_2가 'Table Grid'(격자선)로 나간 사고 뒤 도입.
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 

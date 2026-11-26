@@ -1,4 +1,3 @@
-#  r1(11/26): ③ 줄번호 lnNumType 제거(E179·E189·E249, Elsevier 자동 부여) ④ tblPr 자식 스키마 순서·tblLayout 중복 제거(E118·E124·E296) ⑤ 표 수준 top/bottom = nil(셀 수준 3선만, E110) ⑥ 표 셀 좌우 여백 40 twips(E128). 본문 글자는 바꾸지 않음(전후 텍스트 동일 assert, E118).
 import re, sys, zipfile, shutil
 from lxml import etree
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"; q = lambda t: f"{{{W}}}{t}"

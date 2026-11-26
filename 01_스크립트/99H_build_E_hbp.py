@@ -53,7 +53,6 @@ for y in YEARS:
         for s in SEXES:
             a = g.set_index("연령별")[s]
             if pd.isna(a.get("계", np.nan)): continue
-            # r1 A197(11/26): fillna(0)은 85+ 세부 4구간(85-89·90-94·95-99·100+) 합산용 — 원표 빈칸인 구간만 0(빈칸 사유는 원표 미확인). 4구간 모두 빈 블록은 금지(assert).
             #  실측(results_gate/r1_261126/A197_99H_OLD85_fillna_점검.csv): 채운 칸 2013 6·2014 5·2017 4, 주 기간 2019–2024 0칸, 4구간 모두 빈 블록 0.
             assert a.reindex(OLD85).notna().any(), ("85+ 4구간 모두 결측", y, nm, s)
             f = a.reindex(FIVE); o = a.reindex(OLD85).fillna(0); assert f.notna().all(), (y, nm, s)
@@ -93,7 +92,7 @@ B = pd.read_csv(os.path.join(SRC, "DT_35007_N139_national_long.csv"), encoding="
 B["band"] = B.age.map(nb_band); B = B[B.band.notna()]
 assert B.band.nunique() == 15, B.band.unique()
 EXm = B[B.grp == "수검자수"].set_index(["year", "sex", "band"]).value.unstack()[BANDS16]
-_NUM0 = B[B.grp == "높은혈압"].set_index(["year", "sex", "band"]).value.unstack()[BANDS16]   # r1 A197: 전국 분자 빈칸 = 2018 여자 19세 이하 1칸뿐(수검자 15명, 2018은 분석 제외 연도)
+_NUM0 = B[B.grp == "높은혈압"].set_index(["year", "sex", "band"]).value.unstack()[BANDS16]
 assert int(_NUM0.loc[[y for y in _NUM0.index.get_level_values(0).unique() if y != 2018]].isna().sum().sum()) == 0, "2018 밖 전국 분자 빈칸"
 NUM = _NUM0.fillna(0); RATE = NUM / EXm.loc[NUM.index]; UPm = EXm / NATPOP16.loc[EXm.index]
 FILLLOG = []; col = "chk__대사_높은혈압_인원"

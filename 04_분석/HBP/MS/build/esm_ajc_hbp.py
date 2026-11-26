@@ -2,7 +2,7 @@ import os, json, re
 import pandas as pd
 from build_ajc_hbp import TX, put_table, OUT, N, to_pdf, TITLE, th
 import content_ajc_hbp as C
-HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.abspath(os.path.join(HERE, "..", "..")); from rroot_hbp import ap as _ap, RESULTS_ROOT as _RR; RS = _ap("results_std3")   # v3 정본 읽기 경로(11/26)
+HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.abspath(os.path.join(HERE, "..", "..")); from rroot_hbp import ap as _ap, RESULTS_ROOT as _RR; RS = _ap("results_std3")
 VARS = {"walking_rate": "ext__walking_rate", "moderate_pa_rate": "moderate_pa_rate", "public_sport_fac": "ext__public_sport_fac_per100k", "village_sport_fac": "ext__village_sport_fac_per100k",
         "obesity_rate": "obesity_rate", "high_risk_drinking": "ext__high_risk_drinking", "smoking_rate": "ext__smoking_rate", "screening_uptake": "ext__screening_uptake",
         "im_specialists": "im_specialists_per_100k", "basic_livelihood_rate": "basic_livelihood_rate", "urban_population_share": "urban_population_share", "physicians_per_1000": "physicians_per_1000",
@@ -39,7 +39,7 @@ S1 = [("Physical activity", [("Walking rate", "Adults walking at least 30 minute
       ("Negative control", [("Hit-and-run crashes", "Hit-and-run crashes per 100 traffic crashes", "KOSIS e-local indicators", "none"),
       ("Traffic culture index", "Traffic culture index score", "Korea Transportation Safety Authority via KOSIS", "none"),
       ("Fires", "Fires per 10,000 residents", "National Fire Agency via KOSIS", "none")])]
-def t_chars():   # E136: 그룹 경계 spacer 행(그룹은 머리 행으로)
+def t_chars():
     rows = []
     for i, (g, its) in enumerate(S1):
         if i: rows.append(["__SP__", "", "", "", ""])
@@ -64,7 +64,7 @@ def t_checks():
             ["Covariate sets", "Sets, directions, and model rules fixed and hashed (SHA-256) before any model with the characteristics was fitted"],
             ["Automated data gates (run after model fitting)", f"Data gate (years with all-zero or constant values, year R² ≥ 0.8, yearly means differing 2-fold, rates above 100), 22 warnings, all explained by standardized columns, the period indicator, or the definition of the sex ratio; no correction. Panel gate (complete grid; missing, non-finite, or non-positive population, expected count, and examinee values; 1.3-fold year-to-year jumps in the positive denominator columns; population changes above 10%; area within ±5% of the map; repeated values over consecutive years), {N['n_districts']} × 6 grid complete, no failures; 3 districts with population increases above 10% and unchanged area kept as real growth; repeated values were true ceilings (urban share 100%) or published values. Separately, a cell screen counted values below 1/{N['pa_fix']['adj_k']} or above {N['pa_fix']['adj_k']} times the adjacent-year mean in the 15 modeled variables ({N['pa_fix']['adj_cells']} district-years, kept). Thresholds varied in Table S{SN['gatesens']}"]]
     return (f"{T('checks')}. Data checks", ["Item", "Result"], rows, "KOSIS, Korean Statistical Information Service; DT_35007_N…, KOSIS table identifiers of the national health screening statistics; R², coefficient of determination.")
-def t_national():   # r1 A2 B240b·B286: 2019–24 직접 연령표준화율 열(S22)·시군구 조율 분포(각주)
+def t_national():
     GG = GN[GN.year >= 2013]; rows = []; S22 = pd.read_csv(os.path.join(B, "results_std3_extra", "S22_table1_rates.csv"), encoding="utf-8-sig").set_index("period"); s0 = S22.loc["2019-2024"]
     for y in sorted(GG.year.unique()):
         g = GG[GG.year == y].set_index("sex")
@@ -91,10 +91,10 @@ ROM = {"서울시용산구": "Yongsan-gu", "서울시성동구": "Seongdong-gu",
        "경상북도봉화군": "Bonghwa-gun", "경상북도울진군": "Uljin-gun", "경상남도진주시": "Jinju", "경상남도김해시": "Gimhae", "경상남도밀양시": "Miryang", "경상남도양산시": "Yangsan", "경상남도의령군": "Uiryeong-gun",
        "경상남도함안군": "Haman-gun", "경상남도창녕군": "Changnyeong-gun", "경상남도고성군": "Goseong-gun", "경상남도창원시": "Changwon"}
 SIDO = {"서울시": "Seoul", "부산시": "Busan", "대구시": "Daegu", "광주시": "Gwangju", "경기도": "Gyeonggi", "강원도": "Gangwon", "충청북도": "Chungbuk", "충청남도": "Chungnam", "경상북도": "Gyeongbuk", "경상남도": "Gyeongnam"}
-def t_hotcold():   # D311
+def t_hotcold():
     import unicodedata
     GI = pd.read_csv(os.path.join(HERE, "gi_hbp.csv")); GI["fbd_region"] = GI.fbd_region.map(lambda s: unicodedata.normalize("NFC", s))
-    QB = pd.read_csv(os.path.join(B, "results_std3_extra2", "D169b_gi_hbp_BH.csv"), encoding="utf-8-sig"); QB["fbd_region"] = QB.fbd_region.map(lambda s: unicodedata.normalize("NFC", s))   # r3 A2 D169b: BH q(결과 파일 읽기만)
+    QB = pd.read_csv(os.path.join(B, "results_std3_extra2", "D169b_gi_hbp_BH.csv"), encoding="utf-8-sig"); QB["fbd_region"] = QB.fbd_region.map(lambda s: unicodedata.normalize("NFC", s))
     GI = GI.merge(QB[["fbd_region", "q_BH", "cls_BH"]], on="fbd_region", validate="one_to_one"); H = GI[GI.cls.isin(["hot", "cold"])].copy(); XB = N["x2_gibh"]
     assert ((H.cls_BH == H.cls) | (H.cls_BH == "other")).all() and (GI[GI.cls == "other"].cls_BH == "other").all() and ((H.cls == "hot") & (H.cls_BH == "hot")).sum() == XB["hot"] and ((H.cls == "cold") & (H.cls_BH == "cold")).sum() == XB["cold"]
     assert set(H.fbd_region) <= set(ROM), set(H.fbd_region) - set(ROM)
@@ -108,7 +108,7 @@ def t_hotcold():   # D311
             rows.append([f"  {ROM[r.fbd_region]}", r.sido, r.typ, f"{r.SIR:.2f}", f"{r.z:.2f}", ("<0.001" if r.p < 0.001 else f"{r.p:.3f}") + " (" + ("<0.001" if r.q_BH < 0.001 else f"{r.q_BH:.3f}") + ")" + (CR_A if r.cls_BH == r.cls else "")])
     return (f"{T('hotcold')}. Getis-Ord Gi* hot and cold spots of the 6-year standardized ratio, 2019-2024", ["District", "Province", "Type", "SIR", "Gi* <i>z</i>", "<i>P</i> (BH <i>q</i>)"], rows,
             f"Getis-Ord Gi* on the 593-pair contact graph including each district itself (row-standardized weights); hot spot, <i>z</i> > 0 and <i>P</i> < 0.05; cold spot, <i>z</i> < 0 and <i>P</i> < 0.05; 2-sided normal <i>P</i> without correction for multiple testing (exploratory). <sup>a</sup>Remained a hot or cold spot after Benjamini-Hochberg correction across the 229 districts (<i>q</i> < 0.05, post hoc): {XB['hot']} of {N['gi_hot']} hot and {XB['cold']} of {N['gi_cold']} cold spots, none in the opposite direction and none outside the uncorrected sets; the largest <i>q</i> among uncorrected hot and cold spots was {XB['qmax_hot']:.3f} and {XB['qmax_cold']:.3f}. Hot spots comprised {N['gi_hot_gun']} gun and {N['gi_hot_si']} si districts and no gu, and cold spots {N['gi_cold_gu']} gu, {N['gi_cold_si']} si, and {N['gi_cold_gun']} gun districts. By size, {N['r2']['sir_ge110']} districts had a 6-year ratio of 1.10 or higher ({N['r2']['sir_ge110_hot']} of them hot spots) and {N['r2']['sir_lt090']} below 0.90 ({N['r2']['sir_lt090_cold']} of them cold spots). A district can be a hot spot with a ratio below 1 when its neighbors have high ratios. BH, Benjamini-Hochberg; Gi*, Getis-Ord local statistic; SIR, 6-year standardized ratio; <i>z</i>, standardized Gi* score; si, city; gun, county; gu, urban district.")
-def t_rmoran():   # D312
+def t_rmoran():
     M = pd.read_csv(os.path.join(RS, "S50_resid_moran_by_spec.csv")); L = {"principal": "Principal model (refit)", "forced_only": "Fixed adjustments only", "parsimonious": "Parsimonious model (subset-stable characteristics)", "no_spatial": "No district effect", "iid_district": "Independent district effect only", "icar_district": "ICAR district effect", "typeI_interaction": "Knorr-Held type I interaction"}
     rows = [[L.get(r.spec, r.spec), str(int(r.n_cov)), "–" if r.spec == "typeI_interaction" else f"{r.WAIC:,.1f}", f"{r.resid_moran_I:.3f}", f"{max(r.p_perm, 0.001):.3f}"] for _, r in M.iterrows()]
     return (f"{T('rmoran')}. Residual spatial autocorrelation by model specification", ["Specification", "Terms, n", "WAIC", "Residual Moran's <i>I</i>", "<i>P</i>"], rows,
@@ -122,7 +122,7 @@ SPECS2 = [("ICAR district effect", "S43_part_icar_besag.csv", "std3"), ("Indepen
           ("Queen contiguity graph (577 pairs)", "S3_main_IRR.csv", "s577"), ("Without the age-80 adjustment", "S3_main_IRR.csv", "s2"), ("Unstandardized expected counts", "S3_main_IRR.csv", "sc"),
           ("Population-based expected counts", "S3_main_IRR.csv", "sp"), ("2013-2017", "S3_main_IRR.csv", "aux"), ("2013-2024 including 2018", "S3_main_IRR.csv", "full")]
 def waic_of(lab, d, v):
-    if lab == "Knorr-Held type I": return "–"   # D150: type I(관측 단위 효과)은 WAIC 비교에서 뺌
+    if lab == "Knorr-Held type I": return "–"
     w = d.WAIC.iloc[0] if "WAIC" in d else (N["waic_main"] if v == "std3" else N[v + "_fit"]["waic"])
     try: return f"{float(w):,.1f}"
     except Exception: return "–"
@@ -156,7 +156,7 @@ def t_period():
     rows = [[LAB[k], row(M, c), row(W[W.window == "W1_2019-21"], c), row(W[W.window == "W2_2022-24"], c)] for k, c in VARS.items()]
     return (f"{T('period')}. Principal model by period, rate ratios per 1 standard deviation (95% CrI)", ["Characteristic", "2019-2024", "2019-2021", "2022-2024"], rows,
             "The 2 equal 3-year periods were set before modeling and do not cross the 2018 partial table. Credibility uses unrounded limits, so a limit shown as 1.000 can be credible. CrI, credible interval.")
-def t_interact():   # D402
+def t_interact():
     I = pd.read_csv(os.path.join(RS, "S4_interaction.csv")); lab = {v: LAB[k] for k, v in VARS.items()}
     rows = [[lab[r["cov"]], f3([r.IRR_ratio, r.lo, r.hi]) + (CR_A if r.cred else "")] for _, r in I.iterrows()]
     return (f"{T('interact')}. Period-by-characteristic interactions, 2022-2024 vs 2019-2021", ["Characteristic", "Ratio of rate ratios (95% CrI)"], rows,
@@ -169,7 +169,7 @@ FURTHER = ([(f"Without province {c}", f"S41_part_F1_drop_sido_{c}.csv") for c in
             ("Prior on mixing parameter neutral", "S43_part_pc_phi_flat.csv"), ("Prior on district SD relaxed (A)", "S43_part_pc_relaxA.csv"), ("Prior on district SD relaxed (B)", "S43_part_pc_relaxB.csv"),
             ("Principal model, queen graph refit", "S43_part_main_queen.csv")])
 PROV = {"11": "Seoul", "21": "Busan", "22": "Daegu", "23": "Incheon", "24": "Gwangju", "25": "Daejeon", "26": "Ulsan", "29": "Sejong", "31": "Gyeonggi", "32": "Gangwon", "33": "Chungbuk", "34": "Chungnam", "35": "Jeonbuk", "36": "Jeonnam", "37": "Gyeongbuk", "38": "Gyeongnam", "39": "Jeju"}
-def t_further():   # D109·D119·D190·D208·D226b
+def t_further():
     rows = []
     for lab, f in FURTHER:
         d = pd.read_csv(os.path.join(RS, f)); m = re.match(r"Without province (\d+)", lab); lab = f"Without {PROV[m.group(1)]}" if m else lab
@@ -181,7 +181,7 @@ def t_further():   # D109·D119·D190·D208·D226b
     foot = (f"Rate ratios per 1 standard deviation (95% credible interval); credibility uses unrounded limits. Model checks: 2024 counts withheld and predicted from 2019-2023, 95% interval coverage {100*O.coverage95:.1f}% of {int(O.n)} districts, median absolute percentage error {O.median_abs_pct_error:.1f}%; "
             f"posterior predictive check with {int(PP.n_samples)} draws, 95% interval coverage {100*PP.coverage95:.1f}% of {int(PP.n_obs):,} district-years. Perturbation replicates added normal noise with the within-district standard deviation of the observed years to the {int(json.load(open(os.path.join(RS, 'S41_imputed_cells.json')))['obesity_rate'])} imputed obesity values and were pooled with Rubin's rules; replicates with a credible association out of {int(NZ.loc[VARS['obesity_rate'], 'm'])}: {NCR}. Replicates are plotted in Fig. S5. WAICs are comparable only among models fitted to the same data. SD, standard deviation; WAIC, widely applicable information criterion.")
     return (f"{T('further')}. Further analyses run by the archived code", ["Specification", "WAIC", "District-years, n"] + [l for _, l in KEY4], rows, foot)
-def t_all15(part, specs):   # D191·D314
+def t_all15(part, specs):
     cols = []
     for lab, f, v in specs:
         p = _ap(f"results_{v}", f); cols.append((lab, pd.read_csv(p) if os.path.exists(p) else None))
@@ -189,7 +189,7 @@ def t_all15(part, specs):   # D191·D314
     return (f"{T('all15')}{part}. All 15 terms across specifications ({', '.join(l for l, _, _ in specs)})", ["Term"] + [l for l, _, _ in specs], rows,
             "Rate ratios per 1 standard deviation (95% credible interval). <sup>a</sup>Credible (unrounded interval excludes 1). –, term not in the model. ICAR, intrinsic conditional autoregressive.")
 ALL = SPECS1 + SPECS2 + [("Treated hypertension (comparison)", "S41_part_H1_nco_HTNTC.csv", "std3"), ("Suspected hypertension (comparison)", "S41_part_H1_nco_UNDXHC.csv", "std3")]
-def t_region():   # D212
+def t_region():
     Rg = pd.read_csv(os.path.join(RS, "S50_region_slopes.csv")); lab = {"ext__public_sport_fac_per100k": "Public sports facilities", "obesity_rate": "Obesity", "basic_livelihood_rate": "Public assistance recipients"}
     RG = {"Capital": "Capital", "Yeongnam": "Yeongnam (southeast)", "Honam": "Honam (southwest)", "Chungcheong": "Chungcheong (central)", "Gangwon_Jeju": "Gangwon and Jeju"}
     rows = []
@@ -220,11 +220,10 @@ def t_checklist():
     rows = [["__H__", "STROBE items"]] + [[f"  {a}", b, c] for a, b, c in STROBE] + [["__H__", "RECORD extension items"]] + [[f"  {a}", b, c] for a, b, c in RECORD]
     return ("Checklist. STROBE and RECORD items and where they are reported", ["Item", "Content", "Location"], rows, "Section numbers refer to the manuscript. RECORD, REporting of studies Conducted using Observational Routinely-collected health Data; STROBE, STrengthening the Reporting of OBservational studies in Epidemiology.")
 
-# ── r1 A2(11/26): 표준 묶음 추가 결과 보충 표·그림(results_std3_extra·02_민감도, 새 적합은 영역 B 실행분을 읽기만) ──
 RX = os.path.join(B, "results_std3_extra"); FD = os.path.join(B, "02_민감도")
 def rx(f): return pd.read_csv(os.path.join(RX, f), encoding="utf-8-sig")
 AGE = {"0-19": "19 or younger", "85+": "85 or older"}
-def t_sexage():   # B240·S21
+def t_sexage():
     d = rx("S21_national_sexage_rates.csv"); rows = []
     def r_(sx, ys, a):
         x = d[(d.sex == sx) & d.year.isin(ys) & (d.age_band == a)]; return 100 * x.hbp_cases.sum() / x.examinees.sum()
@@ -234,7 +233,7 @@ def t_sexage():   # B240·S21
     return (f"{T('sexage')}. National share of examinees meeting the elevated blood pressure criterion by sex and age group, %", ["Age group, years", "Men, 2013", "Men, 2019-2024", "Men, 2024", "Women, 2013", "Women, 2019-2024", "Women, 2024"], rows,
             "Crude shares from the national table by sex and 15 age groups (DT_35007_N139), the same rates used for the expected counts; 2019-2024 pools counts over the 6 years. District examinees by age are not published, so district age-specific shares and district age-standardized rates cannot be computed.")
 EXTRA_ADDED = {"outside_care_share": "care outside the district", "clinics_per_100k": "clinics", "road_pavement_rate": "road paving"}
-def t_extra():   # B189·B199b·B249·B279·B192·B193·B205
+def t_extra():
     rows = [["__H__", "Reference (principal specification refitted in the same run)"]]; ADD = []
     m0 = rx("S43_part_WAICPT_main.csv"); rows.append(["  Principal model (same-run refit)", f"{m0.WAIC.iloc[0]:,.1f}"] + [row(m0, VARS[k]) + (CR_A if bool(m0[m0['cov'] == VARS[k]].cred.iloc[0]) else "") for k, _ in KEY4])
     grp = [("Urbanicity, road paving, and care use", C.EXTRA[:7]), ("Mixing-parameter prior", C.EXTRA[7:10]), ("Panel corrections", C.EXTRA[10:14]), ("Expected counts", C.EXTRA[14:])]
@@ -246,7 +245,7 @@ def t_extra():   # B189·B199b·B249·B279·B192·B193·B205
             if ad["cov"].astype(str).str.startswith("urbQ").any(): q.insert(0, "quintiles 2-5 none credible" if not ad[ad["cov"].astype(str).str.startswith("urbQ")].cred.any() else "a quintile credible")
             rows.append([f"  {lab}", f"{d.WAIC.iloc[0]:,.1f}"] + [row(d, VARS[k]) + (CR_A if bool(d[d['cov'] == VARS[k]].cred.iloc[0]) else "") for k, _ in KEY4])
             if q: ADD.append(f"{lab[0].lower() + lab[1:]} (" + ", ".join(q) + ")")
-    rows.append(["__H__", "Districts (post hoc)"]); X5 = N["x2_D145"]["irr"]   # r3 A2 D145: 경계 변경 2곳 제외(results_std3_extra2)
+    rows.append(["__H__", "Districts (post hoc)"]); X5 = N["x2_D145"]["irr"]
     rows.append([f"  {C.D145_LAB}", f"{N['x2_D145']['waic']:,.1f}<sup>b</sup>"] + [f3(X5[k]["v"]) + (CR_A if X5[k]["cred"] else "") for k, _ in KEY4])
     rows.append(["__H__", "Between- and within-district components (post hoc)"])
     for part, lab in (("between", "  Between districts (district mean)"), ("within", "  Within districts (two-way centered)")):
@@ -254,22 +253,21 @@ def t_extra():   # B189·B199b·B249·B279·B192·B193·B205
     global EXTRA_ADD_TXT; EXTRA_ADD_TXT = "; ".join(ADD)
     return (f"{T('extra')}. Further sensitivity analyses", ["Specification", "WAIC"] + [l for _, l in KEY4], rows,
             "Rate ratios per 1 standard deviation (95% credible interval). <sup>a</sup>Credible (unrounded interval excludes 1). Each row changes 1 element of the principal specification; WAICs are compared with the same-run refit (20,799.5). " + f"<sup>b</sup>Gunwi-gun (moved from Gyeongbuk to Daegu, July 2023) and Bucheon-si (general districts reinstated, January 2024) set to missing in all 6 years ({th(N['x2_D145']['n_obs'])} district-years, {N['x2_D145']['n_regions']} districts; graph and standardization unchanged), so the WAIC is not comparable; none of the 15 terms changed credibility. All {3 * C.N_FURTHER} estimates for the 3 characteristics in the {C.N_FURTHER} further specifications were credible in the same direction as in the principal model. Between- and within-district components are per 1 standard deviation of the characteristic across all district-years (components not rescaled). Estimates for added terms and definitions are in the Supplementary Methods; overview in Fig. S2; within-district deviations in Fig. S6. PC, penalized complexity; WAIC, widely applicable information criterion.")
-# ── r3 A2(11/26): 추가 분석 2차 보충 표(results_std3_extra2, numbers 키 x2_*만) ──
 VPL = [("spatial_structured", "Structured district effect"), ("spatial_unstructured", "Unstructured district effect"), ("fixed_forced_controls", "5 fixed adjustments"), ("fixed_hypothesis", "10 characteristics"), ("fixed_covariates", "All 15 fixed terms"), ("year_effects", "Year effects")]
-def t_vpci():   # D163
+def t_vpci():
     V = N["x2_vp"]; pc = lambda x: f"{100 * x:.1f}"
     rows = [[lab, pc(V[c]["plugin"]), pc(V[c]["med"]), f"{pc(V[c]['lo'])}-{pc(V[c]['hi'])}"] for c, lab in VPL]
     assert all(abs(100 * V[c]["plugin"] - N["vp"][c]) < 0.06 for c, _ in VPL if c in N["vp"])
     return (f"{T('vpci')}. Variance ratios of model components with posterior 95% intervals, principal model", ["Component", "Plug-in ratio, %", "Posterior median, %", "95% posterior interval, %"], rows,
             f"Variance of each component's contribution to the linear predictor across district-years divided by the variance of the full linear predictor. Plug-in ratios use posterior means and reproduce the main-text values; medians and intervals come from {V['fixed_hypothesis']['n']:,} joint posterior draws (post hoc), each ratio computed within a draw. Draw-based ratios for the district effects exceed the plug-in ratios because posterior means of district effects are shrunk and vary less than individual draws. Components covary, so the ratios are not additive shares and need not sum to 100%.")
-def t_forced():   # D264
+def t_forced():
     D = N["x2_d264"]; F = N["x2_d264_fit"]; L = {"BYM2_total_area_effect_logRR": "Total district effect (posterior mean log RR)", "area_residual_logSIR_after_fixed": "Residual log ratio after fixed effects"}
     QS = list(L); rows = [[lab] + [fm(D[q][key]) for q in QS] for lab, key, fm in (("Spearman <i>ρ</i>", "spearman", lambda x: f"{x:.3f}"), ("Pearson <i>r</i>", "pearson", lambda x: f"{x:.3f}"), ("SD, fixed adjustments only", "sd_forced", lambda x: f"{x:.4f}"), ("SD, principal model", "sd_main", lambda x: f"{x:.4f}"), ("SD ratio, principal/fixed adjustments only", "sd_ratio", lambda x: f"{x:.3f}"))]
     ph = F["forced_irr"]["physicians_per_1000"]["raw"]; pm = N["x2_main_same"]["irr"]["physicians_per_1000"]["raw"]
     assert F["forced_irr"]["physicians_per_1000"]["cred"] and not N["x2_main_same"]["irr"]["physicians_per_1000"]["cred"]
     return (f"{T('forced')}. District effects with the 5 fixed adjustments only and with the 10 characteristics added", ["Statistic (229 districts)"] + [L[q] for q in QS], rows,
             f"Residual log ratio, log of observed over fixed-effect-predicted counts summed over 2019-2024. Both models were fitted in the same run with the same likelihood, priors, and graph (post hoc); WAIC {F['waic_forced']:,.1f} with the fixed adjustments only and {F['waic_main']:,.1f} with the 10 characteristics. Districts with posterior probability of RR > 1 of at least 0.95 or at most 0.05 numbered {F['n_hot_forced']} and {F['n_cold_forced']} with the fixed adjustments only and {F['n_hot_main']} and {F['n_cold_main']} in the principal model ({100 * F['agree']:.1f}% agreement, none in the opposite direction). The physician RR was {f3(ph)} with the fixed adjustments only and {f3(pm)} in the principal model; the other 4 adjustments were credible in the same direction in both. RR, rate ratio; SD, standard deviation; WAIC, widely applicable information criterion.")
-def t_log1p():   # B079b
+def t_log1p():
     X = N["x2_B079b"]["irr"]; M = N["x2_main_same"]["irr"]; rows = []
     for g, ks in (("Characteristics", list(VARS)[:10]), ("Fixed adjustments", list(VARS)[10:])):
         rows.append(["__H__", g])
@@ -277,12 +275,12 @@ def t_log1p():   # B079b
     assert sum(r[-1] == "Yes" for r in rows if r[0] != "__H__") == len(N["x2_B079b"]["changed"]) == 2
     return (f"{T('log1p')}. Rate ratios when every covariate is log(x + 1)-transformed before standardization", ["Term", "Principal model (same-run refit), per 1 SD", "All covariates log(x + 1), per 1 SD of log(x + 1)", "Credibility changed"], rows,
             f"Rate ratios (95% credible interval). <sup>a</sup>Credible (unrounded interval excludes 1). The series rule for a uniform transformation (values below 0 set to missing, log(x + 1), mean imputation, z-score) was applied to all 15 covariates and the model refitted (post hoc). Estimates are per 1 SD on different scales, so only direction and credibility are comparable. WAIC {N['x2_B079b']['waic']:,.1f} versus {N['x2_main_same']['waic']:,.1f} for the same-run principal refit ({N['x2_B079b']['dwaic']:+.1f}). SD, standard deviation; WAIC, widely applicable information criterion.")
-def t_waicse():   # B145
+def t_waicse():
     d = rx("B145_waic_diff_se.csv"); L = {"main": "Principal (same-run refit)", "KH_II": "Knorr-Held type II", "KH_III": "Knorr-Held type III", "KH_IV": "Knorr-Held type IV"}
     rows = [[f"{L[r.model_B]} vs {L[r.model_A]}", f"{r.WAIC_A:,.1f}", f"{r.WAIC_B:,.1f}", f"{r.dWAIC_B_minus_A:,.1f}", f"{r.SE_diff:,.1f}", f"{r.z:.1f}"] for r in d.itertuples()]
     return (f"{T('waicse')}. WAIC differences between the principal model and Knorr-Held interaction types, with standard errors", ["Comparison (B vs A)", "WAIC A", "WAIC B", "Difference B − A", "SE of difference", "z"], rows,
             f"Standard error = √n × standard deviation of the {int(d.n.iloc[0]):,} pointwise WAIC differences (models refitted to save pointwise values; WAICs reproduce those of the original Knorr-Held fits). The type II-type IV difference lies within {abs(float(d[(d.model_A == 'KH_II') & (d.model_B == 'KH_IV')].z.iloc[0])):.1f} standard errors; the type III WAIC depended on initial values (20,021.2 or 20,027.1). SE, standard error; WAIC, widely applicable information criterion.")
-def t_ofr():   # S20·E084
+def t_ofr():
     d = rx("S20_obs_fit_resid.csv"); rows = []
     from scipy.stats import spearmanr
     for per in ("2019-2024", "2019-2021", "2022-2024"):
@@ -292,12 +290,12 @@ def t_ofr():   # S20·E084
             "Observed ratio = observed/expected count summed over the period; fitted ratio = posterior mean count of the principal model/expected count; residual ratio = observed/fitted count. Maps in Fig. S1.")
 MKL = {"Consecutive cold": "Consecutive cold spot", "Diminishing cold": "Diminishing cold spot", "Diminishing hot": "Diminishing hot spot", "Intensifying cold": "Intensifying cold spot", "New cold": "New cold spot", "New hot": "New hot spot", "No pattern": "No pattern",
        "Persistent cold": "Persistent cold spot", "Persistent hot": "Persistent hot spot", "Sporadic cold": "Sporadic cold spot", "Sporadic hot": "Sporadic hot spot", "changed_vs_original": "Districts reclassified vs original"}
-def t_mk():   # B193 MK
+def t_mk():
     d = rx("S27_ehsa_mk_summary.csv"); assert d[d.category != "changed_vs_original"][["original_MK", "hamed_rao_MK", "MK_BH_FDR"]].sum().eq(N["n_districts"]).all()
     rows = [[MKL[r.category], str(r.original_MK), str(r.hamed_rao_MK), str(r.MK_BH_FDR)] for r in d.itertuples()]
     return (f"{T('mk')}. Emerging hot spot categories of the yearly standardized ratio under 3 trend tests (exploratory)", ["Category", "Mann-Kendall", "Hamed-Rao", "Benjamini-Hochberg"], rows,
             "Number of districts (of 229) per category. Yearly Getis-Ord Gi* z-scores of the 6 yearly standardized ratios (2019-2024) were classified by their significance pattern and the trend of z over years; the columns change only the trend test (original Mann-Kendall, Hamed-Rao modified Mann-Kendall, and Mann-Kendall with Benjamini-Hochberg correction).")
-def t_gatesens():   # A205·A192b·B199c
+def t_gatesens():
     d = rx("A205_gate_threshold_sens.csv"); rows = []
     RL = {"①": ("Village sports facility deviation, k-fold of adjacent-year level", "k = 3"), "②": ("Public assistance collapse, 2021-2023 below p × mean of 2020 and 2024", "p = 20%"), "③": ("Adjacent-year cell screen, value below 1/k or above k times the adjacent-year mean (15 variables)", "k = 5")}
     for key, (lab, orig) in RL.items():
@@ -305,14 +303,14 @@ def t_gatesens():   # A205·A192b·B199c
         rows += [[f"  {r.threshold.replace('k=', 'k = ').replace('p=', 'p = ')}", str(int(r.n_cells_all_years)), str(int(r.n_cells_2019_24)), (str(int(r.overlap_with_original_S6_dev)) if pd.notna(r.overlap_with_original_S6_dev) else "–")] for r in x.itertuples()]
     return (f"{T('gatesens')}. Sensitivity of data-quality rule thresholds (flagged district-years)", ["Threshold", "Flagged, all years", "Flagged, 2019-2024", "Overlap with original 5 flagged"], rows,
             f"Counting only; no model was refitted. The 3 rules are distinct from the panel-gate check of 1.3-fold jumps in denominator columns (Table S{SN['checks']}). The public assistance rule, applied to the uncorrected source series, flagged the same {N['pa_fix']['collapse_cells']} district-years in {N['pa_fix']['collapse_cities']} cities at every threshold; the principal panel took all public assistance values from official welfare statistics ({N['pa_fix']['diff_cells']} district-years differed from the source series). Cell-screen flags were mostly village sports facilities and internal medicine specialists.")
-FS = os.path.join(HERE, "figs", "SI")   # r2 A: figs_si_ajc_hbp.py 재작도(159 mm·300 dpi·RGB)
+FS = os.path.join(HERE, "figs", "SI")
 SFIG = [("Fig_S1.png", FS, "Observed standardized ratio, fitted rate ratio of the principal model, and residual ratio (observed/fitted) of the 229 districts. (A–C) 2019-2024; (D–F) 2019-2021; (G–I) 2022-2024; within each row, observed, fitted, and residual ratio from left to right (values summarized in Table S{ofr}). Map lines delineate study areas and do not necessarily depict accepted national boundaries."),
         ("Fig_S2.png", FS, "Rate ratio per 1 standard deviation of the 10 characteristics (columns) across 71 specifications (rows), shown in 2 panels (A, B). Lines separate groups of specifications: principal model; graphs and priors; district effects; space-time interactions and the between-within split; likelihoods and year effects; adjustments and expected counts; urbanicity, road paving, and care use; lags, measurement, and panel corrections; samples; comparison outcomes. Filled circle, credible in the same direction as the principal model; open circle, not credible; cross, credible in the opposite direction; empty cell, term not in the model (in the between-within split, the 3 characteristics are replaced by their components; Table S{extra}). AR(1), first-order autoregressive; ICAR, intrinsic conditional autoregressive; kNN, k-nearest-neighbor; RW, random walk; SD, standard deviation."),
         ("Fig_S3.png", FS, "Rate ratios per 1 standard deviation with 95% credible intervals for negative-control exposures, an additional adjustment, and comparison outcomes. The 3 negative-control exposures (hit-and-run crashes, traffic culture index, and fires) and, separately, road paving rate as an additional adjustment (Table S{extra}; Supplementary Methods) were added to the principal model; the principal model was also refitted to treated hypertension and to newly suspected hypertension, and the principal-model estimates are shown, for the 3 credible characteristics (Table S{comp}). Marker shape distinguishes the groups; filled markers, credible; open markers, interval includes 1; dotted line, rate ratio = 1."),
         ("Fig_S4.png", FS, "E-values of the 3 credible associations for the point estimate (solid bars) and for the credible interval limit nearer 1 (hatched bars) (Table S{comp})."),
         ("Fig_S5.png", FS, "Rate ratios per 1 standard deviation with 95% credible intervals in 20 replicates with perturbation of the imputed 2019 obesity values (circles), pooled with Rubin's rules (diamonds), and in the principal model (open squares). (A) Public assistance recipients; (B) obesity; (C) public sports facilities (Table S{further}). Dotted line, rate ratio = 1."),
         ("Fig_S6.png", FS, "Within-district deviation of the log standardized ratio against the within-district deviation of each characteristic (district and year means removed, original units), descriptive and post hoc (Table S{extra}). (A, B) Public sports facilities; (C, D) obesity; (E, F) public assistance recipients; (G, H) walking rate; left panels 2019-2021, right panels 2022-2024. Small points, district-years; large points with vertical lines, means of deciles of the characteristic with 95% intervals; line, least-squares slope.")]
-SREF = {   # C018: 기대 방향 근거 문헌(보충 참고문헌). 본문 문헌은 refs_ajc_hbp.json, 그 밖은 PubMed esummary(11/26)·문헌 노트 서지로
+SREF = {
  "hall2015obesity": dict(type="journal", authors=["Hall JE", "do Carmo JM", "da Silva AA", "Wang Z", "Hall ME"], title="Obesity-induced hypertension: interaction of neurohumoral and renal mechanisms", journal="Circ Res", vol="116", year="2015", pages="991-1006", doi="10.1161/CIRCRESAHA.116.305697"),
  "roerecke2017effect": dict(type="journal", authors=["Roerecke M", "Kaczorowski J", "Tobe SW", "Gmel G", "Hasan OSM", "Rehm J"], title="The effect of a reduction in alcohol consumption on blood pressure: a systematic review and meta-analysis", journal="Lancet Public Health", vol="2", year="2017", pages="e108-e120", doi="10.1016/S2468-2667(17)30003-8"),
  "linneberg2015effect": dict(type="journal", authors=["Linneberg A", "Jacobsen RK", "Skaaby T", "Taylor AE", "Fluharty ME", "Jeppesen JL", "Bjorngaard JH"], title="Effect of smoking on blood pressure and resting heart rate: a Mendelian randomization meta-analysis in the CARTA Consortium", journal="Circ Cardiovasc Genet", vol="8", year="2015", pages="832-841", doi="10.1161/CIRCGENETICS.115.001225"),
@@ -372,27 +370,27 @@ if __name__ == "__main__":
             "sexage": t_sexage, "extra": t_extra, "waicse": t_waicse, "ofr": t_ofr, "mk": t_mk, "gatesens": t_gatesens, "vpci": t_vpci, "forced": t_forced, "log1p": t_log1p}
     order = sorted(SN, key=SN.get); assert set(order) == set(tabs) | {"all15"}, set(order) ^ (set(tabs) | {"all15"})
     built = {}
-    for k in order:   # 제목만 미리 뽑아 색인(E171)
+    for k in order:
         if k == "all15": built[k] = [t_all15(chr(97 + i), ALL[4 * i:4 * i + 4]) for i in range((len(ALL) + 3) // 4)]
         else: built[k] = [tabs[k]()]
     J.head("Contents", 1)
     J.para("Supplementary Methods", sz=10, double=False)
     from docx.shared import Cm as _Cm
-    def _cp(t):   # E171: 색인 내어쓰기
+    def _cp(t):
         q = J.para(t, sz=10, double=False); q.paragraph_format.left_indent = _Cm(0.6); q.paragraph_format.first_line_indent = _Cm(-0.6); return q
     for k in order: _cp(re.sub(r"[a-z]\. All 15", ". All 15", built[k][0][0].split(" (")[0]) if k == "all15" else built[k][0][0])
     for i, (f, d, cap) in enumerate(SFIG, 1): _cp(f"Fig. S{i}. " + cap.split(" (")[0].split(". ")[0])
     J.para("Checklist. STROBE and RECORD items and where they are reported", sz=10, double=False); J.para("References for the supplementary material", sz=10, double=False); J.para("Abbreviations", sz=10, double=False)
     J.page_break(); J.head("Supplementary Methods", 1)
     for h, t in SM:
-        if h == "Further sensitivity analyses": t += f" Estimates for the added terms (rate ratio per 1 standard deviation, 95% credible interval) were {EXTRA_ADD_TXT}."   # E116·E139: Table S{extra} 각주에서 옮김
+        if h == "Further sensitivity analyses": t += f" Estimates for the added terms (rate ratio per 1 standard deviation, 95% credible interval) were {EXTRA_ADD_TXT}."
         J.head(h, 2); J.para(t, sz=11, double=False, align="justify", after=4)
     cur = "portrait"
     import build_ajc_hbp as _B
     def put_parts(J, t, fs, first_min, oneline):
         """E120: 전부 세로. 8 pt 이하로 안 들어가면 열을 나눠 part A/B/C(첫 열 라벨 반복, 각주는 마지막 part)."""
         sec = J.doc.sections[-1]; avail = (sec.page_width - sec.left_margin - sec.right_margin) / 360000
-        tiers = (8,)   # r2 A E131: SI 표 8 pt 고정
+        tiers = (8,)
         title, hdr, rows, foot = t; n = len(hdr)
         def sub(cols):
             rr = []
@@ -415,7 +413,7 @@ if __name__ == "__main__":
             import math; per = math.ceil((n - 1) / len(groups)); bal = [list(range(1 + i, min(1 + i + per, n))) for i in range(0, n - 1, per)]
             if len(bal) == len(groups) and all(ok(g) for g in bal): groups = bal
         chunks = [rows]
-        if oneline and len([r for r in rows if r and r[0] not in ("__H__", "__SP__")]) > 34:   # r2 A E139: 열 나눔 part가 한 쪽을 다 채우면 각주만 다음 쪽 → 행도 반으로 나눔(첫 열 라벨 그대로)
+        if oneline and len([r for r in rows if r and r[0] not in ("__H__", "__SP__")]) > 34:
             hh = (len(rows) + 1) // 2; chunks = [rows[:hh], rows[hh:]]
         k_ = 0; tot = len(groups) * len(chunks)
         for ch in chunks:
@@ -429,10 +427,9 @@ if __name__ == "__main__":
         for t in built[k]:
             if cur != "portrait": J.new_page("portrait"); cur = "portrait"
             else: J.page_break()
-            _, np_ = put_parts(J, t, 8, 0.20 if k in ("checks", "chars") else 0.44, k not in ("checks", "chars", "gatesens"))   # r2 A E131·E182: SI 표 8 pt, E125: 수치 표 첫 열 ≥44%(긴 글 표 checks·chars만 예외)
+            _, np_ = put_parts(J, t, 8, 0.20 if k in ("checks", "chars") else 0.44, k not in ("checks", "chars", "gatesens"))
             if np_ > 1: PARTS[k] = np_
     print("PARTS", PARTS)
-    # r1 A2: 보충 그림(02_민감도·results_std3_extra/figs, 300 dpi PNG → RGB 사본), 첫 인용 = 보충 표 각주
     from PIL import Image
     from docx.shared import Cm
     FO = os.path.join(OUT, "SI_figs"); os.makedirs(FO, exist_ok=True)
@@ -442,10 +439,10 @@ if __name__ == "__main__":
         if cur != "portrait": J.new_page("portrait"); cur = "portrait"
         else: J.page_break()
         w_cm, h_cm = im.size[0] / 300 * 2.54, im.size[1] / 300 * 2.54; cap_cm = 0.45 * (len(cap) // 105 + 2) + 0.9; sc = min(1.0, 15.9 / w_cm, (23.6 - cap_cm) / h_cm); print("SIFIG", i, round(w_cm * sc, 2), "cm", round(sc, 3))   # 그림+범례가 한 쪽에
-        pp_ = J.para("", sz=10, double=False, before=6, after=6, align="center"); pp_.add_run().add_picture(q, width=Cm(w_cm * sc))   # E187: 가운데·앞뒤 6 pt(120 twips)
-        p_ = J.para(f"<b>Fig. S{i}.</b>", sz=11, double=False, before=14, align="justify"); J._emit(p_, " " + cap.format(**SN), 10)   # E186: 범례 앞 14 pt
+        pp_ = J.para("", sz=10, double=False, before=6, after=6, align="center"); pp_.add_run().add_picture(q, width=Cm(w_cm * sc))
+        p_ = J.para(f"<b>Fig. S{i}.</b>", sz=11, double=False, before=14, align="justify"); J._emit(p_, " " + cap.format(**SN), 10)
     J.page_break()
-    put_parts(J, t_checklist(), 8, 0.20, False)   # r1 A2: 각주가 다음 쪽에 홀로 남던 것(이전 판부터) 정리
+    put_parts(J, t_checklist(), 8, 0.20, False)
     J.new_page("portrait"); J.head("References for the supplementary material", 1)
     _BA.REFS.update({k: v for k, v in SREF.items() if k not in _BA.REFS}); J.raw = True
     for n_, k in enumerate(SR_ORDER, 1): J.para(_BA.dashes(f"[{n_}] {_BA.ref(k)}"), sz=11, double=False, after=2)

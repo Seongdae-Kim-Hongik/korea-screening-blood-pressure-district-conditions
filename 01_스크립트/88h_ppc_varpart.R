@@ -1,4 +1,3 @@
-# 88h — 공통 사후예측 점검·분산 분해(88e 정신질환판 일반화, 2026-10-21 유방암부터). E 변형 민감도는 질환별 E 파일이 있을 때만 별도.
 #  사용(01_스크립트/): TAG=BRCA ST_VER=std Rscript 88h_ppc_varpart.R    산출: results_<VER>/S42_ppc.csv, S42_pit_hist.csv, S42_variance_partition.csv
 suppressPackageStartupMessages({library(INLA);library(sf);library(spdep);library(jsonlite)})
 TAG<-Sys.getenv("TAG");stopifnot(nzchar(TAG));VER<-Sys.getenv("ST_VER",unset="std");SUF<-if(nzchar(VER))paste0("_",VER) else ""

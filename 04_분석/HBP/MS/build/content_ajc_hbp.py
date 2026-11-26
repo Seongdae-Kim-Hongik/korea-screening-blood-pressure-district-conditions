@@ -2,7 +2,7 @@ import os, re, json
 import pandas as _pd
 from content_ajc_intro_methods import INTRO as _INTRO, METHODS as _M0
 HERE = os.path.dirname(os.path.abspath(__file__)); N = json.load(open(os.path.join(HERE, "numbers_hbp.json")))
-AN = os.path.abspath(os.path.join(HERE, "..", "..")); from rroot_hbp import ap as _ap, RESULTS_ROOT as _RR; RS = _ap("results_std3")   # v3 정본 읽기 경로(11/26)
+AN = os.path.abspath(os.path.join(HERE, "..", "..")); from rroot_hbp import ap as _ap, RESULTS_ROOT as _RR; RS = _ap("results_std3")
 def rcsv(f, d=RS): return _pd.read_csv(os.path.join(d, f))
 def th(x, d=0): return f"{x:,.{d}f}"
 def f3(r): return f"{r[0]:.3f} ({r[1]:.3f}-{r[2]:.3f})"
@@ -13,7 +13,7 @@ def cs(k, src="main"):
     e, lo, hi = N[src][k]; return f"RR {e:.3f}; 95% CrI {lo:.3f}-{hi:.3f}"
 def nco(t, k): return f3(N["nco"][f"{t}|{k}"])
 def pct(x): return f"{100 * x:.0f}%"
-def pf(p):   # E146b·E146c·D164: P는 소수 셋째 자리, 0.001 미만은 「< 0.001」, 「P = 0.000」 금지
+def pf(p):
     s = "<i>P</i> < 0.001" if p < 0.001 else f"<i>P</i> = {p:.3f}"
     return re.sub(r"P</i> ?= ?0\.000", "P</i> < 0.001", s)
 R2 = N["r2"]; R = N["rate"]; RA = N.get("rate_aux", {}); G = N["gate"]; MV = N["mv"]; HC = N["hc"]
@@ -56,7 +56,7 @@ _FIT = rcsv("S3_main_fit.csv").iloc[0]; assert int(_FIT.n_unobserved) == 0
 _P = _pd.read_csv(_ap("panel_HBP_std3.csv"), usecols=["cases"]); assert _P.cases.min() > 0, "영 셀 없음 주장(D137b)"
 NOSP_WAIC = float(rcsv("S43_part_no_spatial.csv").WAIC.iloc[0]); assert NOSP_WAIC > N["waic_main"]
 _RB = rcsv("S1b_refit_twice.csv").iloc[0]; REFIT_WAIC = float(_RB.WAIC1); assert float(_RB.WAIC1) == float(_RB.WAIC2) and abs(REFIT_WAIC - N["lik5"]["nbinomial"]) < 0.05
-REFIT_DIFF = round(REFIT_WAIC - N["waic_main"], 1) + 0.0; assert REFIT_DIFF == 0.0 and abs(N["waic_same"][1] - N["waic_main"]) < 0.05, (REFIT_DIFF, N["waic_same"], N["waic_main"])   # v3 정본(11/26): 주모형 = 같은 실행 값(20,799.8), 보관 적합 대비 문장 삭제
+REFIT_DIFF = round(REFIT_WAIC - N["waic_main"], 1) + 0.0; assert REFIT_DIFF == 0.0 and abs(N["waic_same"][1] - N["waic_main"]) < 0.05, (REFIT_DIFF, N["waic_same"], N["waic_main"])
 _MY = rcsv("S11b_moran_yearly_EB.csv"); MORAN_TAU = float(_MY.trend_tau.iloc[0]); MORAN_TAU_P = float(_MY.trend_p.iloc[0])
 _SP = rcsv("S7_multiverse_specs.csv"); NV_MIN, NV_MAX = int(_SP.nvar.min()), int(_SP.nvar.max()); assert len(_SP) == N["mv_n"]
 _MS = rcsv("S7_multiverse_summary.csv"); assert all(bool(r.robust) == (r.cred_frac >= 0.75 and r.sign_agree >= 0.95) for _, r in _MS.iterrows()), "75%·95% 규칙"
@@ -68,7 +68,6 @@ VP = rcsv("S42_variance_partition.csv").set_index("component").share_of_linear_p
 assert VP_SUM < 99, "분산 몫 합 < 100 주장(D228)"
 assert all(N["nco"][f"UNDXHC|{k}"][1] < 1 < N["nco"][f"UNDXHC|{k}"][2] for k in ("basic_livelihood_rate", "obesity_rate")), "신규 의심 2개 1 포함(D231b)"
 
-# ── r1 A2(11/26): 표준 묶음 추가 결과(results_std3_extra, 새 적합은 영역 B가 실행) ──
 RX = os.path.join(AN, "results_std3_extra")
 EXTRA = [("urban_quintile", "Urban population share as quintiles"), ("urban_rw2", "Urban population share as a smooth (20 bins, second-order random walk)"), ("negctl_road", "Road paving rate added"),
          ("urban_q5_plus_road", "Urban quintiles and road paving rate"), ("access_outside", "Share of care used outside the district added"), ("access_clinics", "Clinics per 100,000 residents added"), ("access_both", "Both care-use measures added"),
@@ -79,16 +78,15 @@ XD = {a: rcsv(f"S43_part_{a}.csv", RX) for a, _ in EXTRA}
 for _a, _d in XD.items():   # 본문 주장: 추가 사양 전부에서 세 연관이 주모형과 같은 방향으로 credible(미반올림 cred 열)
     for _c in (_SF, _OB, _PA):
         _r = _d[_d["cov"] == _c].iloc[0]; assert bool(_r.cred) and (float(_r.IRR) > 1) == (N["main"][{_SF: "public_sport_fac", _OB: "obesity_rate", _PA: "basic_livelihood_rate"}[_c]][0] > 1), (_a, _c)
-BW = rcsv("S41_part_bw_twoway.csv").set_index("cov")   # B205: 지역 간·지역 내 분해(사후, 결과 파일 기존)
+BW = rcsv("S41_part_bw_twoway.csv").set_index("cov")
 def bwv(c, part): return float(BW.loc[f"{c}__{part}", "IRR"])
 assert NOISE_OB[0] < N['main']['obesity_rate'][0], 'D140 축소 주장'
 assert R2['region_dwaic'][_OB] < 0 and R2['region_dwaic'][_SF] < 0 < R2['region_dwaic'][_PA], 'D201 권역 WAIC 방향 주장'
 assert R2['mk_crit']['p'] < 0.05 and R2['mk_sbp']['p'] >= 0.05, 'D176 전국 기준 충족 상승·수축기 무추세 주장'
 assert CR['E1_lag1']['public_sport_fac'] and not CR['E2_lag2']['public_sport_fac'], 'D092 「the longer lag」(1년 지연 유지·2년 소실) 주장'
 assert all(bool(BW.loc[f"{c}__{p_}", "cred"]) for c in (_SF, _PA) for p_ in ("between", "within")) and bool(BW.loc[f"{_OB}__between", "cred"]) and not bool(BW.loc[f"{_OB}__within", "cred"]), "B205 분해 cred 주장"
-SETC = rcsv("HM_setcompare_HBP_std3.csv", _RR).set_index("set").WAIC   # B145b: 같은 실행의 고정 조정만 대 10개 특성
+SETC = rcsv("HM_setcompare_HBP_std3.csv", _RR).set_index("set").WAIC
 WF_SAME, WN_SAME = float(SETC["REF_forced_only"]), float(SETC["S1_narrative_full"]); assert WF_SAME == N["waic_forced"] and abs(WN_SAME - REFIT_WAIC) < 0.05
-# ── r3 A2(11/26): 추가 분석 2차(results_std3_extra2) 본문 주장의 기계 점검(numbers x2_* 키, 미반올림 cred) ──
 X145, XLG, XGB = N["x2_D145"]["irr"], N["x2_B079b"]["irr"], N["x2_gibh"]
 D145_LAB = f"Excluding 2 districts with boundary changes ({N['x2_D145']['n_regions']} districts)"
 ROB_K = ("public_sport_fac", "obesity_rate", "basic_livelihood_rate")
@@ -162,13 +160,12 @@ CLINICAL = [
 "<b>Translational outlook:</b> Population comparisons of cardiometabolic risk should report treated and untreated blood pressure separately before attributing area differences to local conditions.",
 ]
 HIGHLIGHTS = [
-f"Elevated blood pressure at screening varied modestly across {N['n_districts']} Korean districts",   # E022: numbers 경유
+f"Elevated blood pressure at screening varied modestly across {N['n_districts']} Korean districts",
 "Its national rise was consistent with a growing treated component",
 "Deprivation, obesity and sports facilities accounted for little of its variation",
 "Area comparisons should separate treated from untreated blood pressure",
 ]
 
-# 보충 표 번호(D030·E172): 본문 첫 인용 순으로 자동 부여, 본문에 없는 표는 뒤에 이 순서로
 SKEYS = ["checks", "national", "sexage", "chars", "moran", "hotcold", "vpci", "forced", "log1p", "rmoran", "struct", "period", "interact", "alt", "comp", "further", "all15", "extra", "region", "waicse", "ofr", "mk", "gatesens"]
 def _iter_text():
     for p in INTRO: yield p

@@ -2,13 +2,13 @@
 import os, json, unicodedata, numpy as np, pandas as pd
 from scipy.stats import spearmanr, norm
 from decimal import Decimal, ROUND_HALF_UP
-def round(x, nd=None):   # B342(11/26 A2): 반올림 규칙 = 사사오입(half-up, 10진 표기 기준). 내장 round(은행가·이진 오차)를 이 함수로 가림, 검사기가 확인
+def round(x, nd=None):
     v = Decimal(repr(float(x)))
     if not v.is_finite(): return float(x)
     q = v.quantize(Decimal(1) if not nd else Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP)
     return int(q) if nd is None else float(q)
 HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.abspath(os.path.join(HERE, "..", "..")); AN = os.path.dirname(B); ROOT = os.path.dirname(AN); PAN = os.path.join(ROOT, "02_패널")
-from rroot_hbp import ap as _ap, RESULTS_ROOT as _RR  # v3 정본 읽기 경로(11/26)
+from rroot_hbp import ap as _ap, RESULTS_ROOT as _RR
 RS = lambda v="std3": _ap(f"results_{v}"); NFC = lambda s: unicodedata.normalize("NFC", str(s))
 SHP = os.environ.get("ST_SHP", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "data", "boundary", "final.shp"))
 VARS = {"walking_rate": "ext__walking_rate", "moderate_pa_rate": "moderate_pa_rate", "public_sport_fac": "ext__public_sport_fac_per100k", "village_sport_fac": "ext__village_sport_fac_per100k",
@@ -18,7 +18,7 @@ VARS = {"walking_rate": "ext__walking_rate", "moderate_pa_rate": "moderate_pa_ra
 HYP = list(VARS)[:10]; ROB = ["public_sport_fac", "obesity_rate", "basic_livelihood_rate"]
 def tab(f, v="std3"):
     d = pd.read_csv(os.path.join(RS(v), f)); d["cov"] = d["cov"].astype(str); return d
-CRED = {}   # (2026-11-26) 판정은 반올림 문자열이 아니라 결과표 cred 열(없으면 미반올림 lo>1 또는 hi<1)로: CRED[id(d)] 대신 (표 이름, 변수) 키를 아래 credflag에서 채움
+CRED = {}
 def get(d, c):
     r = d[d["cov"] == c].iloc[0]; return [round(float(r.IRR), 3), round(float(r.lo), 3), round(float(r.hi), 3)]
 def credflag(f, v="std3"):
@@ -126,7 +126,6 @@ S6r = pd.read_csv(os.path.join(RS(), "S6_spatial_RR.csv")); N["rr_s"] = [round(S
 N["n_hyp"] = 10; N["chance_n"] = round(10 * 0.05, 2); N["mv_n"] = 200
 N["cred"] = {"main": credflag("S3_main_IRR.csv"), "KH_typeI": credflag("S9_typeI_IRR.csv"), **{t: credflag(f"S43_part_{t}.csv") for t in ("KH_typeII", "KH_typeIII", "KH_typeIV", "no_spatial", "RSR")},
              **{a: credflag(f"S41_part_{a}.csv") for a in ("E1_lag1", "E2_lag2", "D1_spatial_plus")}, **{v: credflag("S3_main_IRR.csv", v) for v in ("sp", "aux", "full", "s2", "s577", "sc")}}
-# ── r3 codex(11/26): 기존 결과 파일에서 읽는 값만(새 적합 없음) ──
 RX = os.path.join(B, "results_std3_extra"); SCw = pd.read_csv(_ap("HM_setcompare_HBP_std3.csv")).set_index("set").WAIC
 N["waic_same"] = [float(SCw["REF_forced_only"]), float(SCw["S1_narrative_full"])]; assert N["waic_same"][0] == N["waic_forced"], "같은 실행 고정 조정만 = S1_likelihood nbinomial"   # #5 같은 실행 짝
 AG = pd.read_csv(os.path.join(RX, "A205_gate_threshold_sens.csv"), encoding="utf-8-sig"); a2 = AG[AG.rule.str.startswith("②") & AG.original].iloc[0]; a3 = AG[AG.rule.str.startswith("③") & AG.original].iloc[0]
@@ -134,11 +133,10 @@ PD = pd.read_csv(os.path.join(RX, "B279_panel_diff.csv"), encoding="utf-8-sig").
 N["pa_fix"] = dict(collapse_cells=int(a2.n_cells_2019_24), collapse_cities=int(a2.n_regions), diff_cells=int(PD.loc["corr", "bl_cells_diff_vs_orig"]), village_cells=int(PD.loc["corr", "village_cells_diff_vs_orig"]), adj_k=int(str(a3.threshold).split("=")[1]), adj_cells=int(a3.n_cells_2019_24))
 assert AG[AG.rule.str.startswith("②")].n_cells_2019_24.nunique() == 1 and N["pa_fix"]["village_cells"] == 42 and N["pa_fix"]["diff_cells"] == int(PD.loc["blonly", "bl_cells_diff_vs_orig"]), N["pa_fix"]   # #9
 RMf = pd.read_csv(os.path.join(RS(), "S8_residual_moran.csv")); MT = pd.read_csv(os.path.join(RS(), "S0_repro_meta.csv")).iloc[0]
-N["moran_perm"] = dict(nperm=int(RMf.nperm.iloc[1]), seed=int(MT.seed_moran_resid)); assert N["moran_perm"]["nperm"] == 999   # B267b
+N["moran_perm"] = dict(nperm=int(RMf.nperm.iloc[1]), seed=int(MT.seed_moran_resid)); assert N["moran_perm"]["nperm"] == 999
 WS = pd.read_csv(os.path.join(RX, "B145_waic_diff_se.csv")); _ws = lambda a, b: WS[(WS.model_A == a) & (WS.model_B == b)].iloc[0]
 N["waicse"] = dict(main_waic=float(_ws("main", "KH_II").WAIC_A), d_main_II=float(-_ws("main", "KH_II").dWAIC_B_minus_A), z_II_IV=round(abs(float(_ws("KH_II", "KH_IV").z)), 1))
 assert abs(float(_ws("main", "KH_II").WAIC_B) - N["KH_typeII_waic"]) < 0.05 and N["waicse"]["d_main_II"] > 0, N["waicse"]   # #11
-# ── r3 A2(11/26): 추가 분석 2차(results_std3_extra2, 영역 B 실행분) 결과 파일을 읽기만. raw = 미반올림, v = 사사오입 표시값, cred = 결과표 cred 열 ──
 RX2 = os.path.join(B, "results_std3_extra2"); _x2 = lambda f: pd.read_csv(os.path.join(RX2, f), encoding="utf-8-sig")
 def _irr2(d):
     d = d.copy(); d["cov"] = d["cov"].astype(str); out = {}
@@ -154,8 +152,8 @@ for _an, _f in (("D145", "D145_excl_boundary_2019_24.csv"), ("B079b", "B079b_all
         assert bool(_c.loc[c, "verdict_change"]) == (_o[k]["cred"] != N["cred"]["main"][k]) and bool(_c.loc[c, "cred_main"]) == N["cred"]["main"][k], (_an, k)
     N["x2_" + _an] = dict(irr=_o, waic=float(_d.WAIC.iloc[0]), n_obs=int(_d.n_obs.iloc[0]), n_regions=int(_d.n_regions.iloc[0]), phi=float(_d.phi.iloc[0]),
                          changed=[k for k in VARS if _o[k]["cred"] != N["cred"]["main"][k]])
-assert N["x2_D145"]["changed"] == [] and (N["x2_D145"]["n_obs"], N["x2_D145"]["n_regions"]) == (1362, 227), N["x2_D145"]["changed"]   # D145: 판정 변화 없음
-assert N["x2_B079b"]["changed"] == ["public_sport_fac", "physicians_per_1000"] and not N["x2_B079b"]["irr"]["public_sport_fac"]["cred"] and N["x2_B079b"]["irr"]["obesity_rate"]["cred"] and N["x2_B079b"]["irr"]["basic_livelihood_rate"]["cred"] and N["x2_B079b"]["irr"]["physicians_per_1000"]["cred"], N["x2_B079b"]["changed"]   # B079b
+assert N["x2_D145"]["changed"] == [] and (N["x2_D145"]["n_obs"], N["x2_D145"]["n_regions"]) == (1362, 227), N["x2_D145"]["changed"]
+assert N["x2_B079b"]["changed"] == ["public_sport_fac", "physicians_per_1000"] and not N["x2_B079b"]["irr"]["public_sport_fac"]["cred"] and N["x2_B079b"]["irr"]["obesity_rate"]["cred"] and N["x2_B079b"]["irr"]["basic_livelihood_rate"]["cred"] and N["x2_B079b"]["irr"]["physicians_per_1000"]["cred"], N["x2_B079b"]["changed"]
 assert N["x2_B079b"]["n_obs"] == N["n_rows"] and all((N["x2_B079b"]["irr"][k]["raw"][0] < 1) == (N["main"][k][0] < 1) for k in ROB)   # 같은 방향
 N["x2_main_same"] = dict(irr=_irr2(_M2), waic=float(_CV.WAIC_main.iloc[0])); assert abs(N["x2_main_same"]["waic"] - float(_M2.WAIC.iloc[0])) < 0.05
 N["x2_B079b"]["dwaic"] = N["x2_B079b"]["waic"] - N["x2_main_same"]["waic"]; assert 36.5 < N["x2_B079b"]["dwaic"] < 36.7, N["x2_B079b"]["dwaic"]

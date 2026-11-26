@@ -1,7 +1,4 @@
 #!/bin/bash
-#  r1 반영: B016 bare wait 없음(모든 백그라운드는 PID로 wait) · B017/B017b 단계마다 rc를 rc_list_<날짜>.log에 기록 ·
-#           B009b 시작 전 81 사본에 ST_MV_RANGE 블록 grep 확인 · B029 공유 81 대신 81_fit_inla_hbp.R · B123 ⑤ 데이터 게이트를 81 전에 실행 ·
-#           B038b 부록 변형(sens3)은 주모형 S3 생성 뒤에 시작.
 set -u
 S="${ST_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"; cd "$S" || exit 1; RS="$S/01_스크립트/rslot.sh"
 T=HBP; L="$S/04_분석/$T"; GR="$L/graph_593.graph"; D=$(date +%y%m%d); NW=3; NMV=200
@@ -21,7 +18,6 @@ rc panel_gate python3 "$GATE/panel_gate.py" "$L/panel_${T}_std3.csv" --name-col 
 # 3) 주모형 S1–S6(+S7 사양표)
 export ST_VER=std3 ST_THREADS=1 ST_GRAPH="$GR"
 lw; rc 81a bash -c "cd 01_스크립트 && ST_MV_STOP=1 $RS Rscript $F81 $T" > "$L/run_std3_81a.log" 2>&1 || exit 1
-# 4) 부록 변형(주모형 S3 뒤에 시작, B038b)
 ( for V in s577 s2 sc sp aux full; do lw; rc "panel_$V" env ST_VER=$V python3 01_스크립트/80_build_disease_panel_v.py $T && \
     rc "81_$V" bash -c "cd 01_스크립트 && ST_VER=$V ST_THREADS=1 ST_MV_N=2 ST_GRAPH=$([ $V = s577 ] || echo "$GR") $RS Rscript $F81 $T"; done ) > "$L/run_sens3.log" 2>&1 & P_SENS=$!
 lw; ( cd 01_스크립트 && $RS Rscript 81R_hbp_refit_binom.R $T ) > "$L/run_std3_81R.log" 2>&1 & P_81R=$!

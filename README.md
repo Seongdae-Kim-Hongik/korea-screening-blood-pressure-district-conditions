@@ -38,9 +38,9 @@ Set `ST_DATA_ROOT` and `ST_GPT_DATASET` to the local copies of the public source
 | 1 | `99G_hbp_judgement_gate.py` | Comparison of the published criterion with the measured blood pressure distribution, by year, sex and province |
 | 2 | `99H_build_E_hbp.py` (uses `38_build_Estd_all.py`, `40_region_crosswalk.py`, `50_build_master_panel.py`) | District counts (code-based linkage; Sejong from province-level rows) and expected counts by indirect standardisation in 2 sexes x 15 age groups |
 | 3 | `04_분석/HBP/make_pool_sets_hbp.py` | Covariate pool and model settings (fixed and hashed before fitting); comparison outcomes |
-| 3b | `panel_correction/correct_covariate_pool_hbp.py` | Corrected covariate pool (village sports facilities, public assistance) |
+| 3b | `panel_correction/correct_covariate_pool_hbp.py` | Corrected covariate pool (village sports facilities, public assistance), written to `02_패널/EXT_canonical_pool_HBP_261118.csv`, the name read by `sets_HBP_std3.json` |
 | 4 | `80_build_disease_panel_v.py HBP` (`ST_VER=std3`) | Analytic panel |
-| 5 | `81_fit_inla.R HBP`, `81R_hbp_refit_binom.R` | Principal model, 200-subset multiverse, period models, sensitivity versions; repeat fit and five likelihoods |
+| 5 | `04_분석/HBP/run_std3_chain.sh` (gates, then `81_fit_inla_hbp.R HBP`, `81R_hbp_refit_binom.R`; `run_std3_tail.sh`, `run_kh3_init.sh`, `run_extra_sensitivity.sh`, `run_extra_sensitivity2.sh` for the remaining steps) | Principal model, 200-subset multiverse, period models, sensitivity versions; repeat fit and five likelihoods |
 | 6 | `85_window_maps.R`, `86_yearly_maps_ehsa_hbp.py`, `87_window_grid.py` | Maps and yearly smoothed ratios |
 | 7 | `88g_sens_prep.py HBP std3 HTNTC,UNDXHC`, `88g_sens_suite_hbp.R` (`GROUP=1..6`), `88h_ppc_varpart.R`, `88k_struct_kh_hbp.R` (nb, struct, kh, review) with `kh_constraints_hbp.R`, `89g_sens_combine.py` | Alternative specifications, comparison outcomes, Knorr-Held models, decomposition |
 | 8 | `04_분석/HBP/MS/build/` | Manuscript numbers, tables, figures and supplementary material |
