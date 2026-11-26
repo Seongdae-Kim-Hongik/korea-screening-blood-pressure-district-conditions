@@ -94,7 +94,7 @@ SIDO = {"서울시": "Seoul", "부산시": "Busan", "대구시": "Daegu", "광�
 def t_hotcold():
     import unicodedata
     GI = pd.read_csv(os.path.join(HERE, "gi_hbp.csv")); GI["fbd_region"] = GI.fbd_region.map(lambda s: unicodedata.normalize("NFC", s))
-    QB = pd.read_csv(os.path.join(B, "results_std3_extra2", "D169b_gi_hbp_BH.csv"), encoding="utf-8-sig"); QB["fbd_region"] = QB.fbd_region.map(lambda s: unicodedata.normalize("NFC", s))
+    QB = pd.read_csv(os.path.join(B, "results_std3_extra2", "gi_hbp_BH.csv"), encoding="utf-8-sig"); QB["fbd_region"] = QB.fbd_region.map(lambda s: unicodedata.normalize("NFC", s))
     GI = GI.merge(QB[["fbd_region", "q_BH", "cls_BH"]], on="fbd_region", validate="one_to_one"); H = GI[GI.cls.isin(["hot", "cold"])].copy(); XB = N["x2_gibh"]
     assert ((H.cls_BH == H.cls) | (H.cls_BH == "other")).all() and (GI[GI.cls == "other"].cls_BH == "other").all() and ((H.cls == "hot") & (H.cls_BH == "hot")).sum() == XB["hot"] and ((H.cls == "cold") & (H.cls_BH == "cold")).sum() == XB["cold"]
     assert set(H.fbd_region) <= set(ROM), set(H.fbd_region) - set(ROM)
@@ -278,7 +278,7 @@ def t_log1p():
     return (f"{T('log1p')}. Rate ratios when every covariate is log(x + 1)-transformed before standardization", ["Term", "Principal model (same-run refit), per 1 SD", "All covariates log(x + 1), per 1 SD of log(x + 1)", "Credibility changed"], rows,
             f"Rate ratios (95% credible interval). <sup>a</sup>Credible (unrounded interval excludes 1). The series rule for a uniform transformation (values below 0 set to missing, log(x + 1), mean imputation, z-score) was applied to all 15 covariates and the model refitted (post hoc). Estimates are per 1 SD on different scales, so only direction and credibility are comparable. WAIC {N['x2_log1p']['waic']:,.1f} versus {N['x2_main_same']['waic']:,.1f} for the same-run principal refit ({N['x2_log1p']['dwaic']:+.1f}). SD, standard deviation; WAIC, widely applicable information criterion.")
 def t_waicse():
-    d = rx("B145_waic_diff_se.csv"); L = {"main": "Principal (same-run refit)", "KH_II": "Knorr-Held type II", "KH_III": "Knorr-Held type III", "KH_IV": "Knorr-Held type IV"}
+    d = rx("waic_diff_se.csv"); L = {"main": "Principal (same-run refit)", "KH_II": "Knorr-Held type II", "KH_III": "Knorr-Held type III", "KH_IV": "Knorr-Held type IV"}
     rows = [[f"{L[r.model_B]} vs {L[r.model_A]}", f"{r.WAIC_A:,.1f}", f"{r.WAIC_B:,.1f}", f"{r.dWAIC_B_minus_A:,.1f}", f"{r.SE_diff:,.1f}", f"{r.z:.1f}"] for r in d.itertuples()]
     return (f"{T('waicse')}. WAIC differences between the principal model and Knorr-Held interaction types, with standard errors", ["Comparison (B vs A)", "WAIC A", "WAIC B", "Difference B − A", "SE of difference", "z"], rows,
             f"Standard error = √n × standard deviation of the {int(d.n.iloc[0]):,} pointwise WAIC differences (models refitted to save pointwise values; WAICs reproduce those of the original Knorr-Held fits). The type II-type IV difference lies within {abs(float(d[(d.model_A == 'KH_II') & (d.model_B == 'KH_IV')].z.iloc[0])):.1f} standard errors; the type III WAIC depended on initial values (20,021.2 or 20,027.1). SE, standard error; WAIC, widely applicable information criterion.")
@@ -298,7 +298,7 @@ def t_mk():
     return (f"{T('mk')}. Emerging hot spot categories of the yearly standardized ratio under 3 trend tests (exploratory)", ["Category", "Mann-Kendall", "Hamed-Rao", "Benjamini-Hochberg"], rows,
             "Number of districts (of 229) per category. Yearly Getis-Ord Gi* z-scores of the 6 yearly standardized ratios (2019-2024) were classified by their significance pattern and the trend of z over years; the columns change only the trend test (original Mann-Kendall, Hamed-Rao modified Mann-Kendall, and Mann-Kendall with Benjamini-Hochberg correction).")
 def t_gatesens():
-    d = rx("A205_gate_threshold_sens.csv"); rows = []
+    d = rx("gate_threshold_sens.csv"); rows = []
     RL = {"①": ("Village sports facility deviation, k-fold of adjacent-year level", "k = 3"), "②": ("Public assistance collapse, 2021-2023 below p × mean of 2020 and 2024", "p = 20%"), "③": ("Adjacent-year cell screen, value below 1/k or above k times the adjacent-year mean (15 variables)", "k = 5")}
     for key, (lab, orig) in RL.items():
         x = d[d.rule.str.startswith(key)]; rows.append(["__H__", f"{lab} (original {orig})"])

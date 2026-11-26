@@ -42,7 +42,7 @@ area_eff<-function(m,lab){sr<-m$summary.random$area[1:n,]
 set.seed(20261126)
 
 if(GROUP=="vp"){t0<-Sys.time()
-  m<-fit(MAINV,config=TRUE,cpo=TRUE);LOG("main refit WAIC %.2f",m$waic$waic);save_fit("D163_main_refit_fixed",m,MAINV,DD,t0,"principal-model refit (same specification as 88h, config=TRUE)")
+  m<-fit(MAINV,config=TRUE,cpo=TRUE);LOG("main refit WAIC %.2f",m$waic$waic);save_fit("vp_main_refit_fixed",m,MAINV,DD,t0,"principal-model refit (same specification as 88h, config=TRUE)")
   X<-model.matrix(as.formula(paste("~",paste(bt(MAINV),collapse="+"))),DD);colnames(X)<-gsub("`","",colnames(X));Xc<-X[,-1,drop=FALSE]
   HYC<-colnames(Xc)[colnames(Xc)%in%HYPV]
   comp_fun<-function(b,ra,phi,tau,tim,yi,eta){fx<-as.vector(Xc%*%b[colnames(Xc)]);fxh<-as.vector(Xc[,HYC,drop=FALSE]%*%b[HYC]);fxf<-fx-fxh
@@ -58,22 +58,22 @@ if(GROUP=="vp"){t0<-Sys.time()
   ib<-match(paste0(colnames(Xc),":1"),ln2);stopifnot(!anyNA(ib))
   iphi<-grep("^Phi for area",hn);itau<-grep("^Precision for area",hn)
   RS<-t(sapply(SM,function(s){L<-s$latent[,1];bb<-setNames(L[ib],colnames(Xc));o<-comp_fun(bb,L[ia],s$hyperpar[iphi],s$hyperpar[itau],L[itm],L[iy],L[ip]);c(o$v/o$tot,tot=o$tot)}))
-  write.csv(RS,file.path(RES,"D163_varshare_draws.csv"),row.names=FALSE)
+  write.csv(RS,file.path(RES,"vp_varshare_draws.csv"),row.names=FALSE)
   nm<-names(P0$v)
   out<-data.frame(component=c(nm,"linear_predictor_total"),
     variance_plugin=c(P0$v,P0$tot),share_plugin=c(P0$v/P0$tot,1),share_of_sum_plugin=c(P0$v/P0$vsum,NA),
     draw_mean=c(colMeans(RS[,nm]),mean(RS[,"tot"])),draw_median=c(apply(RS[,nm],2,median),median(RS[,"tot"])),
     draw_lo95=c(apply(RS[,nm],2,quantile,0.025),quantile(RS[,"tot"],0.025)),draw_hi95=c(apply(RS[,nm],2,quantile,0.975),quantile(RS[,"tot"],0.975)),n_draws=NS)
-  write.csv(out,file.path(RES,"D163_variance_partition_CrI.csv"),row.names=FALSE);print(out);LOG("done %.1f min",as.numeric(difftime(Sys.time(),t0,units="mins")))}
+  write.csv(out,file.path(RES,"vp_variance_partition_CrI.csv"),row.names=FALSE);print(out);LOG("done %.1f min",as.numeric(difftime(Sys.time(),t0,units="mins")))}
 
 if(GROUP=="bch"){t0<-Sys.time();EXR<-c("대구시군위군","경기도부천시");stopifnot(all(EXR%in%DD$fbd_region))
   d<-DD;d$cases[d$fbd_region%in%EXR]<-NA;m<-fit(MAINV,data=d)
-  save_fit("D145_excl_boundary_2019_24",m,MAINV,d,t0,"Gunwi (Gyeongbuk -> Daegu, 2023-07) and Bucheon (general districts restored, 2024-01): cases set missing for all 6 years; graph and covariate z kept")}
+  save_fit("bound_excl_2019_24",m,MAINV,d,t0,"Gunwi (Gyeongbuk -> Daegu, 2023-07) and Bucheon (general districts restored, 2024-01): cases set missing for all 6 years; graph and covariate z kept")}
 
 if(GROUP=="forced"){t0<-Sys.time()
-  m1<-fit(MAINV);save_fit("D264_main_refit",m1,MAINV,DD,t0,"principal-model refit");t0<-Sys.time()
-  m0<-fit(FORCED);save_fit("D264_forced_only",m0,FORCED,DD,t0,"5 forced controls only")
-  A<-rbind(area_eff(m1,"main_10plus5"),area_eff(m0,"forced_only_5"));write.csv(A,file.path(RES,"D264_area_effects.csv"),row.names=FALSE,fileEncoding="UTF-8")
+  m1<-fit(MAINV);save_fit("forced_cmp_main_refit",m1,MAINV,DD,t0,"principal-model refit");t0<-Sys.time()
+  m0<-fit(FORCED);save_fit("forced_only",m0,FORCED,DD,t0,"5 forced controls only")
+  A<-rbind(area_eff(m1,"main_10plus5"),area_eff(m0,"forced_only_5"));write.csv(A,file.path(RES,"forced_cmp_area_effects.csv"),row.names=FALSE,fileEncoding="UTF-8")
   a1<-A$logRR_mean[A$model=="main_10plus5"];a0<-A$logRR_mean[A$model=="forced_only_5"]
   cls<-function(p)ifelse(p>0.95,"hot",ifelse(p<0.05,"cold","neutral"));c1<-cls(A$P_gt1[A$model=="main_10plus5"]);c0<-cls(A$P_gt1[A$model=="forced_only_5"])
   # Besides the district-mean residual log RR (not observed/fitted: the district effect alone, excluding year and fixed effects), also log(observed / fitted with fixed effects only)
@@ -86,9 +86,9 @@ if(GROUP=="forced"){t0<-Sys.time()
     n_hot_forced=c(sum(c0=="hot"),NA),n_cold_forced=c(sum(c0=="cold"),NA),n_hot_main=c(sum(c1=="hot"),NA),n_cold_main=c(sum(c1=="cold"),NA),
     class_agree=c(mean(c0==c1),NA),WAIC_forced=m0$waic$waic,WAIC_main=m1$waic$waic,
     prec_area_forced=hp(m0,"^Precision for area"),prec_area_main=hp(m1,"^Precision for area"),phi_forced=hp(m0,"^Phi for area"),phi_main=hp(m1,"^Phi for area"))
-  write.csv(out,file.path(RES,"D264_forced_vs_main_compare.csv"),row.names=FALSE);print(out);print(table(forced=c0,main=c1))}
+  write.csv(out,file.path(RES,"forced_vs_main_compare.csv"),row.names=FALSE);print(out);print(table(forced=c0,main=c1))}
 
 if(GROUP=="log1p"){t0<-Sys.time();d<-DD
   for(v in MAINV){x<-d[[paste0(v,"_raw")]];stopifnot(!is.null(x));x[x<0]<-NA;z<-log1p(x);z[is.na(z)]<-mean(z,na.rm=TRUE);d[[v]]<-as.numeric(scale(z))}
-  m<-fit(MAINV,data=d);save_fit("B079b_all_log1p_z",m,MAINV,d,t0,"all 15 principal-model variables as log(x+1) then z (1 SD); RR per 1 SD on the log1p scale")}
+  m<-fit(MAINV,data=d);save_fit("all_log1p_z",m,MAINV,d,t0,"all 15 principal-model variables as log(x+1) then z (1 SD); RR per 1 SD on the log1p scale")}
 LOG("end")

@@ -265,7 +265,7 @@ if(GROUP=="prior3"){
   run("phi_prior_jeffreys","2_structure",function()safe(MAINV,sp=SPf(hyper="phJ"),env=.GlobalEnv),note="BYM2 φ ~ Beta(0.5,0.5)(Jeffreys, logitbeta)",cmp="structure")
 }
 if(GROUP=="waicpt"){
-  PW<-file.path(RES,"B145_pointwise_waic.csv")
+  PW<-file.path(RES,"pointwise_waic.csv")
   if(!file.exists(PW)){L<-list()
     t0<-Sys.time();m<-safe(MAINV);save_part("WAICPT_main","1_neighbour",m,MAINV,DD,t0,"principal-model refit (pointwise WAIC saved)","neighbour");L$main<-m$waic$local.waic
     for(ty in c("II","III","IV")){inla.setOption(inla.timeout=if(ty=="IV")5400 else 0);t0<-Sys.time();m<-kh_fit_repaired(ty,DD,MAINV)
@@ -274,7 +274,7 @@ if(GROUP=="waicpt"){
     write.csv(data.frame(year=DD$year,fbd_region=DD$fbd_region,L,check.names=FALSE),PW,row.names=FALSE,fileEncoding="UTF-8")}
   X<-read.csv(PW,fileEncoding="UTF-8",check.names=FALSE);ms<-setdiff(names(X),c("year","fbd_region"));nn<-nrow(X);R<-NULL
   for(a in ms)for(b in ms)if(match(a,ms)<match(b,ms)){d<-X[[b]]-X[[a]];R<-rbind(R,data.frame(model_A=a,model_B=b,WAIC_A=sum(X[[a]]),WAIC_B=sum(X[[b]]),dWAIC_B_minus_A=sum(d),SE_diff=sqrt(nn)*sd(d),z=sum(d)/(sqrt(nn)*sd(d)),n=nn))}
-  write.csv(R,file.path(RES,"B145_waic_diff_se.csv"),row.names=FALSE,fileEncoding="UTF-8");print(R)
+  write.csv(R,file.path(RES,"waic_diff_se.csv"),row.names=FALSE,fileEncoding="UTF-8");print(R)
 }
 if(GROUP=="evar"){EV<-read.csv(file.path(RES,"E_variants_HBP.csv"),fileEncoding="UTF-8-BOM",stringsAsFactors=FALSE);EV$fbd_region<-enc2utf8(EV$fbd_region)
   k<-match(paste(DD$year,DD$fbd_region),paste(EV$year,EV$fbd_region));stopifnot(!anyNA(k),max(abs(EV$E_std[k]/DD$E-1))<1e-6)

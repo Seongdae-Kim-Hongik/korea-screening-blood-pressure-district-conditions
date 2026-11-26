@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#  Outputs: 04_분석/HBP/results_std3_extra/panel_HBP_vonly.csv (village sports facility correction only), panel_HBP_blonly.csv (public assistance correction only), B279_panel_diff.csv
+#  Outputs: 04_분석/HBP/results_std3_extra/panel_HBP_vonly.csv (village sports facility correction only), panel_HBP_blonly.csv (public assistance correction only), panel_diff.csv
 import os, numpy as np, pandas as pd
 R = os.environ.get("ST_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); R0 = os.environ["ST_ROOT_ORIG"]; XD = f"{R}/04_분석/HBP/results_std3_extra"
 rd = lambda p: pd.read_csv(p, encoding="utf-8-sig").sort_values(["year", "fbd_region"]).reset_index(drop=True)
@@ -21,4 +21,4 @@ rows = []
 for nm, d in (("orig", V1), ("corr", V2), ("vonly", vonly), ("blonly", blonly)):
     rows.append(dict(panel=nm, village_cells_diff_vs_orig=int((d[VIL + "_raw"] - V1[VIL + "_raw"]).abs().gt(1e-9).sum()), bl_cells_diff_vs_orig=int((d[BL + "_raw"] - V1[BL + "_raw"]).abs().gt(1e-9).sum()),
                      other_cols_equal_corr=all(np.allclose(d[c], V2[c], equal_nan=True) for c in num if c not in (VIL, BL, VIL + "_raw", BL + "_raw"))))
-T = pd.DataFrame(rows); T.to_csv(f"{XD}/B279_panel_diff.csv", index=False, encoding="utf-8-sig"); print(T.to_string())
+T = pd.DataFrame(rows); T.to_csv(f"{XD}/panel_diff.csv", index=False, encoding="utf-8-sig"); print(T.to_string())

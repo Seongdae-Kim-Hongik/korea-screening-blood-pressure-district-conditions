@@ -168,18 +168,18 @@
   "file": "04_분석/HBP/gate_zero_year_audit_hbp.py",
   "line": 18,
   "strings": [
-   "경상북도포항시",
-   "전라북도전주시",
-   "충청북도청주시",
    "충청남도천안시",
+   "충청북도청주시",
+   "경상북도포항시",
    "경상남도창원시",
-   "경기도수원시",
-   "경기도안산시",
+   "전라북도전주시",
    "경기도안양시",
-   "경기도성남시",
-   "경기도용인시",
+   "경기도부천시",
+   "경기도안산시",
    "경기도고양시",
-   "경기도부천시"
+   "경기도수원시",
+   "경기도성남시",
+   "경기도용인시"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -212,8 +212,8 @@
   "file": "04_분석/HBP/make_pool_sets_hbp.py",
   "line": 23,
   "strings": [
-   "세종",
-   "합계"
+   "합계",
+   "세종"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -221,8 +221,8 @@
   "file": "04_분석/HBP/make_pool_sets_hbp.py",
   "line": 24,
   "strings": [
-   "대상인원",
-   "수검인원"
+   "수검인원",
+   "대상인원"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
  },
@@ -254,13 +254,13 @@
   "file": "04_분석/HBP/MS/build/esm_hbp.py",
   "line": 83,
   "strings": [
-   "서울시용산구",
    "서울시강남구",
-   "서울시관악구",
-   "서울시서초구",
    "서울시성동구",
-   "부산시서구",
-   "부산시동구"
+   "서울시관악구",
+   "서울시용산구",
+   "서울시서초구",
+   "부산시동구",
+   "부산시서구"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -268,13 +268,13 @@
   "file": "04_분석/HBP/MS/build/esm_hbp.py",
   "line": 84,
   "strings": [
-   "부산시부산진구",
    "부산시해운대구",
+   "부산시부산진구",
+   "부산시금정구",
    "부산시동래구",
    "부산시사하구",
-   "부산시금정구",
-   "부산시북구",
-   "부산시남구"
+   "부산시남구",
+   "부산시북구"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -282,13 +282,13 @@
   "file": "04_분석/HBP/MS/build/esm_hbp.py",
   "line": 85,
   "strings": [
-   "부산시기장군",
-   "부산시강서구",
-   "부산시수영구",
    "부산시사상구",
    "부산시연제구",
-   "대구시중구",
-   "광주시동구"
+   "부산시강서구",
+   "부산시수영구",
+   "부산시기장군",
+   "광주시동구",
+   "대구시중구"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -296,11 +296,11 @@
   "file": "04_분석/HBP/MS/build/esm_hbp.py",
   "line": 86,
   "strings": [
-   "경기도포천시",
-   "광주시광산구",
    "경기도과천시",
    "경기도양주시",
    "경기도여주시",
+   "경기도포천시",
+   "광주시광산구",
    "광주시북구",
    "광주시서구",
    "광주시남구"
@@ -311,13 +311,13 @@
   "file": "04_분석/HBP/MS/build/esm_hbp.py",
   "line": 87,
   "strings": [
-   "경기도연천군",
-   "강원도동해시",
-   "강원도원주시",
    "강원도태백시",
+   "강원도원주시",
+   "강원도강릉시",
+   "경기도연천군",
    "경기도양평군",
    "경기도성남시",
-   "강원도강릉시"
+   "강원도동해시"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -325,12 +325,12 @@
   "file": "04_분석/HBP/MS/build/esm_hbp.py",
   "line": 88,
   "strings": [
+   "강원도홍천군",
    "강원도평창군",
-   "강원도횡성군",
    "강원도삼척시",
    "강원도정선군",
-   "강원도홍천군",
-   "강원도영월군"
+   "강원도영월군",
+   "강원도횡성군"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -338,13 +338,13 @@
   "file": "04_분석/HBP/MS/build/esm_hbp.py",
   "line": 89,
   "strings": [
+   "충청북도제천시",
    "충청북도충주시",
    "충청남도공주시",
-   "충청남도서산시",
    "충청북도음성군",
-   "충청북도제천시",
-   "충청남도보령시",
-   "충청남도아산시"
+   "충청남도서산시",
+   "충청남도아산시",
+   "충청남도보령시"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -352,12 +352,12 @@
   "file": "04_분석/HBP/MS/build/esm_hbp.py",
   "line": 90,
   "strings": [
-   "충청남도부여군",
-   "충청남도서천군",
-   "충청남도홍성군",
    "충청남도청양군",
+   "충청남도부여군",
+   "충청남도예산군",
    "경상북도문경시",
-   "충청남도예산군"
+   "충청남도홍성군",
+   "충청남도서천군"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -365,13 +365,13 @@
   "file": "04_분석/HBP/MS/build/esm_hbp.py",
   "line": 91,
   "strings": [
-   "경상남도진주시",
-   "경상남도밀양시",
-   "경상북도울진군",
    "경상남도의령군",
    "경상남도양산시",
+   "경상남도김해시",
    "경상북도봉화군",
-   "경상남도김해시"
+   "경상남도진주시",
+   "경상북도울진군",
+   "경상남도밀양시"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -379,10 +379,10 @@
   "file": "04_분석/HBP/MS/build/esm_hbp.py",
   "line": 92,
   "strings": [
-   "경상남도창녕군",
    "경상남도고성군",
    "경상남도창원시",
-   "경상남도함안군"
+   "경상남도함안군",
+   "경상남도창녕군"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -390,10 +390,10 @@
   "file": "04_분석/HBP/MS/build/esm_hbp.py",
   "line": 93,
   "strings": [
-   "경상북도",
-   "경상남도",
-   "충청남도",
    "충청북도",
+   "경상북도",
+   "충청남도",
+   "경상남도",
    "강원도",
    "광주시",
    "대구시",
@@ -407,9 +407,9 @@
   "file": "04_분석/HBP/MS/build/esm_hbp.py",
   "line": 101,
   "strings": [
-   "구",
+   "시",
    "군",
-   "시"
+   "구"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -427,16 +427,16 @@
   "line": 70,
   "strings": [
    "충청북",
-   "서울",
-   "인천",
-   "울산",
    "강원",
-   "경기",
-   "광주",
+   "울산",
    "세종",
+   "인천",
+   "부산",
+   "광주",
+   "경기",
+   "서울",
    "대전",
-   "대구",
-   "부산"
+   "대구"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -445,10 +445,10 @@
   "line": 71,
   "strings": [
    "전라북",
-   "충청남",
-   "경상북",
-   "전라남",
    "경상남",
+   "전라남",
+   "경상북",
+   "충청남",
    "제주"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
@@ -457,8 +457,8 @@
   "file": "04_분석/HBP/MS/build/numbers_hbp.py",
   "line": 75,
   "strings": [
-   "구",
-   "군"
+   "군",
+   "구"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -495,8 +495,8 @@
    "부산광역시",
    "부산시",
    "서울시",
-   "서울",
-   "부산"
+   "부산",
+   "서울"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -504,8 +504,8 @@
   "file": "gatecode/sigungu_key.py",
   "line": 29,
   "strings": [
-   "인천광역시",
    "대구광역시",
+   "인천광역시",
    "대구시",
    "인천시",
    "인천",
@@ -517,12 +517,12 @@
   "file": "gatecode/sigungu_key.py",
   "line": 30,
   "strings": [
-   "광주광역시",
    "대전광역시",
+   "광주광역시",
    "광주시",
    "대전시",
-   "광주",
-   "대전"
+   "대전",
+   "광주"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -532,8 +532,8 @@
   "strings": [
    "세종특별자치시",
    "울산광역시",
-   "세종시",
    "울산시",
+   "세종시",
    "울산",
    "세종"
   ],
@@ -567,8 +567,8 @@
   "line": 34,
   "strings": [
    "전북특별자치도",
-   "전라북도",
    "전라남도",
+   "전라북도",
    "전남",
    "전북"
   ],
@@ -601,8 +601,8 @@
   "strings": [
    "소계",
    "총계",
-   "합계",
    "전체",
+   "합계",
    "전국",
    "계"
   ],
@@ -728,8 +728,8 @@
   "strings": [
    "검토필요",
    "미확인",
-   "전국",
-   "시도"
+   "시도",
+   "전국"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -931,23 +931,23 @@
   "line": 196,
   "strings": [
    "제주도",
-   "서울",
-   "인천",
-   "전남",
-   "제주",
-   "울산",
-   "강원",
-   "경기",
-   "광주",
-   "전북",
-   "충남",
-   "세종",
-   "대전",
-   "충북",
-   "경북",
    "경남",
+   "충북",
+   "전북",
+   "제주",
+   "강원",
+   "울산",
+   "경북",
+   "세종",
+   "인천",
+   "부산",
+   "광주",
+   "경기",
+   "충남",
+   "서울",
+   "대전",
    "대구",
-   "부산"
+   "전남"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -958,9 +958,9 @@
    "행정구역별",
    "연령별",
    "남자",
-   "전체",
    "여자",
-   "시점"
+   "시점",
+   "전체"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
  },
@@ -1004,8 +1004,8 @@
   "file": "01_스크립트/38_build_Estd_all.py",
   "line": 212,
   "strings": [
-   "군",
-   "시"
+   "시",
+   "군"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -1104,18 +1104,18 @@
   "file": "01_스크립트/40_region_crosswalk.py",
   "line": 11,
   "strings": [
-   "인천광역시",
    "서울특별시",
    "대구광역시",
    "부산광역시",
+   "인천광역시",
    "대구시",
-   "부산시",
    "인천시",
+   "부산시",
    "서울시",
-   "서울",
+   "부산",
    "인천",
-   "대구",
-   "부산"
+   "서울",
+   "대구"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -1124,17 +1124,17 @@
   "line": 12,
   "strings": [
    "세종특별자치시",
-   "광주광역시",
-   "대전광역시",
    "울산광역시",
+   "대전광역시",
+   "광주광역시",
    "광주시",
    "대전시",
-   "세종시",
    "울산시",
+   "세종시",
+   "대전",
    "울산",
-   "광주",
    "세종",
-   "대전"
+   "광주"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -1143,8 +1143,8 @@
   "line": 13,
   "strings": [
    "강원특별자치도",
-   "충청남도",
    "충청북도",
+   "충청남도",
    "강원도",
    "경기도",
    "경기",
@@ -1159,14 +1159,14 @@
   "line": 14,
   "strings": [
    "전북특별자치도",
+   "전라남도",
    "경상북도",
    "전라북도",
-   "전라남도",
    "경상남도",
-   "전남",
-   "전북",
+   "경남",
    "경북",
-   "경남"
+   "전남",
+   "전북"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -1193,10 +1193,10 @@
    "군위군@대구시",
    "제주@제주도",
    "남구@인천시",
-   "미추홀구",
    "서귀포시",
-   "제주시",
-   "세종시"
+   "미추홀구",
+   "세종시",
+   "제주시"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -1382,8 +1382,8 @@
   "line": 46,
   "strings": [
    "충청남도",
-   "여주시",
    "당진시",
+   "여주시",
    "여주군",
    "당진군",
    "경기도",
@@ -1395,8 +1395,8 @@
   "file": "01_스크립트/50_build_master_panel.py",
   "line": 47,
   "strings": [
-   "포천군",
    "포천시",
+   "포천군",
    "양주시",
    "경기도",
    "양주군",
@@ -1409,8 +1409,8 @@
   "line": 48,
   "strings": [
    "광주시",
-   "화성군",
    "화성시",
+   "화성군",
    "경기도",
    "광주군",
    "개명"
@@ -1423,8 +1423,8 @@
   "strings": [
    "통합청주시",
    "통합창원시",
-   "경상남도",
    "충청북도",
+   "경상남도",
    "청주시",
    "창원시"
   ],
@@ -1445,12 +1445,12 @@
   "line": 51,
   "strings": [
    "표기정정",
-   "강화군",
    "울주군",
    "인천시",
    "울산시",
-   "강화",
-   "울주"
+   "강화군",
+   "울주",
+   "강화"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -1458,11 +1458,11 @@
   "file": "01_스크립트/50_build_master_panel.py",
   "line": 52,
   "strings": [
-   "표기정정",
    "의정부시",
+   "표기정정",
+   "안양시",
    "얀양시",
    "의정부",
-   "안양시",
    "경기도"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
@@ -1475,9 +1475,9 @@
    "강원도",
    "수원시",
    "화천군",
-   "회천군",
+   "수원사",
    "경기도",
-   "수원사"
+   "회천군"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -1485,12 +1485,12 @@
   "file": "01_스크립트/50_build_master_panel.py",
   "line": 54,
   "strings": [
-   "표기정정",
    "경상북도",
    "충청남도",
-   "당진시",
-   "광명시",
+   "표기정정",
    "경기도",
+   "광명시",
+   "당진시",
    "서울시"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
@@ -1502,9 +1502,9 @@
    "고양시덕양구",
    "인천계양구",
    "표기정정",
+   "인천시",
    "계양구",
    "경기도",
-   "인천시",
    "서울시"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
@@ -1513,10 +1513,10 @@
   "file": "01_스크립트/50_build_master_panel.py",
   "line": 56,
   "strings": [
-   "청주시흥덕구",
    "청주시상당구",
-   "표기정정",
+   "청주시흥덕구",
    "충청북도",
+   "표기정정",
    "흥덕구",
    "상당구"
   ],
@@ -1528,8 +1528,8 @@
   "strings": [
    "청원군합산",
    "충청북도",
-   "청주시",
-   "청원군"
+   "청원군",
+   "청주시"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -1537,8 +1537,8 @@
   "file": "01_스크립트/50_build_master_panel.py",
   "line": 61,
   "strings": [
-   "창원통합",
    "경상남도",
+   "창원통합",
    "마산시",
    "창원시"
   ],
@@ -1548,8 +1548,8 @@
   "file": "01_스크립트/50_build_master_panel.py",
   "line": 62,
   "strings": [
-   "창원통합",
    "경상남도",
+   "창원통합",
    "진해시",
    "창원시"
   ],
@@ -1561,8 +1561,8 @@
   "strings": [
    "북제주군합산",
    "북제주군",
-   "제주도",
-   "제주시"
+   "제주시",
+   "제주도"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -1581,19 +1581,19 @@
   "file": "01_스크립트/50_build_master_panel.py",
   "line": 66,
   "strings": [
-   "고양시",
-   "수원시",
-   "천안시",
-   "안산시",
-   "청주시",
-   "화성시",
-   "용인시",
-   "전주시",
-   "포항시",
    "안양시",
-   "부천시",
+   "포항시",
    "성남시",
-   "창원시"
+   "청주시",
+   "수원시",
+   "용인시",
+   "창원시",
+   "화성시",
+   "부천시",
+   "전주시",
+   "안산시",
+   "고양시",
+   "천안시"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -1649,8 +1649,8 @@
   "file": "01_스크립트/50_build_master_panel.py",
   "line": 104,
   "strings": [
-   "NHIS_진료현황_시군구_연도_wide.csv",
-   "NHIS_주요질환_시군구_연도_wide.csv"
+   "NHIS_주요질환_시군구_연도_wide.csv",
+   "NHIS_진료현황_시군구_연도_wide.csv"
   ],
   "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
  },
@@ -1695,8 +1695,8 @@
    "인구동향조사",
    "출생아수",
    "출산율",
-   "연령",
-   "평균"
+   "평균",
+   "연령"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
  },
@@ -1809,8 +1809,8 @@
   "file": "01_스크립트/50_build_master_panel.py",
   "line": 215,
   "strings": [
-   "하위구제외",
-   "하위구합산"
+   "하위구합산",
+   "하위구제외"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
  },
@@ -1933,8 +1933,8 @@
   "file": "01_스크립트/50_build_master_panel.py",
   "line": 312,
   "strings": [
-   "십만명당",
    "발생자수",
+   "십만명당",
    "명"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
@@ -2154,16 +2154,16 @@
   "file": "01_스크립트/88k_struct_kh_hbp.R",
   "line": 216,
   "strings": [
-   "전라북도",
-   "전라남도",
-   "충청남도",
    "충청북도",
+   "전라남도",
+   "전라북도",
+   "충청남도",
    "광주시",
-   "경기도",
    "대전시",
    "인천시",
-   "서울시",
-   "세종시"
+   "세종시",
+   "경기도",
+   "서울시"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -2176,8 +2176,8 @@
    "강원도",
    "대구시",
    "부산시",
-   "제주도",
-   "울산시"
+   "울산시",
+   "제주도"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -2185,16 +2185,16 @@
   "file": "01_스크립트/88k_struct_kh_hbp_hbpx.R",
   "line": 217,
   "strings": [
-   "전라북도",
-   "전라남도",
-   "충청남도",
    "충청북도",
+   "전라남도",
+   "전라북도",
+   "충청남도",
    "광주시",
-   "경기도",
    "대전시",
    "인천시",
-   "서울시",
-   "세종시"
+   "세종시",
+   "경기도",
+   "서울시"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -2207,8 +2207,8 @@
    "강원도",
    "대구시",
    "부산시",
-   "제주도",
-   "울산시"
+   "울산시",
+   "제주도"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -2216,8 +2216,8 @@
   "file": "01_스크립트/88x_hbpx_extra2.R",
   "line": 69,
   "strings": [
-   "대구시군위군",
-   "경기도부천시"
+   "경기도부천시",
+   "대구시군위군"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -2249,9 +2249,9 @@
   "file": "01_스크립트/99G_hbp_judgement_gate.py",
   "line": 21,
   "strings": [
-   "합계",
    "남자",
    "여자",
+   "합계",
    "계"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
@@ -2309,8 +2309,8 @@
   "file": "01_스크립트/99G_hbp_judgement_gate.py",
   "line": 41,
   "strings": [
-   "높은혈압",
-   "수검자수"
+   "수검자수",
+   "높은혈압"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
  },
@@ -2319,24 +2319,24 @@
   "line": 48,
   "strings": [
    "강원특별자치도",
-   "서울특별시",
-   "부산광역시",
    "광주광역시",
+   "서울특별시",
    "대전광역시",
    "대구광역시",
+   "부산광역시",
    "경상북도",
    "경상남도",
    "강원도",
    "경기도",
-   "대전",
-   "대구",
-   "경기",
    "부산",
-   "서울",
+   "경기",
+   "경남",
    "광주",
+   "서울",
    "강원",
+   "대구",
    "경북",
-   "경남"
+   "대전"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -2344,22 +2344,22 @@
   "file": "01_스크립트/99G_hbp_judgement_gate.py",
   "line": 49,
   "strings": [
-   "전북특별자치도",
-   "세종특별자치시",
    "제주특별자치도",
-   "인천광역시",
+   "세종특별자치시",
+   "전북특별자치도",
    "울산광역시",
-   "전라북도",
-   "전라남도",
-   "충청남도",
+   "인천광역시",
    "충청북도",
-   "인천",
-   "전남",
+   "전라남도",
+   "전라북도",
+   "충청남도",
    "제주",
    "울산",
-   "전북",
-   "충남",
    "세종",
+   "인천",
+   "전남",
+   "충남",
+   "전북",
    "충북"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
@@ -2392,8 +2392,8 @@
   "file": "01_스크립트/99G_hbp_judgement_gate.py",
   "line": 67,
   "strings": [
-   "높은혈압",
-   "수검자수"
+   "수검자수",
+   "높은혈압"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
  },
@@ -2401,8 +2401,8 @@
   "file": "01_스크립트/99G_hbp_judgement_gate.py",
   "line": 74,
   "strings": [
-   "인원",
-   "합계"
+   "합계",
+   "인원"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
  },
@@ -2410,8 +2410,8 @@
   "file": "01_스크립트/99G_hbp_judgement_gate.py",
   "line": 76,
   "strings": [
-   "높은혈압",
-   "수검자수"
+   "수검자수",
+   "높은혈압"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
  },
@@ -2456,10 +2456,10 @@
   "file": "01_스크립트/99H_build_E_hbp.py",
   "line": 18,
   "strings": [
-   "chk__유질환자_폐결핵",
    "chk__유질환자_실인원",
-   "실인원",
-   "폐결핵"
+   "chk__유질환자_폐결핵",
+   "폐결핵",
+   "실인원"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
  },
@@ -2530,8 +2530,8 @@
    "{lo}-{lo+4}세",
    "100세 이상",
    "95-99세",
-   "90-94세",
-   "85-89세"
+   "85-89세",
+   "90-94세"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
  },
@@ -2607,12 +2607,12 @@
   "line": 49,
   "strings": [
    "광주시",
-   "대구시",
-   "부산시",
    "대전시",
+   "대구시",
    "인천시",
-   "서울시",
+   "부산시",
    "울산시",
+   "서울시",
    "구"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
@@ -2621,8 +2621,8 @@
   "file": "01_스크립트/99H_build_E_hbp.py",
   "line": 52,
   "strings": [
-   "군",
-   "시"
+   "시",
+   "군"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -2654,10 +2654,10 @@
   "file": "01_스크립트/99H_build_E_hbp.py",
   "line": 60,
   "strings": [
-   "15-19세",
    "10-14세",
-   "5-9세",
-   "0-4세"
+   "15-19세",
+   "0-4세",
+   "5-9세"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
  },
@@ -2713,8 +2713,8 @@
   "file": "01_스크립트/99H_build_E_hbp.py",
   "line": 76,
   "strings": [
-   "세종",
-   "시도"
+   "시도",
+   "세종"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -2855,10 +2855,10 @@
   "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
   "line": 25,
   "strings": [
-   "chk__유질환자_폐결핵",
    "chk__유질환자_실인원",
-   "실인원",
-   "폐결핵"
+   "chk__유질환자_폐결핵",
+   "폐결핵",
+   "실인원"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
  },
@@ -2929,8 +2929,8 @@
    "{lo}-{lo+4}세",
    "100세 이상",
    "95-99세",
-   "90-94세",
-   "85-89세"
+   "85-89세",
+   "90-94세"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
  },
@@ -3006,12 +3006,12 @@
   "line": 56,
   "strings": [
    "광주시",
-   "대구시",
-   "부산시",
    "대전시",
+   "대구시",
    "인천시",
-   "서울시",
+   "부산시",
    "울산시",
+   "서울시",
    "구"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
@@ -3020,8 +3020,8 @@
   "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
   "line": 59,
   "strings": [
-   "군",
-   "시"
+   "시",
+   "군"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -3053,10 +3053,10 @@
   "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
   "line": 65,
   "strings": [
-   "15-19세",
    "10-14세",
-   "5-9세",
-   "0-4세"
+   "15-19세",
+   "0-4세",
+   "5-9세"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
  },
@@ -3156,17 +3156,17 @@
   "file": "01_스크립트/99c_extra_canonical_pool_digx.py",
   "line": 23,
   "strings": [
-   "안산",
-   "창원",
-   "수원",
-   "전주",
-   "고양",
-   "청주",
-   "안양",
-   "성남",
-   "천안",
    "포항",
-   "용인"
+   "고양",
+   "수원",
+   "안산",
+   "전주",
+   "천안",
+   "성남",
+   "안양",
+   "청주",
+   "용인",
+   "창원"
   ],
   "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -3272,44 +3272,17 @@
   "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
  },
  {
-  "file": "01_스크립트/A205_gate_threshold_sens_hbpx.py",
-  "line": 6,
-  "strings": [
-   "T07_마을체육시설_정정기록.csv"
-  ],
-  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
- },
- {
-  "file": "01_스크립트/A205_gate_threshold_sens_hbpx.py",
-  "line": 8,
-  "strings": [
-   "3배"
-  ],
-  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
- },
- {
-  "file": "01_스크립트/A205_gate_threshold_sens_hbpx.py",
-  "line": 35,
-  "strings": [
-   "01_공변량_229x2011_2024.csv",
-   "00_재구축_원자료_GPT버전",
-   "통합자료_261030",
-   "원본수집_GPT버전"
-  ],
-  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); File or folder name of the public source data (dataset files as delivered by the public sources)"
- },
- {
   "file": "01_스크립트/_st_config.py",
   "line": 11,
   "strings": [
    "대사증후군",
-   "치주질환",
    "정신질환",
-   "감염병",
+   "치주질환",
    "유방암",
-   "관절염",
-   "간질환",
    "고혈압",
+   "관절염",
+   "감염병",
+   "간질환",
    "위암",
    "당뇨"
   ],
@@ -3319,8 +3292,8 @@
   "file": "01_스크립트/_st_config.py",
   "line": 14,
   "strings": [
-   "도시인구비율",
-   "도시지역인구"
+   "도시지역인구",
+   "도시인구비율"
   ],
   "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
  },
@@ -5301,5 +5274,32 @@
    "독거노인 비율"
   ],
   "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/gate_threshold_sens_hbpx.py",
+  "line": 6,
+  "strings": [
+   "T07_마을체육시설_정정기록.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/gate_threshold_sens_hbpx.py",
+  "line": 8,
+  "strings": [
+   "3배"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/gate_threshold_sens_hbpx.py",
+  "line": 35,
+  "strings": [
+   "01_공변량_229x2011_2024.csv",
+   "00_재구축_원자료_GPT버전",
+   "통합자료_261030",
+   "원본수집_GPT버전"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); File or folder name of the public source data (dataset files as delivered by the public sources)"
  }
 ]

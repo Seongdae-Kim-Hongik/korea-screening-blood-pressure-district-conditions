@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #         'Two-year k-fold departure and return' = two consecutive years >=k-fold or <=1/k-fold in the same direction relative to both the previous year and the return year. Original rule k=3 -> compared with k=2 and 4.
-#  Outputs: results_std3_extra/A205_gate_threshold_sens.csv, A205_flagged_cells.csv
+#  Outputs: results_std3_extra/gate_threshold_sens.csv, gate_flagged_cells.csv
 import os, numpy as np, pandas as pd
 W = os.environ.get("ST_WORK", os.getcwd()); R = os.environ.get("ST_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); R0 = os.environ["ST_ROOT_ORIG"]; XD = f"{R}/04_분석/HBP/results_std3_extra"
 T7 = pd.read_csv(f"{W}/panel_correction/src/T07_마을체육시설_정정기록.csv", encoding="utf-8-sig", dtype={"sigungu_cd": str})
@@ -57,5 +57,5 @@ for k in (2, 3, 4, 5):
         cells += [dict(rule="gate_" + v, threshold=k, sigungu_cd=a, year=int(b), kind="vs neighbour mean") for a, b in P.loc[m, ["fbd_region", "year"]].values]
     rows.append(dict(rule="(3) gate below 1/k or above k times the neighbouring-year mean (corrected panel, 15 variables)", threshold=f"k={k}", original=(k == 5), n_cells_all_years=tot, n_cells_2019_24=tot, n_regions=np.nan,
                      overlap_with_original_S6_dev=np.nan, original_S6_dev_cells=np.nan, note="; ".join(f"{a}={b}" for a, b in per.items() if b)))
-R = pd.DataFrame(rows); R.to_csv(f"{XD}/A205_gate_threshold_sens.csv", index=False, encoding="utf-8-sig")
-pd.DataFrame(cells).to_csv(f"{XD}/A205_flagged_cells.csv", index=False, encoding="utf-8-sig"); print(R.to_string())
+R = pd.DataFrame(rows); R.to_csv(f"{XD}/gate_threshold_sens.csv", index=False, encoding="utf-8-sig")
+pd.DataFrame(cells).to_csv(f"{XD}/gate_flagged_cells.csv", index=False, encoding="utf-8-sig"); print(R.to_string())

@@ -128,13 +128,13 @@ N["cred"] = {"main": credflag("S3_main_IRR.csv"), "KH_typeI": credflag("S9_typeI
              **{a: credflag(f"S41_part_{a}.csv") for a in ("E1_lag1", "E2_lag2", "D1_spatial_plus")}, **{v: credflag("S3_main_IRR.csv", v) for v in ("sp", "aux", "full", "s2", "s577", "sc")}}
 RX = os.path.join(B, "results_std3_extra"); SCw = pd.read_csv(_ap("HM_setcompare_HBP_std3.csv")).set_index("set").WAIC
 N["waic_same"] = [float(SCw["REF_forced_only"]), float(SCw["S1_narrative_full"])]; assert N["waic_same"][0] == N["waic_forced"], "same-run fixed adjustment only = S1_likelihood nbinomial"   # #5 same-run pair
-AG = pd.read_csv(os.path.join(RX, "A205_gate_threshold_sens.csv"), encoding="utf-8-sig"); a2 = AG[AG.rule.str.startswith("②") & AG.original].iloc[0]; a3 = AG[AG.rule.str.startswith("③") & AG.original].iloc[0]
-PD = pd.read_csv(os.path.join(RX, "B279_panel_diff.csv"), encoding="utf-8-sig").set_index("panel")
+AG = pd.read_csv(os.path.join(RX, "gate_threshold_sens.csv"), encoding="utf-8-sig"); a2 = AG[AG.rule.str.startswith("②") & AG.original].iloc[0]; a3 = AG[AG.rule.str.startswith("③") & AG.original].iloc[0]
+PD = pd.read_csv(os.path.join(RX, "panel_diff.csv"), encoding="utf-8-sig").set_index("panel")
 N["pa_fix"] = dict(collapse_cells=int(a2.n_cells_2019_24), collapse_cities=int(a2.n_regions), diff_cells=int(PD.loc["corr", "bl_cells_diff_vs_orig"]), village_cells=int(PD.loc["corr", "village_cells_diff_vs_orig"]), adj_k=int(str(a3.threshold).split("=")[1]), adj_cells=int(a3.n_cells_2019_24))
 assert AG[AG.rule.str.startswith("②")].n_cells_2019_24.nunique() == 1 and N["pa_fix"]["village_cells"] == 42 and N["pa_fix"]["diff_cells"] == int(PD.loc["blonly", "bl_cells_diff_vs_orig"]), N["pa_fix"]   # #9
 RMf = pd.read_csv(os.path.join(RS(), "S8_residual_moran.csv")); MT = pd.read_csv(os.path.join(RS(), "S0_repro_meta.csv")).iloc[0]
 N["moran_perm"] = dict(nperm=int(RMf.nperm.iloc[1]), seed=int(MT.seed_moran_resid)); assert N["moran_perm"]["nperm"] == 999
-WS = pd.read_csv(os.path.join(RX, "B145_waic_diff_se.csv")); _ws = lambda a, b: WS[(WS.model_A == a) & (WS.model_B == b)].iloc[0]
+WS = pd.read_csv(os.path.join(RX, "waic_diff_se.csv")); _ws = lambda a, b: WS[(WS.model_A == a) & (WS.model_B == b)].iloc[0]
 N["waicse"] = dict(main_waic=float(_ws("main", "KH_II").WAIC_A), d_main_II=float(-_ws("main", "KH_II").dWAIC_B_minus_A), z_II_IV=round(abs(float(_ws("KH_II", "KH_IV").z)), 1))
 assert abs(float(_ws("main", "KH_II").WAIC_B) - N["KH_typeII_waic"]) < 0.05 and N["waicse"]["d_main_II"] > 0, N["waicse"]   # #11
 RX2 = os.path.join(B, "results_std3_extra2"); _x2 = lambda f: pd.read_csv(os.path.join(RX2, f), encoding="utf-8-sig")
@@ -145,8 +145,8 @@ def _irr2(d):
         assert out[k]["cred"] == (float(r.lo) > 1 or float(r.hi) < 1), (k, "cred column = unrounded interval")
     return out
 _M2 = pd.read_csv(os.path.join(RX, "S43_part_WAICPT_main.csv"), encoding="utf-8-sig"); _M2["cov"] = _M2["cov"].astype(str); _CV = _x2("00_compare_vs_main.csv")
-for _an, _f in (("bound", "D145_excl_boundary_2019_24.csv"), ("log1p", "B079b_all_log1p_z.csv")):
-    _d = _x2(_f); _o = _irr2(_d); _c = _CV[_CV.analysis == _f.split("_")[0]].set_index("cov")
+for _an, _f in (("bound", "bound_excl_2019_24.csv"), ("log1p", "all_log1p_z.csv")):
+    _d = _x2(_f); _o = _irr2(_d); _c = _CV[_CV.analysis == _an].set_index("cov")
     for k, c in VARS.items():   # Principal-model values in the comparison table = same-run refit (S43_part_WAICPT_main, same as the reference row of the supplementary extra table); alternative values = individual CSVs
         assert abs(float(_c.loc[c, "IRR_main"]) - float(_M2[_M2["cov"] == c].IRR.iloc[0])) < 1e-9 and abs(float(_c.loc[c, "IRR_alt"]) - _o[k]["raw"][0]) < 1e-12, (_an, k)
         assert bool(_c.loc[c, "verdict_change"]) == (_o[k]["cred"] != N["cred"]["main"][k]) and bool(_c.loc[c, "cred_main"]) == N["cred"]["main"][k], (_an, k)
@@ -157,14 +157,14 @@ assert N["x2_log1p"]["changed"] == ["public_sport_fac", "physicians_per_1000"] a
 assert N["x2_log1p"]["n_obs"] == N["n_rows"] and all((N["x2_log1p"]["irr"][k]["raw"][0] < 1) == (N["main"][k][0] < 1) for k in ROB)   # Same direction
 N["x2_main_same"] = dict(irr=_irr2(_M2), waic=float(_CV.WAIC_main.iloc[0])); assert abs(N["x2_main_same"]["waic"] - float(_M2.WAIC.iloc[0])) < 0.05
 N["x2_log1p"]["dwaic"] = N["x2_log1p"]["waic"] - N["x2_main_same"]["waic"]; assert 36.5 < N["x2_log1p"]["dwaic"] < 36.7, N["x2_log1p"]["dwaic"]
-_V = _x2("D163_variance_partition_CrI.csv").set_index("component")
+_V = _x2("vp_variance_partition_CrI.csv").set_index("component")
 N["x2_vp"] = {c: dict(plugin=float(r.share_plugin), med=float(r.draw_median), lo=float(r.draw_lo95), hi=float(r.draw_hi95), n=int(r.n_draws)) for c, r in _V.iterrows() if c != "linear_predictor_total"}
 _VP0 = pd.read_csv(os.path.join(RS(), "S42_variance_partition.csv")).set_index("component").share_of_linear_predictor_var
 assert all(abs(N["x2_vp"][c]["plugin"] - float(_VP0[c])) < 5e-4 for c in N["x2_vp"]), "point estimate reproduces S42"
 assert all(N["x2_vp"][c]["lo"] < N["x2_vp"][c]["plugin"] < N["x2_vp"][c]["hi"] for c in ("spatial_structured", "fixed_forced_controls", "fixed_hypothesis")), "point estimate within the sample interval"
 assert N["x2_vp"]["fixed_hypothesis"]["hi"] < N["x2_vp"]["fixed_forced_controls"]["lo"] or N["x2_vp"]["fixed_hypothesis"]["hi"] < N["x2_vp"]["fixed_forced_controls"]["hi"]
 assert N["x2_vp"]["fixed_forced_controls"]["hi"] < N["x2_vp"]["spatial_structured"]["lo"], "structural >> fixed adjustment, intervals overlap"
-_GB = _x2("D169b_gi_hbp_BH.csv"); _GB["fbd_region"] = _GB.fbd_region.map(NFC); _GJ = GI[["fbd_region", "p", "cls"]].merge(_GB[["fbd_region", "p", "cls", "q_BH", "cls_BH"]], on="fbd_region", suffixes=("", "_b"), validate="one_to_one")
+_GB = _x2("gi_hbp_BH.csv"); _GB["fbd_region"] = _GB.fbd_region.map(NFC); _GJ = GI[["fbd_region", "p", "cls"]].merge(_GB[["fbd_region", "p", "cls", "q_BH", "cls_BH"]], on="fbd_region", suffixes=("", "_b"), validate="one_to_one")
 assert len(_GJ) == 229 and (abs(_GJ.p - _GJ.p_b) < 1e-12).all() and (_GJ.cls == _GJ.cls_b).all(), "input = gi_hbp"
 from statsmodels.stats.multitest import multipletests as _mt
 assert (abs(_mt(_GJ.p.values, method="fdr_bh")[1] - _GJ.q_BH.values) < 1e-12).all(), "q_BH = BH(p) check"   # Check only (values come from the result file)
@@ -172,7 +172,7 @@ _vc = _GJ.cls_BH.value_counts()
 N["x2_gibh"] = dict(hot=int(_vc.get("hot", 0)), cold=int(_vc.get("cold", 0)), other=int(_vc.get("other", 0)), flip=int(((_GJ.cls == "hot") & (_GJ.cls_BH == "cold")).sum() + ((_GJ.cls == "cold") & (_GJ.cls_BH == "hot")).sum()),
                     new=int(((_GJ.cls == "other") & (_GJ.cls_BH != "other")).sum()), qmax_hot=float(_GJ[_GJ.cls == "hot"].q_BH.max()), qmax_cold=float(_GJ[_GJ.cls == "cold"].q_BH.max()))
 assert (N["x2_gibh"]["hot"], N["x2_gibh"]["cold"], N["x2_gibh"]["flip"], N["x2_gibh"]["new"]) == (14, 27, 0, 0) and (N["gi_hot"], N["gi_cold"]) == (30, 36), N["x2_gibh"]
-_D2 = _x2("D264_forced_vs_main_compare.csv").set_index("quantity"); _FO = _x2("D264_forced_only.csv"); _FO["cov"] = _FO["cov"].astype(str)
+_D2 = _x2("forced_vs_main_compare.csv").set_index("quantity"); _FO = _x2("forced_only.csv"); _FO["cov"] = _FO["cov"].astype(str)
 N["x2_d264"] = {q: dict(spearman=float(r.spearman), pearson=float(r.pearson), sd_forced=float(r.sd_forced_only), sd_main=float(r.sd_main), sd_ratio=float(r.sd_ratio_main_over_forced)) for q, r in _D2.iterrows()}
 _b = _D2.loc["BYM2_total_area_effect_logRR"]
 N["x2_d264_fit"] = dict(waic_forced=float(_b.WAIC_forced), waic_main=float(_b.WAIC_main), n_hot_forced=int(_b.n_hot_forced), n_cold_forced=int(_b.n_cold_forced), n_hot_main=int(_b.n_hot_main), n_cold_main=int(_b.n_cold_main), agree=float(_b.class_agree), phi_forced=float(_b.phi_forced), phi_main=float(_b.phi_main),
