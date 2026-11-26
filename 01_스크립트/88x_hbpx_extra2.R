@@ -1,4 +1,4 @@
-#  읽기만: 04_분석/HBP/{config,panel,panel_INFO,HM_best}_HBP_std3.*, results_std3/nb_HBP.graph. 쓰기: 04_분석/HBP/results_std3_extra2/
+#  Read only: 04_분석/HBP/{config,panel,panel_INFO,HM_best}_HBP_std3.*, results_std3/nb_HBP.graph. Writes: 04_분석/HBP/results_std3_extra2/
 suppressPackageStartupMessages({library(INLA);library(sf);library(spdep);library(jsonlite)})
 GROUP<-commandArgs(trailingOnly=TRUE)[1];stopifnot(!is.na(GROUP))
 TAG<-"HBP";SUF<-"_std3"
@@ -42,17 +42,17 @@ area_eff<-function(m,lab){sr<-m$summary.random$area[1:n,]
 set.seed(20261126)
 
 if(GROUP=="vp"){t0<-Sys.time()
-  m<-fit(MAINV,config=TRUE,cpo=TRUE);LOG("main refit WAIC %.2f",m$waic$waic);save_fit("D163_main_refit_fixed",m,MAINV,DD,t0,"주모형 재적합(88h 와 같은 사양·config=TRUE)")
+  m<-fit(MAINV,config=TRUE,cpo=TRUE);LOG("main refit WAIC %.2f",m$waic$waic);save_fit("D163_main_refit_fixed",m,MAINV,DD,t0,"principal-model refit (same specification as 88h, config=TRUE)")
   X<-model.matrix(as.formula(paste("~",paste(bt(MAINV),collapse="+"))),DD);colnames(X)<-gsub("`","",colnames(X));Xc<-X[,-1,drop=FALSE]
   HYC<-colnames(Xc)[colnames(Xc)%in%HYPV]
   comp_fun<-function(b,ra,phi,tau,tim,yi,eta){fx<-as.vector(Xc%*%b[colnames(Xc)]);fxh<-as.vector(Xc[,HYC,drop=FALSE]%*%b[HYC]);fxf<-fx-fxh
     comb<-ra[1:n][DD$area];ustar<-ra[(n+1):(2*n)][DD$area];str<-sqrt(phi/tau)*ustar;unstr<-comb-str;tt<-tim[DD$time]+yi[DD$yiid]
     v<-c(fixed_covariates=var(fx),fixed_hypothesis=var(fxh),fixed_forced_controls=var(fxf),spatial_structured=var(str),spatial_unstructured=var(unstr),year_effects=var(tt))
     list(v=v,tot=var(eta),vsum=sum(v[c("fixed_covariates","spatial_structured","spatial_unstructured","year_effects")]))}
-  # (a) 88h 점추정(사후평균 대입) 복제
+  # (a) reproduce the 88h point estimate (posterior means plugged in)
   b<-m$summary.fixed$mean;names(b)<-gsub("`","",rownames(m$summary.fixed))
   P0<-comp_fun(b,m$summary.random$area$mean,hp(m,"^Phi for area"),hp(m,"^Precision for area"),m$summary.random$time$mean,m$summary.random$yiid$mean,m$summary.linear.predictor$mean)
-  # (b) 사후표본
+  # (b) posterior samples
   NS<-1000L;SM<-inla.posterior.sample(NS,m,num.threads="1:1",seed=20261126L);ln<-rownames(SM[[1]]$latent);ln2<-gsub("`","",ln);hn<-names(SM[[1]]$hyperpar)
   ip<-grep("^Predictor:",ln);ia<-grep("^area:",ln);itm<-grep("^time:",ln);iy<-grep("^yiid:",ln);stopifnot(length(ia)==2*n,length(ip)==nrow(DD))
   ib<-match(paste0(colnames(Xc),":1"),ln2);stopifnot(!anyNA(ib))
@@ -68,15 +68,15 @@ if(GROUP=="vp"){t0<-Sys.time()
 
 if(GROUP=="bch"){t0<-Sys.time();EXR<-c("대구시군위군","경기도부천시");stopifnot(all(EXR%in%DD$fbd_region))
   d<-DD;d$cases[d$fbd_region%in%EXR]<-NA;m<-fit(MAINV,data=d)
-  save_fit("D145_excl_boundary_2019_24",m,MAINV,d,t0,"군위군(2023-07 경북→대구)·부천시(2024-01 일반구 부활) 6년 cases 결측 처리, 그래프·공변량 z 유지")}
+  save_fit("D145_excl_boundary_2019_24",m,MAINV,d,t0,"Gunwi (Gyeongbuk -> Daegu, 2023-07) and Bucheon (general districts restored, 2024-01): cases set missing for all 6 years; graph and covariate z kept")}
 
 if(GROUP=="forced"){t0<-Sys.time()
-  m1<-fit(MAINV);save_fit("D264_main_refit",m1,MAINV,DD,t0,"주모형 재적합");t0<-Sys.time()
-  m0<-fit(FORCED);save_fit("D264_forced_only",m0,FORCED,DD,t0,"강제통제 5개만")
+  m1<-fit(MAINV);save_fit("D264_main_refit",m1,MAINV,DD,t0,"principal-model refit");t0<-Sys.time()
+  m0<-fit(FORCED);save_fit("D264_forced_only",m0,FORCED,DD,t0,"5 forced controls only")
   A<-rbind(area_eff(m1,"main_10plus5"),area_eff(m0,"forced_only_5"));write.csv(A,file.path(RES,"D264_area_effects.csv"),row.names=FALSE,fileEncoding="UTF-8")
   a1<-A$logRR_mean[A$model=="main_10plus5"];a0<-A$logRR_mean[A$model=="forced_only_5"]
   cls<-function(p)ifelse(p>0.95,"hot",ifelse(p<0.05,"cold","neutral"));c1<-cls(A$P_gt1[A$model=="main_10plus5"]);c0<-cls(A$P_gt1[A$model=="forced_only_5"])
-  # 지역 평균 잔차 log RR(관측/적합 아님: 지역효과 + 연도효과 제외한 고정효과 제외 = 지역효과만) 외에 log(관측/고정효과만 적합) 도 함께
+  # Besides the district-mean residual log RR (not observed/fitted: the district effect alone, excluding year and fixed effects), also log(observed / fitted with fixed effects only)
   res_fix<-function(m,vars){b<-m$summary.fixed$mean;names(b)<-gsub("`","",rownames(m$summary.fixed));X<-as.matrix(DD[,vars,drop=FALSE]);lp<-b["(Intercept)"]+X%*%b[vars]
     tapply(DD$cases,DD$area,sum)/tapply(DD$E*exp(as.vector(lp)),DD$area,sum)}
   r1<-log(res_fix(m1,MAINV));r0<-log(res_fix(m0,FORCED))
@@ -90,5 +90,5 @@ if(GROUP=="forced"){t0<-Sys.time()
 
 if(GROUP=="log1p"){t0<-Sys.time();d<-DD
   for(v in MAINV){x<-d[[paste0(v,"_raw")]];stopifnot(!is.null(x));x[x<0]<-NA;z<-log1p(x);z[is.na(z)]<-mean(z,na.rm=TRUE);d[[v]]<-as.numeric(scale(z))}
-  m<-fit(MAINV,data=d);save_fit("B079b_all_log1p_z",m,MAINV,d,t0,"585j 규칙: 주모형 15변수 모두 log(x+1) 뒤 z(1 SD), RR 은 log1p 척도 1 SD 당")}
+  m<-fit(MAINV,data=d);save_fit("B079b_all_log1p_z",m,MAINV,d,t0,"all 15 principal-model variables as log(x+1) then z (1 SD); RR per 1 SD on the log1p scale")}
 LOG("end")

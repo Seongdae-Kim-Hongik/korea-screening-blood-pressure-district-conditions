@@ -1,4 +1,4 @@
-#  산출 = numbers_hbp.json, gi_hbp.csv. 원고 숫자의 유일한 출처.
+#  Outputs = numbers_hbp.json, gi_hbp.csv. The only source of numbers in the manuscript.
 import os, json, unicodedata, numpy as np, pandas as pd
 from scipy.stats import spearmanr, norm
 from decimal import Decimal, ROUND_HALF_UP
@@ -39,7 +39,7 @@ P["dens"] = P.population / (P.area_m2 / 1e6)
 D = P.groupby("fbd_region").agg(sf=("ext__public_sport_fac_per100k_raw", "mean"), up=("ext__screening_uptake_raw", "mean"), dens=("dens", "mean"), p80=("pop80_share_raw", "mean"), ob=("obesity_rate_raw", "mean"), pa=("basic_livelihood_rate_raw", "mean"))
 N["rho_sf_dens"] = round(spearmanr(D.sf, D.dens).correlation, 2); N["rho_sf_p80"] = round(spearmanr(D.sf, D.p80).correlation, 2)
 N["rho_sir_sf"] = round(spearmanr(L.reindex(D.index), D.sf).correlation, 2); N["rho_sir_up"] = round(spearmanr(L.reindex(D.index), D.up).correlation, 2)
-# 창별 기술(Table 1)
+# Window-wise description (Table 1)
 WIN = {"2019-2021": (2019, 2021), "2022-2024": (2022, 2024), "2019-2024": (2019, 2024)}
 raw = {k: (VARS[k] + "_raw") for k in VARS}; assert all(c in P for c in raw.values()), [c for c in raw.values() if c not in P]
 T1 = {}
@@ -51,7 +51,7 @@ N["T1"] = T1
 mo = pd.read_csv(os.path.join(RS(), "S6_moran_year.csv")); N["moran_min"], N["moran_max"] = round(mo.moran_I.min(), 2), round(mo.moran_I.max(), 2)
 N["kendall_w"] = round(float(pd.read_csv(os.path.join(RS(), "S12_persistence.csv")).iloc[0].kendall_W), 2)
 Y = P.pivot_table(index="fbd_region", columns="year", values="SIR"); N["rho_2019_2024"] = round(spearmanr(Y[2019], Y[2024]).correlation, 2)
-# Gi*(593 그래프, 자기 포함) — 7년 log SIR
+# Gi* (593 graph, self included) - 7-year log SIR
 import geopandas as gpd
 G = open(_ap("graph_593.graph")).read().split("\n"); nreg = int(G[0]); nb = {}
 for line in G[1:]:
@@ -74,7 +74,7 @@ for c in ("hot", "cold"):
     s = GI[GI.cls == c]; N[f"gi_{c}"] = len(s); N[f"gi_{c}_sido"] = s.sido.value_counts().to_dict(); N[f"gi_{c}_sir_med"] = round(s.SIR.median(), 2)
     N[f"gi_{c}_gun"] = int(s.fbd_region.str.endswith("군").sum()); N[f"gi_{c}_gu"] = int(s.fbd_region.str.endswith("구").sum()); N[f"gi_{c}_si"] = len(s) - N[f"gi_{c}_gun"] - N[f"gi_{c}_gu"]
 DD = D.join(GI.set_index("fbd_region").cls); N["hc"] = {c: {k: round(float(DD[DD.cls == c][k].median()), 2) for k in ("sf", "up", "dens", "p80", "ob", "pa")} for c in ("hot", "other", "cold")}
-# 모형
+# Models
 M = tab("S3_main_IRR.csv"); N["main"] = {k: get(M, VARS[k]) for k in VARS}
 F = pd.read_csv(os.path.join(RS(), "S3_main_fit.csv")).iloc[0]; N["waic_main"] = float(F.WAIC); N["phi"] = float(F.phi); N["n_hot_bym"] = int(F.n_hotspot); N["n_cold_bym"] = int(F.n_coldspot)
 N["resid_moran"] = float(F.resid_moran_I); N["resid_moran_p"] = float(F.resid_moran_p); N["obs_moran"] = float(F.obs_moran_I)
@@ -119,7 +119,7 @@ for v in ("s577", "s2", "sc", "sp", "aux", "full"):
     f = pd.read_csv(os.path.join(RS(v), "S3_main_fit.csv")).iloc[0]; N[v + "_fit"] = dict(phi=float(f.phi), obs_moran=float(f.obs_moran_I), n=int(f.n_obs), waic=float(f.WAIC))
 A = pd.read_csv(_ap("panel_HBP_aux.csv")); ga = A.groupby("year"); N["rate_aux"] = {int(k): round(100 * v, 2) for k, v in (ga.cases.sum() / ga.offset.sum()).items()}
 N["cases_aux_m"] = round(A.cases.sum() / 1e6, 2); N["n_rows_aux"] = len(A)
-for t2, key in (("HTNTC", "rho_htnt"), ("UNDXHC", "rho_undxh")):   # 비교 결과와 7년 SIR 지역 상관
+for t2, key in (("HTNTC", "rho_htnt"), ("UNDXHC", "rho_undxh")):   # Regional correlation between comparison outcomes and the 7-year SIR
     c2 = pd.read_csv(os.path.join(AN, t2, f"panel_{t2}.csv")).merge(pd.read_csv(os.path.join(PAN, f"{t2}_Estd.csv")), on=["year", "fbd_region"]); c2["fbd_region"] = c2.fbd_region.map(NFC)
     S2 = c2.groupby("fbd_region").apply(lambda d: d.cases.sum() / d.E_std.sum(), include_groups=False); j = pd.concat([L, S2], axis=1).dropna(); N[key] = [round(spearmanr(j[0], j[1]).correlation, 2), len(j)]
 S6r = pd.read_csv(os.path.join(RS(), "S6_spatial_RR.csv")); N["rr_s"] = [round(S6r.RR.min(), 2), round(S6r.RR.max(), 2), round(S6r.RR.quantile(.1), 2), round(S6r.RR.quantile(.9), 2)]
@@ -127,7 +127,7 @@ N["n_hyp"] = 10; N["chance_n"] = round(10 * 0.05, 2); N["mv_n"] = 200
 N["cred"] = {"main": credflag("S3_main_IRR.csv"), "KH_typeI": credflag("S9_typeI_IRR.csv"), **{t: credflag(f"S43_part_{t}.csv") for t in ("KH_typeII", "KH_typeIII", "KH_typeIV", "no_spatial", "RSR")},
              **{a: credflag(f"S41_part_{a}.csv") for a in ("E1_lag1", "E2_lag2", "D1_spatial_plus")}, **{v: credflag("S3_main_IRR.csv", v) for v in ("sp", "aux", "full", "s2", "s577", "sc")}}
 RX = os.path.join(B, "results_std3_extra"); SCw = pd.read_csv(_ap("HM_setcompare_HBP_std3.csv")).set_index("set").WAIC
-N["waic_same"] = [float(SCw["REF_forced_only"]), float(SCw["S1_narrative_full"])]; assert N["waic_same"][0] == N["waic_forced"], "같은 실행 고정 조정만 = S1_likelihood nbinomial"   # #5 같은 실행 짝
+N["waic_same"] = [float(SCw["REF_forced_only"]), float(SCw["S1_narrative_full"])]; assert N["waic_same"][0] == N["waic_forced"], "same-run fixed adjustment only = S1_likelihood nbinomial"   # #5 same-run pair
 AG = pd.read_csv(os.path.join(RX, "A205_gate_threshold_sens.csv"), encoding="utf-8-sig"); a2 = AG[AG.rule.str.startswith("②") & AG.original].iloc[0]; a3 = AG[AG.rule.str.startswith("③") & AG.original].iloc[0]
 PD = pd.read_csv(os.path.join(RX, "B279_panel_diff.csv"), encoding="utf-8-sig").set_index("panel")
 N["pa_fix"] = dict(collapse_cells=int(a2.n_cells_2019_24), collapse_cities=int(a2.n_regions), diff_cells=int(PD.loc["corr", "bl_cells_diff_vs_orig"]), village_cells=int(PD.loc["corr", "village_cells_diff_vs_orig"]), adj_k=int(str(a3.threshold).split("=")[1]), adj_cells=int(a3.n_cells_2019_24))
@@ -142,32 +142,32 @@ def _irr2(d):
     d = d.copy(); d["cov"] = d["cov"].astype(str); out = {}
     for k, c in VARS.items():
         r = d[d["cov"] == c].iloc[0]; out[k] = dict(raw=[float(r.IRR), float(r.lo), float(r.hi)], v=[round(float(r.IRR), 3), round(float(r.lo), 3), round(float(r.hi), 3)], cred=bool(r.cred), P_gt1=float(r.P_gt1) if "P_gt1" in r else None)
-        assert out[k]["cred"] == (float(r.lo) > 1 or float(r.hi) < 1), (k, "cred 열 = 미반올림 구간")
+        assert out[k]["cred"] == (float(r.lo) > 1 or float(r.hi) < 1), (k, "cred column = unrounded interval")
     return out
 _M2 = pd.read_csv(os.path.join(RX, "S43_part_WAICPT_main.csv"), encoding="utf-8-sig"); _M2["cov"] = _M2["cov"].astype(str); _CV = _x2("00_compare_vs_main.csv")
-for _an, _f in (("D145", "D145_excl_boundary_2019_24.csv"), ("B079b", "B079b_all_log1p_z.csv")):
-    _d = _x2(_f); _o = _irr2(_d); _c = _CV[_CV.analysis == _an].set_index("cov")
-    for k, c in VARS.items():   # 대조표의 주모형 값 = 같은 실행 재적합(S43_part_WAICPT_main, 보충 extra 표 기준 행과 같음), 대안 값 = 개별 CSV
+for _an, _f in (("bound", "D145_excl_boundary_2019_24.csv"), ("log1p", "B079b_all_log1p_z.csv")):
+    _d = _x2(_f); _o = _irr2(_d); _c = _CV[_CV.analysis == _f.split("_")[0]].set_index("cov")
+    for k, c in VARS.items():   # Principal-model values in the comparison table = same-run refit (S43_part_WAICPT_main, same as the reference row of the supplementary extra table); alternative values = individual CSVs
         assert abs(float(_c.loc[c, "IRR_main"]) - float(_M2[_M2["cov"] == c].IRR.iloc[0])) < 1e-9 and abs(float(_c.loc[c, "IRR_alt"]) - _o[k]["raw"][0]) < 1e-12, (_an, k)
         assert bool(_c.loc[c, "verdict_change"]) == (_o[k]["cred"] != N["cred"]["main"][k]) and bool(_c.loc[c, "cred_main"]) == N["cred"]["main"][k], (_an, k)
     N["x2_" + _an] = dict(irr=_o, waic=float(_d.WAIC.iloc[0]), n_obs=int(_d.n_obs.iloc[0]), n_regions=int(_d.n_regions.iloc[0]), phi=float(_d.phi.iloc[0]),
                          changed=[k for k in VARS if _o[k]["cred"] != N["cred"]["main"][k]])
-assert N["x2_D145"]["changed"] == [] and (N["x2_D145"]["n_obs"], N["x2_D145"]["n_regions"]) == (1362, 227), N["x2_D145"]["changed"]
-assert N["x2_B079b"]["changed"] == ["public_sport_fac", "physicians_per_1000"] and not N["x2_B079b"]["irr"]["public_sport_fac"]["cred"] and N["x2_B079b"]["irr"]["obesity_rate"]["cred"] and N["x2_B079b"]["irr"]["basic_livelihood_rate"]["cred"] and N["x2_B079b"]["irr"]["physicians_per_1000"]["cred"], N["x2_B079b"]["changed"]
-assert N["x2_B079b"]["n_obs"] == N["n_rows"] and all((N["x2_B079b"]["irr"][k]["raw"][0] < 1) == (N["main"][k][0] < 1) for k in ROB)   # 같은 방향
+assert N["x2_bound"]["changed"] == [] and (N["x2_bound"]["n_obs"], N["x2_bound"]["n_regions"]) == (1362, 227), N["x2_bound"]["changed"]
+assert N["x2_log1p"]["changed"] == ["public_sport_fac", "physicians_per_1000"] and not N["x2_log1p"]["irr"]["public_sport_fac"]["cred"] and N["x2_log1p"]["irr"]["obesity_rate"]["cred"] and N["x2_log1p"]["irr"]["basic_livelihood_rate"]["cred"] and N["x2_log1p"]["irr"]["physicians_per_1000"]["cred"], N["x2_log1p"]["changed"]
+assert N["x2_log1p"]["n_obs"] == N["n_rows"] and all((N["x2_log1p"]["irr"][k]["raw"][0] < 1) == (N["main"][k][0] < 1) for k in ROB)   # Same direction
 N["x2_main_same"] = dict(irr=_irr2(_M2), waic=float(_CV.WAIC_main.iloc[0])); assert abs(N["x2_main_same"]["waic"] - float(_M2.WAIC.iloc[0])) < 0.05
-N["x2_B079b"]["dwaic"] = N["x2_B079b"]["waic"] - N["x2_main_same"]["waic"]; assert 36.5 < N["x2_B079b"]["dwaic"] < 36.7, N["x2_B079b"]["dwaic"]
+N["x2_log1p"]["dwaic"] = N["x2_log1p"]["waic"] - N["x2_main_same"]["waic"]; assert 36.5 < N["x2_log1p"]["dwaic"] < 36.7, N["x2_log1p"]["dwaic"]
 _V = _x2("D163_variance_partition_CrI.csv").set_index("component")
 N["x2_vp"] = {c: dict(plugin=float(r.share_plugin), med=float(r.draw_median), lo=float(r.draw_lo95), hi=float(r.draw_hi95), n=int(r.n_draws)) for c, r in _V.iterrows() if c != "linear_predictor_total"}
 _VP0 = pd.read_csv(os.path.join(RS(), "S42_variance_partition.csv")).set_index("component").share_of_linear_predictor_var
-assert all(abs(N["x2_vp"][c]["plugin"] - float(_VP0[c])) < 5e-4 for c in N["x2_vp"]), "D163 점추정 = S42 재현"
-assert all(N["x2_vp"][c]["lo"] < N["x2_vp"][c]["plugin"] < N["x2_vp"][c]["hi"] for c in ("spatial_structured", "fixed_forced_controls", "fixed_hypothesis")), "점추정이 표본 구간 안"
+assert all(abs(N["x2_vp"][c]["plugin"] - float(_VP0[c])) < 5e-4 for c in N["x2_vp"]), "point estimate reproduces S42"
+assert all(N["x2_vp"][c]["lo"] < N["x2_vp"][c]["plugin"] < N["x2_vp"][c]["hi"] for c in ("spatial_structured", "fixed_forced_controls", "fixed_hypothesis")), "point estimate within the sample interval"
 assert N["x2_vp"]["fixed_hypothesis"]["hi"] < N["x2_vp"]["fixed_forced_controls"]["lo"] or N["x2_vp"]["fixed_hypothesis"]["hi"] < N["x2_vp"]["fixed_forced_controls"]["hi"]
-assert N["x2_vp"]["fixed_forced_controls"]["hi"] < N["x2_vp"]["spatial_structured"]["lo"], "구조 ≫ 고정 보정 구간 안 겹침"
+assert N["x2_vp"]["fixed_forced_controls"]["hi"] < N["x2_vp"]["spatial_structured"]["lo"], "structural >> fixed adjustment, intervals overlap"
 _GB = _x2("D169b_gi_hbp_BH.csv"); _GB["fbd_region"] = _GB.fbd_region.map(NFC); _GJ = GI[["fbd_region", "p", "cls"]].merge(_GB[["fbd_region", "p", "cls", "q_BH", "cls_BH"]], on="fbd_region", suffixes=("", "_b"), validate="one_to_one")
-assert len(_GJ) == 229 and (abs(_GJ.p - _GJ.p_b) < 1e-12).all() and (_GJ.cls == _GJ.cls_b).all(), "D169b 입력 = gi_hbp"
+assert len(_GJ) == 229 and (abs(_GJ.p - _GJ.p_b) < 1e-12).all() and (_GJ.cls == _GJ.cls_b).all(), "input = gi_hbp"
 from statsmodels.stats.multitest import multipletests as _mt
-assert (abs(_mt(_GJ.p.values, method="fdr_bh")[1] - _GJ.q_BH.values) < 1e-12).all(), "q_BH = BH(p) 확인"   # 확인만(값은 결과 파일)
+assert (abs(_mt(_GJ.p.values, method="fdr_bh")[1] - _GJ.q_BH.values) < 1e-12).all(), "q_BH = BH(p) check"   # Check only (values come from the result file)
 _vc = _GJ.cls_BH.value_counts()
 N["x2_gibh"] = dict(hot=int(_vc.get("hot", 0)), cold=int(_vc.get("cold", 0)), other=int(_vc.get("other", 0)), flip=int(((_GJ.cls == "hot") & (_GJ.cls_BH == "cold")).sum() + ((_GJ.cls == "cold") & (_GJ.cls_BH == "hot")).sum()),
                     new=int(((_GJ.cls == "other") & (_GJ.cls_BH != "other")).sum()), qmax_hot=float(_GJ[_GJ.cls == "hot"].q_BH.max()), qmax_cold=float(_GJ[_GJ.cls == "cold"].q_BH.max()))
@@ -178,22 +178,22 @@ _b = _D2.loc["BYM2_total_area_effect_logRR"]
 N["x2_d264_fit"] = dict(waic_forced=float(_b.WAIC_forced), waic_main=float(_b.WAIC_main), n_hot_forced=int(_b.n_hot_forced), n_cold_forced=int(_b.n_cold_forced), n_hot_main=int(_b.n_hot_main), n_cold_main=int(_b.n_cold_main), agree=float(_b.class_agree), phi_forced=float(_b.phi_forced), phi_main=float(_b.phi_main),
                         forced_irr={r["cov"]: dict(raw=[float(r.IRR), float(r.lo), float(r.hi)], cred=bool(r.cred)) for _, r in _FO.iterrows()})
 assert abs(N["x2_d264_fit"]["waic_main"] - N["x2_main_same"]["waic"]) < 1e-6 and N["x2_d264"]["BYM2_total_area_effect_logRR"]["spearman"] > 0.98 and N["x2_d264"]["BYM2_total_area_effect_logRR"]["sd_ratio"] > 0.99, N["x2_d264"]
-#  RR_comp_SD = exp(log RR × SD_comp / SD_total), 구간 끝 같게. SD는 지역-연도 1,374칸에 걸친 표본 SD(ddof=1, 비율이라 ddof 무관).
-#  결과 파일 IRR·lo·hi는 88g irr()에서 소수 3자리로 저장됨 → 환산은 그 값으로, credible 판정은 결과 파일 cred 열(적합 시 미반올림 분위수)을 그대로 씀.
+#  RR_comp_SD = exp(log RR x SD_comp / SD_total), interval ends alike. SD = sample SD over the 1,374 district-year cells (ddof=1; ratios, so ddof does not matter).
+#  IRR, lo and hi in the result file are saved with 3 decimals by irr() in 88g -> conversion uses those values; the credible verdict uses the result-file cred column (unrounded quantiles at fitting).
 _BWf = pd.read_csv(os.path.join(RS(), "S41_part_bw_twoway.csv")); _BWf["cov"] = _BWf["cov"].astype(str); _BWf = _BWf.set_index("cov"); N["bw_sd"] = {}
 for _k in ROB:
-    _v = VARS[_k]; _x = P[_v].astype(float); assert _x.notna().all() and abs(_x.std(ddof=0) - 1) < 1e-6, (_v, "표준화 열")
+    _v = VARS[_k]; _x = P[_v].astype(float); assert _x.notna().all() and abs(_x.std(ddof=0) - 1) < 1e-6, (_v, "standardised columns")
     _mi = P.groupby("fbd_region")[_v].transform("mean"); _mt = P.groupby("year")[_v].transform("mean")
     _comp = {"between": _mi, "within": _x - _mi - _mt + _x.mean()}; _sdt = float(_x.std(ddof=1)); N["bw_sd"][_k] = {"sd_total": _sdt}
     for _pt, _s in _comp.items():
         _r = _BWf.loc[f"{_v}__{_pt}"]; _f = float(_s.std(ddof=1)) / _sdt
         _raw = [float(_r.IRR), float(_r.lo), float(_r.hi)]; _new = [float(np.exp(np.log(q) * _f)) for q in _raw]
         _c = bool(_r.cred)
-        # 단조 변환(양수 배수) → 구간이 1을 벗어나는지 바뀌지 않음: 저장된 끝값이 정확히 1.000이 아닌 경우 cred 열과도 맞는지 확인
+        # Monotone transform (positive multiple) -> whether the interval excludes 1 does not change; check agreement with the cred column when a stored limit is not exactly 1.000
         assert all((a > 1) == (b > 1) and (a < 1) == (b < 1) for a, b in zip(_raw, _new)), (_v, _pt)
         if _raw[1] != 1.0 and _raw[2] != 1.0: assert _c == (_raw[1] > 1 or _raw[2] < 1) == (_new[1] > 1 or _new[2] < 1), (_v, _pt)
         N["bw_sd"][_k][_pt] = dict(sd=float(_s.std(ddof=1)), ratio=_f, raw=_raw, per_comp_sd=_new, cred=_c, cred_after=_c)
-assert [N["bw_sd"][k]["within"]["cred"] for k in ROB] == [True, False, True], "within 성분 credible = 결과 파일(공공체육시설·기초생활 예, 비만 아니오)"
+assert [N["bw_sd"][k]["within"]["cred"] for k in ROB] == [True, False, True], "within component credible = result file (public sports facilities and public assistance yes, obesity no)"
 json.dump(N, open(os.path.join(HERE, "numbers_hbp.json"), "w"), ensure_ascii=False, indent=1, default=float)
 if __name__ == "__main__":
     print({k: N[k] for k in ("cases_total_m", "exam_total_m", "rate", "sir_p10", "sir_p90", "p90p10", "gi_hot", "gi_cold", "gi_hot_sido", "gi_cold_sido", "hc", "kendall_w", "rho_2019_2024", "moran_min", "moran_max", "rm_spec", "vp", "ppc95", "oos_cov", "evalue", "rate_aux", "rho_sf_dens")})

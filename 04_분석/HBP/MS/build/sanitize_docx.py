@@ -1,4 +1,4 @@
-#  customXml/item1.xml·itemProps, docProps/thumbnail.jpeg, 모든 word/*.xml의 keepNext·keepLines·pageBreakBefore. creator·lastModifiedBy = Seongdae Kim(익명 심사 파일 Manuscript·Supporting_Information은 빈 값). 파일마다 수정 시각을 몇 분씩 다르게.
+#  customXml/item1.xml and itemProps, docProps/thumbnail.jpeg, keepNext/keepLines/pageBreakBefore in every word/*.xml. creator and lastModifiedBy = Seongdae Kim (empty for anonymised review files Manuscript and Supporting_Information). Modification times differ by a few minutes per file.
 import os, re, sys, zipfile, shutil, subprocess, datetime, random
 def sanitize(path, minutes_ago=0, anon=None):
     if anon is None: anon = bool(re.search(r"(Manuscript|Supporting_Information|Supplementary_Material|STROBE|Highlights|Abstract)", os.path.basename(path)))
@@ -13,7 +13,7 @@ def sanitize(path, minutes_ago=0, anon=None):
                 if c._tc in _seen: continue
                 _seen.add(c._tc); _cells.append(c.text); _cp.extend(p for p in c.paragraphs if p.text.strip())
     text = "\n".join(p.text for p in d.paragraphs) + "\n" + "\n".join(_cells)
-    words = len(text.split()); chars = len(text.replace("\n", "")); paras = sum(1 for p in d.paragraphs if p.text.strip()) + len(_cp)   # 표 셀 문단 포함(병합 셀 1회)
+    words = len(text.split()); chars = len(text.replace("\n", "")); paras = sum(1 for p in d.paragraphs if p.text.strip()) + len(_cp)   # Includes table cell paragraphs (merged cells once)
     now = datetime.datetime.utcnow() - datetime.timedelta(minutes=minutes_ago)
     created = modified = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     tmp = path + ".tmp"; zin = zipfile.ZipFile(path); zout = zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED)

@@ -14,10 +14,23 @@ This repository contains code only. The processed district-year data (analytic p
 |---|---|
 | `01_스크립트/` | Analysis scripts (below) |
 | `panel_correction/` | `correct_covariate_pool_hbp.py`: corrections applied to the covariate pool before modeling (village sports facility rows that were shifted, transposed or duplicated in the published 2019-2023 tables; public assistance rates from official welfare statistics) |
-| `04_분석/HBP/` | Covariate pool and model settings (`make_pool_sets_hbp.py`, `sets_HBP_*.json`, `config_HBP_std3.json`), data checks (`gate_sqlite_crosscheck_hbp.py`, `gate_zero_year_audit_hbp.py`), the model chain (`run_std3_chain.sh`, `run_std3_chain_resume.sh`) and the district adjacency graph (`graph_593.graph`). Sensitivity versions: queen contiguity graph `s577`, without the share aged 80 or older `s2`, unstandardised expected counts `sc`, population-based expected counts `sp`, 2013-2017 `aux`, 2013-2024 including 2018 `full` |
+| `04_분석/HBP/` | Covariate pool and model settings (`make_pool_sets_hbp.py`, `sets_HBP_*.json`, `config_HBP_std3.json`), data checks (`gate_sqlite_crosscheck_hbp.py`, `gate_zero_year_audit_hbp.py`), the model chain (`run_std3_chain.sh`) and the district adjacency graph (`graph_593.graph`). Sensitivity versions: queen contiguity graph `s577`, without the share aged 80 or older `s2`, unstandardised expected counts `sc`, population-based expected counts `sp`, 2013-2017 `aux`, 2013-2024 including 2018 `full` |
 | `04_분석/HBP/MS/build/` | Scripts that read the result tables and write every number, table and figure in the manuscript and supplementary material |
 
-Folder and some column names are in Korean because the source tables are Korean; each script has a header comment describing its inputs and outputs.
+Each script has a header comment describing its inputs and outputs. Comments, docstrings and messages are in English.
+
+## Korean identifiers
+
+Some strings in the code are Korean on purpose: they are identifiers of the public source data, and translating them would break the code. They are
+
+- column and file names of the public source tables and of the district database built from them (KOSIS, National Health Insurance Service, Community Health Survey, e-local indicators, sports facility register), and SQL queries that name these columns;
+- category values inside those tables (sex, age bands, total rows, item names such as the metabolic risk factor labels), boundary flags and district alias kinds that are matched against them;
+- district and province names used as dictionary keys (for example, Korean-to-English name tables for maps and tables);
+- regular expressions that match those names;
+- the Korean labels of source variables in the variable dictionary (`label_ko` fields);
+- the folder names `01_스크립트`, `02_패널`, `04_분석`, `00_원천` and `02_민감도`.
+
+Every line that holds such an identifier is listed, with the exact strings and the reason, in `korean_identifiers.json` (file, line, strings, reason). Any Korean text outside that list is treated as an error by the release check.
 
 ## Data sources
 

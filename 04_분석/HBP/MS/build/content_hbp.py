@@ -20,53 +20,53 @@ R2 = N["r2"]; R = N["rate"]; RA = N.get("rate_aux", {}); G = N["gate"]; MV = N["
 KHS = ("KH_typeI", "KH_typeII", "KH_typeIII", "KH_typeIV")
 def rng(k, srcs=KHS): v = [N[s][k][0] for s in srcs]; return f"{min(v):.3f}-{max(v):.3f}"
 kh_best = min(("KH_typeII", "KH_typeIII", "KH_typeIV"), key=lambda t: N[t + "_waic"]); KHB = {"KH_typeII": "II", "KH_typeIII": "III", "KH_typeIV": "IV"}[kh_best]
-assert kh_best == "KH_typeII" and N["waicse"]["z_II_IV"] < 1.96, "r3 #11: 최저 WAIC = type II, IV와 1.96 SE 안 주장(B145)"
+assert kh_best == "KH_typeII" and N["waicse"]["z_II_IV"] < 1.96, "Lowest WAIC = type II, not claimed beyond 1.96 SE of IV"
 CR = N["cred"]; RN = {"KH_typeI": "I", "KH_typeII": "II", "KH_typeIII": "III", "KH_typeIV": "IV"}
-def kh_list(k, want):   # 공공체육시설 등: cred 상태가 want인 KH 유형 목록("types II and IV" / "type III")
+def kh_list(k, want):   # Public sports facilities etc.: list of KH types whose credible status equals want ("types II and IV" / "type III")
     t = [RN[x] for x in ("KH_typeI", "KH_typeII", "KH_typeIII", "KH_typeIV") if CR[x].get(k) == want]
     return "no type" if not t else ("type " + t[0] if len(t) == 1 else "types " + (" and ".join(t) if len(t) == 2 else ", ".join(t[:-1]) + ", and " + t[-1]))
 def credword(src, k): return "credible" if CR[src].get(k) else "with a CrI including 1"
 assert all(MV[k][0] == 1.0 for k in ("basic_livelihood_rate", "obesity_rate", "public_sport_fac")), {k: MV[k] for k in ("basic_livelihood_rate", "obesity_rate", "public_sport_fac")}
-assert all(CR[t]["basic_livelihood_rate"] and CR[t]["obesity_rate"] for t in ("KH_typeI", "KH_typeII", "KH_typeIII", "KH_typeIV")), "KH: 수급률·비만 전부 credible 주장"
-assert not CR["sp"]["public_sport_fac"] and not CR["sp"]["obesity_rate"] and not CR["sp"]["basic_livelihood_rate"], "인구 분모에서 3개 모두 소실 주장"
-assert not CR["no_spatial"]["basic_livelihood_rate"] and not CR["RSR"]["basic_livelihood_rate"] and not CR["aux"]["basic_livelihood_rate"] and not CR["full"]["basic_livelihood_rate"], "수급률 소실 4사양 주장"
-assert CR[kh_best]["public_sport_fac"] and CR["D1_spatial_plus"]["public_sport_fac"] and CR["aux"]["public_sport_fac"] and CR["full"]["public_sport_fac"], "체육시설 유지 사양 주장"
-assert not CR["KH_typeIII"]["public_sport_fac"], "KH type III 체육시설 1 포함 주장(D092)"
-assert not CR["E2_lag2"]["public_sport_fac"] and not CR["s2"]["public_sport_fac"], "체육시설 소실 사양 주장"
+assert all(CR[t]["basic_livelihood_rate"] and CR[t]["obesity_rate"] for t in ("KH_typeI", "KH_typeII", "KH_typeIII", "KH_typeIV")), "KH: public assistance and obesity credible in all types"
+assert not CR["sp"]["public_sport_fac"] and not CR["sp"]["obesity_rate"] and not CR["sp"]["basic_livelihood_rate"], "All 3 lost with the population denominator"
+assert not CR["no_spatial"]["basic_livelihood_rate"] and not CR["RSR"]["basic_livelihood_rate"] and not CR["aux"]["basic_livelihood_rate"] and not CR["full"]["basic_livelihood_rate"], "Public assistance lost in 4 specifications"
+assert CR[kh_best]["public_sport_fac"] and CR["D1_spatial_plus"]["public_sport_fac"] and CR["aux"]["public_sport_fac"] and CR["full"]["public_sport_fac"], "Specifications in which sports facilities remain"
+assert not CR["KH_typeIII"]["public_sport_fac"], "KH type III: sports facilities include 1"
+assert not CR["E2_lag2"]["public_sport_fac"] and not CR["s2"]["public_sport_fac"], "Specifications in which sports facilities are lost"
 _W = rcsv("S4_window_IRR.csv"); _w = lambda w, c: bool(_W[(_W.window == w) & (_W["cov"] == c)].cred.iloc[0])
 _SF, _OB, _PA, _WK = "ext__public_sport_fac_per100k", "obesity_rate", "basic_livelihood_rate", "ext__walking_rate"
-assert _w("W1_2019-21", _SF) and not _w("W2_2022-24", _SF), "창별 체육시설 주장"
-assert _w("W1_2019-21", _OB) and not _w("W1_2019-21", _PA) and _w("W2_2022-24", _PA) and not _w("W2_2022-24", _OB), "창별 비만·수급률 주장(D095)"
-assert all(not (N["nc"][k][1] > 1 or N["nc"][k][2] < 1) for k in ("hit_and_run_rate", "traffic_culture_index", "fires_per_10000")), "음성대조 3개 1 포함 주장"
-assert CR["aux"]["public_sport_fac"] and CR["full"]["public_sport_fac"] and not any(CR[v][k] for v in ("aux", "full") for k in ("obesity_rate", "basic_livelihood_rate")), "보조·전 기간 체육시설만 유지 주장"
-assert CR["D1_spatial_plus"]["obesity_rate"] and not CR["E2_lag2"]["obesity_rate"], "Spatial+ 비만 유지·2년 지연 비만 소실 주장"
-assert all((N["lik5c"]["binomial_olre|" + c][0] > 1) == (N["main"][k][0] > 1) for k, c in (("basic_livelihood_rate", "basic_livelihood_rate"), ("obesity_rate", "obesity_rate"), ("public_sport_fac", "ext__public_sport_fac_per100k"))), "우도 같은 방향 주장"
+assert _w("W1_2019-21", _SF) and not _w("W2_2022-24", _SF), "Window-specific sports facilities claim"
+assert _w("W1_2019-21", _OB) and not _w("W1_2019-21", _PA) and _w("W2_2022-24", _PA) and not _w("W2_2022-24", _OB), "Window-specific obesity and public assistance claim"
+assert all(not (N["nc"][k][1] > 1 or N["nc"][k][2] < 1) for k in ("hit_and_run_rate", "traffic_culture_index", "fires_per_10000")), "Negative controls: all 3 include 1"
+assert CR["aux"]["public_sport_fac"] and CR["full"]["public_sport_fac"] and not any(CR[v][k] for v in ("aux", "full") for k in ("obesity_rate", "basic_livelihood_rate")), "Auxiliary and full periods: only sports facilities remain"
+assert CR["D1_spatial_plus"]["obesity_rate"] and not CR["E2_lag2"]["obesity_rate"], "Spatial+: obesity remains; 2-year lag: obesity lost"
+assert all((N["lik5c"]["binomial_olre|" + c][0] > 1) == (N["main"][k][0] > 1) for k, c in (("basic_livelihood_rate", "basic_livelihood_rate"), ("obesity_rate", "obesity_rate"), ("public_sport_fac", "ext__public_sport_fac_per100k"))), "Same direction across likelihoods"
 _C4 = rcsv("S41_part_C4_sido_year_iid.csv"); _c4 = lambda c: bool(_C4[_C4["cov"] == c].cred.iloc[0])
-assert _c4(_SF) and _c4(_OB) and _c4(_PA), "시도×연도 3개 credible 주장(D241)"
-assert not any(CR["main"][k] for k in ("walking_rate", "moderate_pa_rate", "village_sport_fac", "high_risk_drinking", "smoking_rate", "screening_uptake", "im_specialists")), "r3: 나머지 7개 1 포함 주장"
-assert CR["KH_typeIII"]["walking_rate"] and CR["KH_typeIV"]["walking_rate"] and not CR["main"]["walking_rate"], "KH III·IV 걷기 credible 주장(D192)"
-assert CR["RSR"]["walking_rate"] and N["RSR"]["walking_rate"][0] > 1 > N["main"]["walking_rate"][0], "RSR 걷기 부호 반전 주장(D200)"
+assert _c4(_SF) and _c4(_OB) and _c4(_PA), "Province-by-year: 3 credible"
+assert not any(CR["main"][k] for k in ("walking_rate", "moderate_pa_rate", "village_sport_fac", "high_risk_drinking", "smoking_rate", "screening_uptake", "im_specialists")), "Remaining 7 include 1"
+assert CR["KH_typeIII"]["walking_rate"] and CR["KH_typeIV"]["walking_rate"] and not CR["main"]["walking_rate"], "KH III and IV: walking credible"
+assert CR["RSR"]["walking_rate"] and N["RSR"]["walking_rate"][0] > 1 > N["main"]["walking_rate"][0], "RSR: walking sign reversal"
 def _part(a): d = rcsv(f"S41_part_{a}.csv"); return lambda c: bool(d[d["cov"] == c].cred.iloc[0])
 _y20, _y19 = _part("F2_drop_year_2020"), _part("F2_drop_year_2019")
-assert _y20(_PA) and not _y20(_OB) and not _y20(_SF), "2020 제외 주장(D208)"
-assert _y19(_PA) and _y19(_OB) and _y19(_SF), "2019 제외 3개 유지 주장(D190)"
+assert _y20(_PA) and not _y20(_OB) and not _y20(_SF), "Excluding 2020"
+assert _y19(_PA) and _y19(_OB) and _y19(_SF), "Excluding 2019: 3 remain"
 _NZ = rcsv("S41_noise_rubin.csv").set_index("cov"); NOISE_OB = [float(_NZ.loc[_OB, c]) for c in ("IRR_pooled", "lo", "hi")]; NOISE_OB_N = (int(_NZ.loc[_OB, "n_cred"]), int(_NZ.loc[_OB, "m"]))
-assert NOISE_OB_N[0] < NOISE_OB_N[1] and int(_NZ.loc[_PA, "n_cred"]) == int(_NZ.loc[_SF, "n_cred"]) == NOISE_OB_N[1], "잡음 대체: 비만만 일부 소실 주장(D119)"
+assert NOISE_OB_N[0] < NOISE_OB_N[1] and int(_NZ.loc[_PA, "n_cred"]) == int(_NZ.loc[_SF, "n_cred"]) == NOISE_OB_N[1], "Noise replacement: only obesity partly lost"
 _FIT = rcsv("S3_main_fit.csv").iloc[0]; assert int(_FIT.n_unobserved) == 0
-_P = _pd.read_csv(_ap("panel_HBP_std3.csv"), usecols=["cases"]); assert _P.cases.min() > 0, "영 셀 없음 주장(D137b)"
+_P = _pd.read_csv(_ap("panel_HBP_std3.csv"), usecols=["cases"]); assert _P.cases.min() > 0, "No zero cells"
 NOSP_WAIC = float(rcsv("S43_part_no_spatial.csv").WAIC.iloc[0]); assert NOSP_WAIC > N["waic_main"]
 _RB = rcsv("S1b_refit_twice.csv").iloc[0]; REFIT_WAIC = float(_RB.WAIC1); assert float(_RB.WAIC1) == float(_RB.WAIC2) and abs(REFIT_WAIC - N["lik5"]["nbinomial"]) < 0.05
 REFIT_DIFF = round(REFIT_WAIC - N["waic_main"], 1) + 0.0; assert REFIT_DIFF == 0.0 and abs(N["waic_same"][1] - N["waic_main"]) < 0.05, (REFIT_DIFF, N["waic_same"], N["waic_main"])
 _MY = rcsv("S11b_moran_yearly_EB.csv"); MORAN_TAU = float(_MY.trend_tau.iloc[0]); MORAN_TAU_P = float(_MY.trend_p.iloc[0])
 _SP = rcsv("S7_multiverse_specs.csv"); NV_MIN, NV_MAX = int(_SP.nvar.min()), int(_SP.nvar.max()); assert len(_SP) == N["mv_n"]
-_MS = rcsv("S7_multiverse_summary.csv"); assert all(bool(r.robust) == (r.cred_frac >= 0.75 and r.sign_agree >= 0.95) for _, r in _MS.iterrows()), "75%·95% 규칙"
+_MS = rcsv("S7_multiverse_summary.csv"); assert all(bool(r.robust) == (r.cred_frac >= 0.75 and r.sign_agree >= 0.95) for _, r in _MS.iterrows()), "75% and 95% rules"
 def _pairs(f): L = open(f).read().split("\n"); return int(sum(int(l.split()[1]) for l in L[1:] if len(l.split()) >= 2) / 2)
 N_EDGES = _pairs(os.path.join(RS, "nb_HBP.graph")); N_EDGES_Q = _pairs(_ap("results_s577", "nb_HBP.graph")); assert (N_EDGES, N_EDGES_Q) == (593, 577)
 assert N["gi_hot_gu"] == 0 and N["gi_hot_gun"] + N["gi_hot_si"] == N["gi_hot"] and N["gi_cold_gun"] + N["gi_cold_si"] + N["gi_cold_gu"] == N["gi_cold"]
 assert N["rho_sf_dens"] < 0 < N["rho_sf_p80"]
 VP = rcsv("S42_variance_partition.csv").set_index("component").share_of_linear_predictor_var; VP_SUM = 100 * float(VP[["fixed_covariates", "spatial_structured", "spatial_unstructured", "year_effects"]].sum())
-assert VP_SUM < 99, "분산 몫 합 < 100 주장(D228)"
-assert all(N["nco"][f"UNDXHC|{k}"][1] < 1 < N["nco"][f"UNDXHC|{k}"][2] for k in ("basic_livelihood_rate", "obesity_rate")), "신규 의심 2개 1 포함(D231b)"
+assert VP_SUM < 99, "Sum of variance shares < 100"
+assert all(N["nco"][f"UNDXHC|{k}"][1] < 1 < N["nco"][f"UNDXHC|{k}"][2] for k in ("basic_livelihood_rate", "obesity_rate")), "New suspected-case outcomes: 2 include 1"
 
 RX = os.path.join(AN, "results_std3_extra")
 EXTRA = [("urban_quintile", "Urban population share as quintiles"), ("urban_rw2", "Urban population share as a smooth (20 bins, second-order random walk)"), ("negctl_road", "Road paving rate added"),
@@ -75,25 +75,25 @@ EXTRA = [("urban_quintile", "Urban population share as quintiles"), ("urban_rw2"
          ("panel_orig", "Panel before both corrections"), ("panel_vonly", "Village sports facility correction only"), ("panel_blonly", "Public assistance correction only"), ("panel_corr", "Both corrections (principal panel), same-run refit"),
          ("E_fixed2015", "Expected counts from fixed 2015 national rates"), ("E_f75_0.9", "Rates at 75 years or older × 0.9"), ("E_f75_1.1", "Rates at 75 years or older × 1.1")]
 XD = {a: rcsv(f"S43_part_{a}.csv", RX) for a, _ in EXTRA}
-for _a, _d in XD.items():   # 본문 주장: 추가 사양 전부에서 세 연관이 주모형과 같은 방향으로 credible(미반올림 cred 열)
+for _a, _d in XD.items():   # Text claim: in every additional specification the three associations are credible in the same direction as the principal model (unrounded cred column)
     for _c in (_SF, _OB, _PA):
         _r = _d[_d["cov"] == _c].iloc[0]; assert bool(_r.cred) and (float(_r.IRR) > 1) == (N["main"][{_SF: "public_sport_fac", _OB: "obesity_rate", _PA: "basic_livelihood_rate"}[_c]][0] > 1), (_a, _c)
 BW = rcsv("S41_part_bw_twoway.csv").set_index("cov")
 def bwv(c, part): return float(BW.loc[f"{c}__{part}", "IRR"])
-assert NOISE_OB[0] < N['main']['obesity_rate'][0], 'D140 축소 주장'
-assert R2['region_dwaic'][_OB] < 0 and R2['region_dwaic'][_SF] < 0 < R2['region_dwaic'][_PA], 'D201 권역 WAIC 방향 주장'
-assert R2['mk_crit']['p'] < 0.05 and R2['mk_sbp']['p'] >= 0.05, 'D176 전국 기준 충족 상승·수축기 무추세 주장'
-assert CR['E1_lag1']['public_sport_fac'] and not CR['E2_lag2']['public_sport_fac'], 'D092 「the longer lag」(1년 지연 유지·2년 소실) 주장'
-assert all(bool(BW.loc[f"{c}__{p_}", "cred"]) for c in (_SF, _PA) for p_ in ("between", "within")) and bool(BW.loc[f"{_OB}__between", "cred"]) and not bool(BW.loc[f"{_OB}__within", "cred"]), "B205 분해 cred 주장"
+assert NOISE_OB[0] < N['main']['obesity_rate'][0], 'Shrinkage claim'
+assert R2['region_dwaic'][_OB] < 0 and R2['region_dwaic'][_SF] < 0 < R2['region_dwaic'][_PA], 'Regional WAIC direction claim'
+assert R2['mk_crit']['p'] < 0.05 and R2['mk_sbp']['p'] >= 0.05, 'National criterion rising, systolic without trend'
+assert CR['E1_lag1']['public_sport_fac'] and not CR['E2_lag2']['public_sport_fac'], '"the longer lag" claim (1-year lag remains, 2-year lag lost)'
+assert all(bool(BW.loc[f"{c}__{p_}", "cred"]) for c in (_SF, _PA) for p_ in ("between", "within")) and bool(BW.loc[f"{_OB}__between", "cred"]) and not bool(BW.loc[f"{_OB}__within", "cred"]), "Decomposition credible claim"
 SETC = rcsv("HM_setcompare_HBP_std3.csv", _RR).set_index("set").WAIC
 WF_SAME, WN_SAME = float(SETC["REF_forced_only"]), float(SETC["S1_narrative_full"]); assert WF_SAME == N["waic_forced"] and abs(WN_SAME - REFIT_WAIC) < 0.05
-X145, XLG, XGB = N["x2_D145"]["irr"], N["x2_B079b"]["irr"], N["x2_gibh"]
-D145_LAB = f"Excluding 2 districts with boundary changes ({N['x2_D145']['n_regions']} districts)"
+X145, XLG, XGB = N["x2_bound"]["irr"], N["x2_log1p"]["irr"], N["x2_gibh"]
+BOUND_LAB = f"Excluding 2 districts with boundary changes ({N['x2_bound']['n_regions']} districts)"
 ROB_K = ("public_sport_fac", "obesity_rate", "basic_livelihood_rate")
-assert all(X145[k]["cred"] and (X145[k]["raw"][0] > 1) == (N["main"][k][0] > 1) for k in ROB_K) and not N["x2_D145"]["changed"], "D145: 세 연관 credible 같은 방향(「all 3 remained credible」에 포함), 15항 판정 변화 0"
+assert all(X145[k]["cred"] and (X145[k]["raw"][0] > 1) == (N["main"][k][0] > 1) for k in ROB_K) and not N["x2_bound"]["changed"], "Boundary exclusion: the three associations credible in the same direction (part of \"all 3 remained credible\"); 0 changes across 15 terms"
 N_FURTHER = len(EXTRA) + 1; assert N_FURTHER == 18
-N_SAMERUN = sum("same-run refit" in lab for _, lab in EXTRA); N_FURTHER_DISTINCT = N_FURTHER - N_SAMERUN; assert (N_SAMERUN, N_FURTHER_DISTINCT) == (2, 16)   # 최종 점검: 같은 실행 재적합 2행은 다른 사양이 아님
-assert not XLG["public_sport_fac"]["cred"] and XLG["public_sport_fac"]["raw"][0] < 1 < XLG["public_sport_fac"]["raw"][2] and XLG["obesity_rate"]["cred"] and XLG["basic_livelihood_rate"]["cred"], "B079b: 체육시설 CrI 1 포함, 비만·수급률 credible 주장"
+N_SAMERUN = sum("same-run refit" in lab for _, lab in EXTRA); N_FURTHER_DISTINCT = N_FURTHER - N_SAMERUN; assert (N_SAMERUN, N_FURTHER_DISTINCT) == (2, 16)   # Final check: the two same-run refit rows are not separate specifications
+assert not XLG["public_sport_fac"]["cred"] and XLG["public_sport_fac"]["raw"][0] < 1 < XLG["public_sport_fac"]["raw"][2] and XLG["obesity_rate"]["cred"] and XLG["basic_livelihood_rate"]["cred"], "All log1p: sports facilities CrI includes 1, obesity and public assistance credible"
 assert (XGB["hot"], XGB["cold"], XGB["flip"]) == (14, 27, 0)
 
 TITLE = "Local deprivation, obesity and sports facilities explain little of the district pattern of elevated blood pressure at Korean health screening"

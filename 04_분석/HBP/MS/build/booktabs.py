@@ -1,5 +1,5 @@
-#  위선 sz6 + 머리행 아래선 sz4 + 마지막 행 아래선 sz6(셀 수준), 세로줄·행간선·음영·표 스타일 없음,
-#  고정 레이아웃, 표 폭 = 그 표가 속한 섹션의 사용 폭(gridCol 비례 확대·축소, tcW는 gridSpan 고려).
+#  Top rule sz6 + rule below the header row sz4 + rule below the last row sz6 (cell level); no vertical rules, row rules, shading or table style,
+#  fixed layout; table width = usable width of the table's section (gridCol scaled proportionally; tcW accounts for gridSpan).
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
@@ -10,7 +10,7 @@ def _border(parent, edge, val, sz):
     e.set(qn("w:val"), val); e.set(qn("w:sz"), str(sz)); e.set(qn("w:space"), "0"); e.set(qn("w:color"), "000000")
 
 def _usable_twips(doc):
-    """본문 요소 순서대로 각 표가 속한 섹션의 사용 폭(twips)을 돌려준다."""
+    """Return the usable width (twips) of the section each table belongs to, in body order."""
     body = doc.element.body; out = []; pending = []
     secs = iter(doc.sections); sec = next(secs)
     for el in body.iterchildren():
@@ -38,7 +38,7 @@ def fix(doc):
         if lay is None:
             lay = OxmlElement("w:tblLayout"); tblPr.append(lay)
         lay.set(qn("w:type"), "fixed")
-        # 폭: gridCol 비례 → 섹션 사용 폭
+        # Width: gridCol proportional -> usable section width
         gcs = tbl.find(qn("w:tblGrid")).findall(qn("w:gridCol"))
         ws = [int(g.get(qn("w:w")) or 0) for g in gcs]
         if sum(ws) <= 0: ws = [1] * len(gcs)
@@ -76,7 +76,7 @@ def fix(doc):
                 elif i == lastdata: _border(cb, "bottom", "single", 6)
                 else: _border(cb, "bottom", "nil", 0)
                 _border(cb, "right", "nil", 0)
-                # tcBorders는 tcW·gridSpan 뒤, shd·vAlign 앞(스키마 순서)
+                # tcBorders goes after tcW and gridSpan, before shd and vAlign (schema order)
                 anchor = next(x for x in (tcPr.find(qn("w:vMerge")), span, tcw) if x is not None)
                 anchor.addnext(cb)
         for s in tbl.iter(qn("w:shd")): s.getparent().remove(s)

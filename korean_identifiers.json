@@ -1,0 +1,5305 @@
+[
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 93,
+  "strings": [
+   "도시지역 인구 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 103,
+  "strings": [
+   "인구 천명당 의사 수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 113,
+  "strings": [
+   "남녀성비"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 123,
+  "strings": [
+   "재정자주도"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 133,
+  "strings": [
+   "80세 이상 인구 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 153,
+  "strings": [
+   "중강도 이상 신체활동 실천율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 183,
+  "strings": [
+   "비만율(자가보고)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 223,
+  "strings": [
+   "내과 전문의 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 233,
+  "strings": [
+   "국민기초생활보장 수급자 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 243,
+  "strings": [
+   "고등교육 이수 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 273,
+  "strings": [
+   "뺑소니 교통사고율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 283,
+  "strings": [
+   "교통문화지수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/config_HBP_std3.json",
+  "line": 293,
+  "strings": [
+   "주민 만명당 화재 발생 건수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "04_분석/HBP/gate_sqlite_crosscheck_hbp.py",
+  "line": 4,
+  "strings": [
+   "02_체육건강_시공간_GPT버전.sqlite",
+   "02_체육건강_시공간_GPT버전"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "04_분석/HBP/gate_sqlite_crosscheck_hbp.py",
+  "line": 6,
+  "strings": [
+   "chk__수검률"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "04_분석/HBP/gate_sqlite_crosscheck_hbp.py",
+  "line": 7,
+  "strings": [
+   "eloc__DT_1YL20701__남녀성비＜br＞(A÷B×100)",
+   "eloc__DT_1YL20891__재정자주도(세입과목개편전)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "04_분석/HBP/gate_sqlite_crosscheck_hbp.py",
+  "line": 8,
+  "strings": [
+   "eloc__DT_1YL20981__인구천명당의료기관종사의사수＜br＞(A÷B×1000)",
+   "eloc__DT_1YL13901__뺑소니교통사고율＜br＞(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "04_분석/HBP/gate_sqlite_crosscheck_hbp.py",
+  "line": 9,
+  "strings": [
+   "eloc__DT_1YL21081__주민만명당화재발생건수＜br＞(A÷B×10000)",
+   "chk__대사_높은혈압_인원",
+   "chk__대사_수검자수"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "04_분석/HBP/gate_sqlite_crosscheck_hbp.py",
+  "line": 20,
+  "strings": [
+   "select year, fbd_region, population as pop_sq, \"fac__total\" as ft, \"vil__계\" as vt, \"eloc__DT_1YL20421E__1인당도시지역면적현황__도시지역인구\" as upop from region_year where year between 2019 and 2024"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "04_분석/HBP/gate_zero_year_audit_hbp.py",
+  "line": 16,
+  "strings": [
+   "군위"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/gate_zero_year_audit_hbp.py",
+  "line": 18,
+  "strings": [
+   "경상북도포항시",
+   "전라북도전주시",
+   "충청북도청주시",
+   "충청남도천안시",
+   "경상남도창원시",
+   "경기도수원시",
+   "경기도안산시",
+   "경기도안양시",
+   "경기도성남시",
+   "경기도용인시",
+   "경기도고양시",
+   "경기도부천시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/make_pool_sets_hbp.py",
+  "line": 8,
+  "strings": [
+   "02_체육건강_시공간_GPT버전.sqlite",
+   "02_체육건강_시공간_GPT버전"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "04_분석/HBP/make_pool_sets_hbp.py",
+  "line": 14,
+  "strings": [
+   "select year, fbd_region, \"chk__수검률\" as screening_uptake, \"chk__질환의심_고혈압당뇨_고혈압\" as undxh_cases from region_year where year between 2011 and 2024"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "04_분석/HBP/make_pool_sets_hbp.py",
+  "line": 21,
+  "strings": [
+   "C_NHIS_검진보험"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "04_분석/HBP/make_pool_sets_hbp.py",
+  "line": 23,
+  "strings": [
+   "세종",
+   "합계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/make_pool_sets_hbp.py",
+  "line": 24,
+  "strings": [
+   "대상인원",
+   "수검인원"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "04_분석/HBP/make_pool_sets_hbp.py",
+  "line": 25,
+  "strings": [
+   "세종시세종시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/make_pool_sets_hbp.py",
+  "line": 36,
+  "strings": [
+   "UNDXH cases = SQLite chk__질환의심_고혈압당뇨_고혈압, E ="
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "04_분석/HBP/make_pool_sets_hbp.py",
+  "line": 61,
+  "strings": [
+   "경상남도창원시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 83,
+  "strings": [
+   "서울시용산구",
+   "서울시강남구",
+   "서울시관악구",
+   "서울시서초구",
+   "서울시성동구",
+   "부산시서구",
+   "부산시동구"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 84,
+  "strings": [
+   "부산시부산진구",
+   "부산시해운대구",
+   "부산시동래구",
+   "부산시사하구",
+   "부산시금정구",
+   "부산시북구",
+   "부산시남구"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 85,
+  "strings": [
+   "부산시기장군",
+   "부산시강서구",
+   "부산시수영구",
+   "부산시사상구",
+   "부산시연제구",
+   "대구시중구",
+   "광주시동구"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 86,
+  "strings": [
+   "경기도포천시",
+   "광주시광산구",
+   "경기도과천시",
+   "경기도양주시",
+   "경기도여주시",
+   "광주시북구",
+   "광주시서구",
+   "광주시남구"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 87,
+  "strings": [
+   "경기도연천군",
+   "강원도동해시",
+   "강원도원주시",
+   "강원도태백시",
+   "경기도양평군",
+   "경기도성남시",
+   "강원도강릉시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 88,
+  "strings": [
+   "강원도평창군",
+   "강원도횡성군",
+   "강원도삼척시",
+   "강원도정선군",
+   "강원도홍천군",
+   "강원도영월군"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 89,
+  "strings": [
+   "충청북도충주시",
+   "충청남도공주시",
+   "충청남도서산시",
+   "충청북도음성군",
+   "충청북도제천시",
+   "충청남도보령시",
+   "충청남도아산시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 90,
+  "strings": [
+   "충청남도부여군",
+   "충청남도서천군",
+   "충청남도홍성군",
+   "충청남도청양군",
+   "경상북도문경시",
+   "충청남도예산군"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 91,
+  "strings": [
+   "경상남도진주시",
+   "경상남도밀양시",
+   "경상북도울진군",
+   "경상남도의령군",
+   "경상남도양산시",
+   "경상북도봉화군",
+   "경상남도김해시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 92,
+  "strings": [
+   "경상남도창녕군",
+   "경상남도고성군",
+   "경상남도창원시",
+   "경상남도함안군"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 93,
+  "strings": [
+   "경상북도",
+   "경상남도",
+   "충청남도",
+   "충청북도",
+   "강원도",
+   "광주시",
+   "대구시",
+   "부산시",
+   "경기도",
+   "서울시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 101,
+  "strings": [
+   "구",
+   "군",
+   "시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/esm_hbp.py",
+  "line": 231,
+  "strings": [
+   "남자",
+   "여자"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/numbers_hbp.py",
+  "line": 70,
+  "strings": [
+   "충청북",
+   "서울",
+   "인천",
+   "울산",
+   "강원",
+   "경기",
+   "광주",
+   "세종",
+   "대전",
+   "대구",
+   "부산"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/numbers_hbp.py",
+  "line": 71,
+  "strings": [
+   "전라북",
+   "충청남",
+   "경상북",
+   "전라남",
+   "경상남",
+   "제주"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "04_분석/HBP/MS/build/numbers_hbp.py",
+  "line": 75,
+  "strings": [
+   "구",
+   "군"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/data_gate.py",
+  "line": 34,
+  "strings": [
+   "율",
+   "률"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/panel_gate.py",
+  "line": 151,
+  "strings": [
+   "통합전"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 24,
+  "strings": [
+   "기타"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 28,
+  "strings": [
+   "서울특별시",
+   "부산광역시",
+   "부산시",
+   "서울시",
+   "서울",
+   "부산"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 29,
+  "strings": [
+   "인천광역시",
+   "대구광역시",
+   "대구시",
+   "인천시",
+   "인천",
+   "대구"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 30,
+  "strings": [
+   "광주광역시",
+   "대전광역시",
+   "광주시",
+   "대전시",
+   "광주",
+   "대전"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 31,
+  "strings": [
+   "세종특별자치시",
+   "울산광역시",
+   "세종시",
+   "울산시",
+   "울산",
+   "세종"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 32,
+  "strings": [
+   "강원특별자치도",
+   "강원도",
+   "경기도",
+   "경기",
+   "강원"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 33,
+  "strings": [
+   "충청북도",
+   "충청남도",
+   "충북",
+   "충남"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 34,
+  "strings": [
+   "전북특별자치도",
+   "전라북도",
+   "전라남도",
+   "전남",
+   "전북"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 35,
+  "strings": [
+   "경상북도",
+   "경상남도",
+   "경북",
+   "경남"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 36,
+  "strings": [
+   "제주특별자치도",
+   "제주도",
+   "제주"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 39,
+  "strings": [
+   "소계",
+   "총계",
+   "합계",
+   "전체",
+   "전국",
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 74,
+  "strings": [
+   "(시|군|구)$"
+  ],
+  "reason": "Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 123,
+  "strings": [
+   "빈값"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 127,
+  "strings": [
+   "시도힌트",
+   "없음"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 129,
+  "strings": [
+   "검토필요"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 131,
+  "strings": [
+   "정확"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 133,
+  "strings": [
+   "광주시",
+   "시도"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 135,
+  "strings": [
+   "전국"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 138,
+  "strings": [
+   "시도"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 143,
+  "strings": [
+   "시도+시군구"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 151,
+  "strings": [
+   "시군구만"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 153,
+  "strings": [
+   "없음"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 154,
+  "strings": [
+   "없음"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 162,
+  "strings": [
+   "일반구"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 200,
+  "strings": [
+   "시기불일치"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 224,
+  "strings": [
+   "검토필요",
+   "미확인",
+   "전국",
+   "시도"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 226,
+  "strings": [
+   "통합전",
+   "시군구",
+   "일반구",
+   "모호"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "gatecode/sigungu_key.py",
+  "line": 248,
+  "strings": [
+   "통합전"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 4,
+  "strings": [
+   "00_298코드_질환매핑"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 15,
+  "strings": [
+   "00_298코드_질환매핑"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 23,
+  "strings": [
+   "NHIS_전국_질병분류_연령"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 24,
+  "strings": [
+   "기타"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 95,
+  "strings": [
+   "2020_298 질병분류참조표.hwp",
+   "2019_298 질병분류참조표.hwp"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 100,
+  "strings": [
+   "총계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 104,
+  "strings": [
+   "[^가-힣]"
+  ],
+  "reason": "Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 112,
+  "strings": [
+   "질환정의_ICD",
+   "kosis_명칭",
+   "참조표_ICD",
+   "참조표_명칭"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 113,
+  "strings": [
+   "명칭일치",
+   "판단근거",
+   "포함"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 127,
+  "strings": [
+   "질환정의_ICD",
+   "kosis_명칭",
+   "참조표_ICD",
+   "참조표_명칭"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 128,
+  "strings": [
+   "명칭일치",
+   "판단근거",
+   "포함"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 129,
+  "strings": [
+   "포함"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 130,
+  "strings": [
+   "용도"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 131,
+  "strings": [
+   "명칭일치"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 132,
+  "strings": [
+   "포함"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 145,
+  "strings": [
+   "참조표_ICD",
+   "포함"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 163,
+  "strings": [
+   "합계",
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 164,
+  "strings": [
+   "합계",
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 175,
+  "strings": [
+   "*_298 질병분류.xlsx"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 195,
+  "strings": [
+   "시군구_마스터키.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 196,
+  "strings": [
+   "제주도",
+   "서울",
+   "인천",
+   "전남",
+   "제주",
+   "울산",
+   "강원",
+   "경기",
+   "광주",
+   "전북",
+   "충남",
+   "세종",
+   "대전",
+   "충북",
+   "경북",
+   "경남",
+   "대구",
+   "부산"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 199,
+  "strings": [
+   "행정구역별",
+   "연령별",
+   "남자",
+   "전체",
+   "여자",
+   "시점"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 201,
+  "strings": [
+   "행정구역별",
+   "연령별",
+   "여자"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 202,
+  "strings": [
+   "전국"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 205,
+  "strings": [
+   "세종"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 211,
+  "strings": [
+   "충청북도청주시",
+   "충청북도",
+   "청원군"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 212,
+  "strings": [
+   "군",
+   "시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 217,
+  "strings": [
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 218,
+  "strings": [
+   "\\d+-\\d+세"
+  ],
+  "reason": "Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 220,
+  "strings": [
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 221,
+  "strings": [
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 237,
+  "strings": [
+   "00_298코드_질환매핑.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 238,
+  "strings": [
+   "포함"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 239,
+  "strings": [
+   "참조표_ICD",
+   "포함"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 241,
+  "strings": [
+   "포함"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/38_build_Estd_all.py",
+  "line": 284,
+  "strings": [
+   "00_298코드_질환매핑.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 4,
+  "strings": [
+   "시군구_마스터키_점검",
+   "시군구_마스터키"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 9,
+  "strings": [
+   "식중독최종.csv",
+   "기타"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 11,
+  "strings": [
+   "인천광역시",
+   "서울특별시",
+   "대구광역시",
+   "부산광역시",
+   "대구시",
+   "부산시",
+   "인천시",
+   "서울시",
+   "서울",
+   "인천",
+   "대구",
+   "부산"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 12,
+  "strings": [
+   "세종특별자치시",
+   "광주광역시",
+   "대전광역시",
+   "울산광역시",
+   "광주시",
+   "대전시",
+   "세종시",
+   "울산시",
+   "울산",
+   "광주",
+   "세종",
+   "대전"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 13,
+  "strings": [
+   "강원특별자치도",
+   "충청남도",
+   "충청북도",
+   "강원도",
+   "경기도",
+   "경기",
+   "충남",
+   "강원",
+   "충북"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 14,
+  "strings": [
+   "전북특별자치도",
+   "경상북도",
+   "전라북도",
+   "전라남도",
+   "경상남도",
+   "전남",
+   "전북",
+   "경북",
+   "경남"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 15,
+  "strings": [
+   "전남광주통합특별시",
+   "제주특별자치도",
+   "광주시",
+   "제주도",
+   "제주"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 18,
+  "strings": [
+   "세종특별자치시@세종시",
+   "연기군@충청남도",
+   "군위군@경상북도",
+   "서귀포@제주도",
+   "군위군@대구시",
+   "제주@제주도",
+   "남구@인천시",
+   "미추홀구",
+   "서귀포시",
+   "제주시",
+   "세종시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 23,
+  "strings": [
+   "세종시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 26,
+  "strings": [
+   "세종시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 34,
+  "strings": [
+   "KCHS_시군구_연도_wide.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 45,
+  "strings": [
+   "시군구_마스터키_점검.md"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/40_region_crosswalk.py",
+  "line": 46,
+  "strings": [
+   "시군구_마스터키.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 3,
+  "strings": [
+   "시군구_마스터키"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 7,
+  "strings": [
+   "KCHS_시군구_연도_wide"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 8,
+  "strings": [
+   "NHIS_주요질환_시군구_연도_wide"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 9,
+  "strings": [
+   "NHIS_진료현황_시군구_연도_wide"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 10,
+  "strings": [
+   "NHIS검진_시군구_연도_wide"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 11,
+  "strings": [
+   "사망원인_시군구_연도_wide"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 12,
+  "strings": [
+   "인구동향_시군구_연도_wide"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 13,
+  "strings": [
+   "체육시설_시군구_연도_wide"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 14,
+  "strings": [
+   "마을체육시설_시군구_연도"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 15,
+  "strings": [
+   "F_e지방지표_시군구_연도_wide"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 16,
+  "strings": [
+   "E_기타_시군구_연도_wide"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 17,
+  "strings": [
+   "식중독최종"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 20,
+  "strings": [
+   "MASTER_시군구_연도_wide"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 21,
+  "strings": [
+   "MASTER_변수사전"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 22,
+  "strings": [
+   "MASTER_병합_점검"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 23,
+  "strings": [
+   "MASTER_병합_unmatched"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 37,
+  "strings": [
+   "식중독최종.csv",
+   "기타"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 46,
+  "strings": [
+   "충청남도",
+   "여주시",
+   "당진시",
+   "여주군",
+   "당진군",
+   "경기도",
+   "개명"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 47,
+  "strings": [
+   "포천군",
+   "포천시",
+   "양주시",
+   "경기도",
+   "양주군",
+   "개명"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 48,
+  "strings": [
+   "광주시",
+   "화성군",
+   "화성시",
+   "경기도",
+   "광주군",
+   "개명"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 49,
+  "strings": [
+   "통합청주시",
+   "통합창원시",
+   "경상남도",
+   "충청북도",
+   "청주시",
+   "창원시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 50,
+  "strings": [
+   "세종특별자치시",
+   "세종시",
+   "세종"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 51,
+  "strings": [
+   "표기정정",
+   "강화군",
+   "울주군",
+   "인천시",
+   "울산시",
+   "강화",
+   "울주"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 52,
+  "strings": [
+   "표기정정",
+   "의정부시",
+   "얀양시",
+   "의정부",
+   "안양시",
+   "경기도"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 53,
+  "strings": [
+   "표기정정",
+   "강원도",
+   "수원시",
+   "화천군",
+   "회천군",
+   "경기도",
+   "수원사"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 54,
+  "strings": [
+   "표기정정",
+   "경상북도",
+   "충청남도",
+   "당진시",
+   "광명시",
+   "경기도",
+   "서울시"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 55,
+  "strings": [
+   "고양시덕양구",
+   "인천계양구",
+   "표기정정",
+   "계양구",
+   "경기도",
+   "인천시",
+   "서울시"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 56,
+  "strings": [
+   "청주시흥덕구",
+   "청주시상당구",
+   "표기정정",
+   "충청북도",
+   "흥덕구",
+   "상당구"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 60,
+  "strings": [
+   "청원군합산",
+   "충청북도",
+   "청주시",
+   "청원군"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 61,
+  "strings": [
+   "창원통합",
+   "경상남도",
+   "마산시",
+   "창원시"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 62,
+  "strings": [
+   "창원통합",
+   "경상남도",
+   "진해시",
+   "창원시"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 63,
+  "strings": [
+   "북제주군합산",
+   "북제주군",
+   "제주도",
+   "제주시"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 64,
+  "strings": [
+   "남제주군합산",
+   "남제주군",
+   "서귀포시",
+   "제주도"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 66,
+  "strings": [
+   "고양시",
+   "수원시",
+   "천안시",
+   "안산시",
+   "청주시",
+   "화성시",
+   "용인시",
+   "전주시",
+   "포항시",
+   "안양시",
+   "부천시",
+   "성남시",
+   "창원시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 72,
+  "strings": [
+   "\\([^)]*~[^)]*\\)|\\(변동전\\)"
+  ],
+  "reason": "Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 81,
+  "strings": [
+   "폐지지역(미매칭)"
+  ],
+  "reason": "Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 85,
+  "strings": [
+   "구"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 87,
+  "strings": [
+   "하위구(미매칭)"
+  ],
+  "reason": "Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 88,
+  "strings": [
+   "하위구합산"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 102,
+  "strings": [
+   "KCHS_시군구_연도_wide.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 104,
+  "strings": [
+   "NHIS_진료현황_시군구_연도_wide.csv",
+   "NHIS_주요질환_시군구_연도_wide.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 106,
+  "strings": [
+   "NHIS검진_시군구_연도_wide.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 108,
+  "strings": [
+   "사망원인_시군구_연도_wide.csv",
+   "시군구"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 109,
+  "strings": [
+   "사망원인통계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 110,
+  "strings": [
+   "인구동향_시군구_연도_wide.csv",
+   "시군구"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 111,
+  "strings": [
+   "인구동향조사",
+   "출생아수",
+   "출산율",
+   "연령",
+   "평균"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 112,
+  "strings": [
+   "체육시설_시군구_연도_wide.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 114,
+  "strings": [
+   "마을체육시설_시군구_연도.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 116,
+  "strings": [
+   "암발생_시군구_시기_wide.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 117,
+  "strings": [
+   "발생률"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 118,
+  "strings": [
+   "F_e지방지표_시군구_연도_wide.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 119,
+  "strings": [
+   "e-지방지표"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 120,
+  "strings": [
+   "E_기타_시군구_연도_wide.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 127,
+  "strings": [
+   "NHIS검진_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 131,
+  "strings": [
+   "파생"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 134,
+  "strings": [
+   "파생"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 135,
+  "strings": [
+   "^(대사_.+)_비율$"
+  ],
+  "reason": "Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 136,
+  "strings": [
+   "대사_수검자수",
+   "_인원"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 191,
+  "strings": [
+   "NHIS검진_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 215,
+  "strings": [
+   "하위구제외",
+   "하위구합산"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 232,
+  "strings": [
+   "보건소합산"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 297,
+  "strings": [
+   "KCHS_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 298,
+  "strings": [
+   "KCHS_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 299,
+  "strings": [
+   "명"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 300,
+  "strings": [
+   "NHIS_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 301,
+  "strings": [
+   "NHIS_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 303,
+  "strings": [
+   "NHIS검진_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 304,
+  "strings": [
+   "NHIS검진_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 306,
+  "strings": [
+   "사망_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 307,
+  "strings": [
+   "사망_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 308,
+  "strings": [
+   "사망원인_시군구_연도_wide.csv",
+   "인구동향_시군구_연도_wide.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 309,
+  "strings": [
+   "{r.ITM_NM} {r.설명}",
+   "단위",
+   "파일"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 310,
+  "strings": [
+   "암발생_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 311,
+  "strings": [
+   "암발생_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 312,
+  "strings": [
+   "십만명당",
+   "발생자수",
+   "명"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 314,
+  "strings": [
+   "F_e지방지표_변수사전.csv",
+   "E_기타_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 324,
+  "strings": [
+   "^(판정_유질환자|판정_질환의심|판정_일반질환의심|판정_고혈압당뇨질환의심|유질환자_|질환의심_|대사_(?!수검자수)|인지기능)"
+  ],
+  "reason": "Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 329,
+  "strings": [
+   "^(고혈압|당뇨|치주질환|관절염|감염병|간질환|정신질환|.*암)__",
+   "주요질환"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 339,
+  "strings": [
+   "경상남도|창원시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 347,
+  "strings": [
+   "eloc__DT_1YL20651E__계"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 354,
+  "strings": [
+   "시군구_마스터키.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 397,
+  "strings": [
+   "MASTER_시군구_연도_wide.parquet"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 398,
+  "strings": [
+   "MASTER_시군구_연도_wide.csv.gz"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 407,
+  "strings": [
+   "개소",
+   "면적"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 413,
+  "strings": [
+   "합산가능"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 416,
+  "strings": [
+   "MASTER_변수사전.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 421,
+  "strings": [
+   "MASTER_병합_unmatched.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 447,
+  "strings": [
+   "## Unmatched (sido, sigungu) - kept in MASTER_병합_unmatched.csv (not in the master)"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 465,
+  "strings": [
+   "하위구합산",
+   "창원통합"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/50_build_master_panel.py",
+  "line": 488,
+  "strings": [
+   "MASTER_병합_점검.md"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/80_build_disease_panel_v.py",
+  "line": 2,
+  "strings": [
+   "MASTER_시군구_연도_wide"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/80_build_disease_panel_v.py",
+  "line": 18,
+  "strings": [
+   "MASTER_시군구_연도_wide.parquet"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/80_build_disease_panel_v.py",
+  "line": 37,
+  "strings": [
+   "eloc__DT_1YL20701__남녀성비＜br＞(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/88a_mental_sens_prep_v_hbpx.py",
+  "line": 12,
+  "strings": [
+   "MASTER_시군구_연도_wide.parquet",
+   "eloc__DT_1YL20721__도로포장률"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns; File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/88a_mental_sens_prep_v_hbpx.py",
+  "line": 13,
+  "strings": [
+   "MASTER_시군구_연도_wide.parquet"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/88a_mental_sens_prep_v_hbpx.py",
+  "line": 14,
+  "strings": [
+   "nhis__관외전체__진료실인원수",
+   "nhis__관내전체__진료실인원수",
+   "chk__요양기관_의원"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/88a_mental_sens_prep_v_hbpx.py",
+  "line": 18,
+  "strings": [
+   "nhis__관외전체__진료실인원수",
+   "nhis__관내전체__진료실인원수"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/88a_mental_sens_prep_v_hbpx.py",
+  "line": 19,
+  "strings": [
+   "chk__요양기관_의원"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/88a_mental_sens_prep_v_hbpx.py",
+  "line": 32,
+  "strings": [
+   "충청북도청주시",
+   "경상남도창원시",
+   "세종시세종시",
+   "대구시군위군"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/88g_sens_prep.py",
+  "line": 61,
+  "strings": [
+   "MASTER_시군구_연도_wide.parquet"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/88k_struct_kh_hbp.R",
+  "line": 216,
+  "strings": [
+   "전라북도",
+   "전라남도",
+   "충청남도",
+   "충청북도",
+   "광주시",
+   "경기도",
+   "대전시",
+   "인천시",
+   "서울시",
+   "세종시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/88k_struct_kh_hbp.R",
+  "line": 217,
+  "strings": [
+   "경상북도",
+   "경상남도",
+   "강원도",
+   "대구시",
+   "부산시",
+   "제주도",
+   "울산시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/88k_struct_kh_hbp_hbpx.R",
+  "line": 217,
+  "strings": [
+   "전라북도",
+   "전라남도",
+   "충청남도",
+   "충청북도",
+   "광주시",
+   "경기도",
+   "대전시",
+   "인천시",
+   "서울시",
+   "세종시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/88k_struct_kh_hbp_hbpx.R",
+  "line": 218,
+  "strings": [
+   "경상북도",
+   "경상남도",
+   "강원도",
+   "대구시",
+   "부산시",
+   "제주도",
+   "울산시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/88x_hbpx_extra2.R",
+  "line": 69,
+  "strings": [
+   "대구시군위군",
+   "경기도부천시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 9,
+  "strings": [
+   "C_NHIS_검진보험"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 19,
+  "strings": [
+   "180mmHg 이상"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 20,
+  "strings": [
+   "120mmHg 이상"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 21,
+  "strings": [
+   "합계",
+   "남자",
+   "여자",
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 30,
+  "strings": [
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 32,
+  "strings": [
+   "인원",
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 36,
+  "strings": [
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 37,
+  "strings": [
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 38,
+  "strings": [
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 39,
+  "strings": [
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 41,
+  "strings": [
+   "높은혈압",
+   "수검자수"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 48,
+  "strings": [
+   "강원특별자치도",
+   "서울특별시",
+   "부산광역시",
+   "광주광역시",
+   "대전광역시",
+   "대구광역시",
+   "경상북도",
+   "경상남도",
+   "강원도",
+   "경기도",
+   "대전",
+   "대구",
+   "경기",
+   "부산",
+   "서울",
+   "광주",
+   "강원",
+   "경북",
+   "경남"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 49,
+  "strings": [
+   "전북특별자치도",
+   "세종특별자치시",
+   "제주특별자치도",
+   "인천광역시",
+   "울산광역시",
+   "전라북도",
+   "전라남도",
+   "충청남도",
+   "충청북도",
+   "인천",
+   "전남",
+   "제주",
+   "울산",
+   "전북",
+   "충남",
+   "세종",
+   "충북"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 56,
+  "strings": [
+   "인원"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 65,
+  "strings": [
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 66,
+  "strings": [
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 67,
+  "strings": [
+   "높은혈압",
+   "수검자수"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 74,
+  "strings": [
+   "인원",
+   "합계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99G_hbp_judgement_gate.py",
+  "line": 76,
+  "strings": [
+   "높은혈압",
+   "수검자수"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 9,
+  "strings": [
+   "C_NHIS_검진보험"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 10,
+  "strings": [
+   "02_체육건강_시공간_GPT버전.sqlite",
+   "02_체육건강_시공간_GPT버전"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 16,
+  "strings": [
+   "남자",
+   "여자"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 17,
+  "strings": [
+   "chk__질환의심_기타질환",
+   "chk__질환의심_실인원",
+   "기타질환",
+   "실인원"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 18,
+  "strings": [
+   "chk__유질환자_폐결핵",
+   "chk__유질환자_실인원",
+   "실인원",
+   "폐결핵"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 20,
+  "strings": [
+   "chk__대사_높은혈압_인원",
+   "높은혈압"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 21,
+  "strings": [
+   "chk__대사_고중성지방_인원",
+   "chk__대사_높은혈당_인원",
+   "고중성지방혈증",
+   "높은혈당"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 22,
+  "strings": [
+   "chk__대사_낮은HDL_인원",
+   "낮은 HDL 콜레스테롤 혈증",
+   "chk__대사_주의군_인원",
+   "낮은HDL콜레스테롤혈증",
+   "주의군(1~2개)"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns; Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 23,
+  "strings": [
+   "허혈성 심장 질환 (I20-I25)",
+   "기타 심장 질환 (I26-I51)",
+   "고혈압성 질환 (I10-I13)",
+   "뇌혈관 질환 (I60-I69)"
+  ],
+  "reason": "Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 26,
+  "strings": [
+   "chk__대사_높은혈압_인원"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 32,
+  "strings": [
+   "시",
+   "도"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 33,
+  "strings": [
+   "{lo}-{lo+4}세",
+   "100세 이상",
+   "95-99세",
+   "90-94세",
+   "85-89세"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 34,
+  "strings": [
+   "충청북도|청주시",
+   "충청북도",
+   "청원군"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 37,
+  "strings": [
+   "행정구역별",
+   "연령별"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 39,
+  "strings": [
+   "행정구역별"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 41,
+  "strings": [
+   "행정구역별"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 42,
+  "strings": [
+   "전국"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 45,
+  "strings": [
+   "세종특별자치시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 46,
+  "strings": [
+   "연령별"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 48,
+  "strings": [
+   "시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 49,
+  "strings": [
+   "광주시",
+   "대구시",
+   "부산시",
+   "대전시",
+   "인천시",
+   "서울시",
+   "울산시",
+   "구"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 52,
+  "strings": [
+   "군",
+   "시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 54,
+  "strings": [
+   "연령별"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 55,
+  "strings": [
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 59,
+  "strings": [
+   "세"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 60,
+  "strings": [
+   "15-19세",
+   "10-14세",
+   "5-9세",
+   "0-4세"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 62,
+  "strings": [
+   "경상남도창원시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 69,
+  "strings": [
+   "19세이하"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 70,
+  "strings": [
+   "85세이상"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 71,
+  "strings": [
+   "세"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 74,
+  "strings": [
+   "NHIS검진_시군구_연도_long.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 75,
+  "strings": [
+   "인원"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 76,
+  "strings": [
+   "세종",
+   "시도"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 77,
+  "strings": [
+   "시군구"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 83,
+  "strings": [
+   "수검자수"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 84,
+  "strings": [
+   "세종시세종시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 85,
+  "strings": [
+   "수검자수"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 86,
+  "strings": [
+   "높은혈압"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 90,
+  "strings": [
+   "높은혈압"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 91,
+  "strings": [
+   "인원"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 94,
+  "strings": [
+   "수검자수"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 95,
+  "strings": [
+   "높은혈압"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 98,
+  "strings": [
+   "chk__대사_높은혈압_인원"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 101,
+  "strings": [
+   "높은혈압"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp.py",
+  "line": 131,
+  "strings": [
+   "00_HBP_분자채움_세종_261118.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 13,
+  "strings": [
+   "NHIS검진_시군구_연도_long.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 17,
+  "strings": [
+   "02_체육건강_시공간_GPT버전.sqlite",
+   "02_체육건강_시공간_GPT버전"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 23,
+  "strings": [
+   "남자",
+   "여자"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 24,
+  "strings": [
+   "chk__질환의심_기타질환",
+   "chk__질환의심_실인원",
+   "기타질환",
+   "실인원"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 25,
+  "strings": [
+   "chk__유질환자_폐결핵",
+   "chk__유질환자_실인원",
+   "실인원",
+   "폐결핵"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 27,
+  "strings": [
+   "chk__대사_높은혈압_인원",
+   "높은혈압"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 28,
+  "strings": [
+   "chk__대사_고중성지방_인원",
+   "chk__대사_높은혈당_인원",
+   "고중성지방혈증",
+   "높은혈당"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 29,
+  "strings": [
+   "chk__대사_낮은HDL_인원",
+   "낮은 HDL 콜레스테롤 혈증",
+   "chk__대사_주의군_인원",
+   "낮은HDL콜레스테롤혈증",
+   "주의군(1~2개)"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns; Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 30,
+  "strings": [
+   "허혈성 심장 질환 (I20-I25)",
+   "기타 심장 질환 (I26-I51)",
+   "고혈압성 질환 (I10-I13)",
+   "뇌혈관 질환 (I60-I69)"
+  ],
+  "reason": "Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 33,
+  "strings": [
+   "chk__대사_높은혈압_인원"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 39,
+  "strings": [
+   "시",
+   "도"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 40,
+  "strings": [
+   "{lo}-{lo+4}세",
+   "100세 이상",
+   "95-99세",
+   "90-94세",
+   "85-89세"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 41,
+  "strings": [
+   "충청북도|청주시",
+   "충청북도",
+   "청원군"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 44,
+  "strings": [
+   "행정구역별",
+   "연령별"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 46,
+  "strings": [
+   "행정구역별"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 48,
+  "strings": [
+   "행정구역별"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 49,
+  "strings": [
+   "전국"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 52,
+  "strings": [
+   "세종특별자치시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 53,
+  "strings": [
+   "연령별"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 55,
+  "strings": [
+   "시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 56,
+  "strings": [
+   "광주시",
+   "대구시",
+   "부산시",
+   "대전시",
+   "인천시",
+   "서울시",
+   "울산시",
+   "구"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 59,
+  "strings": [
+   "군",
+   "시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 61,
+  "strings": [
+   "연령별"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 62,
+  "strings": [
+   "계"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 64,
+  "strings": [
+   "세"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 65,
+  "strings": [
+   "15-19세",
+   "10-14세",
+   "5-9세",
+   "0-4세"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 67,
+  "strings": [
+   "경상남도창원시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 74,
+  "strings": [
+   "19세이하"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 75,
+  "strings": [
+   "85세이상"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 76,
+  "strings": [
+   "세"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 79,
+  "strings": [
+   "인원"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 82,
+  "strings": [
+   "수검자수"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 83,
+  "strings": [
+   "높은혈압"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 96,
+  "strings": [
+   "남자",
+   "여자"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 105,
+  "strings": [
+   "남자",
+   "여자"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99H_build_E_hbp_recon_hbpx.py",
+  "line": 123,
+  "strings": [
+   "남자",
+   "여자"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_digx.py",
+  "line": 12,
+  "strings": [
+   "02_체육건강_시공간_GPT버전.sqlite",
+   "02_체육건강_시공간_GPT버전"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_digx.py",
+  "line": 23,
+  "strings": [
+   "안산",
+   "창원",
+   "수원",
+   "전주",
+   "고양",
+   "청주",
+   "안양",
+   "성남",
+   "천안",
+   "포항",
+   "용인"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_digx.py",
+  "line": 37,
+  "strings": [
+   "eloc__DT_1YL20981__인구천명당의료기관종사의사수＜br＞(A÷B×1000)",
+   "eloc__DT_1YL20421E__1인당도시지역면적현황__도시지역인구"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_digx.py",
+  "line": 38,
+  "strings": [
+   "eloc__DT_1YL20701__남녀성비＜br＞(A÷B×100)",
+   "eloc__DT_1YL20891__재정자주도(세입과목개편전)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_digx.py",
+  "line": 39,
+  "strings": [
+   "vil__계"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_digx.py",
+  "line": 41,
+  "strings": [
+   "nhis__의료급여1종__진료실인원수",
+   "chk__요양기관_종합병원"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_digx.py",
+  "line": 42,
+  "strings": [
+   "eloc__DT_1YL13901__뺑소니교통사고율＜br＞(A÷B×100)",
+   "eloc__DT_1YL20331__지수__계"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_digx.py",
+  "line": 43,
+  "strings": [
+   "eloc__DT_1YL21081__주민만명당화재발생건수＜br＞(A÷B×10000)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_digx.py",
+  "line": 83,
+  "strings": [
+   "경상남도창원시"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_lipt.py",
+  "line": 9,
+  "strings": [
+   "통합자료_261030",
+   "기타"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_lipt.py",
+  "line": 11,
+  "strings": [
+   "01_공변량_229x2011_2024.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_lipt.py",
+  "line": 12,
+  "strings": [
+   "00_시군구_229_대응표.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_lipt.py",
+  "line": 13,
+  "strings": [
+   "대구시군위군"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/99c_extra_canonical_pool_lipt.py",
+  "line": 31,
+  "strings": [
+   "MASTER_시군구_연도_wide.parquet"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/A205_gate_threshold_sens_hbpx.py",
+  "line": 6,
+  "strings": [
+   "T07_마을체육시설_정정기록.csv"
+  ],
+  "reason": "File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/A205_gate_threshold_sens_hbpx.py",
+  "line": 8,
+  "strings": [
+   "3배"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/A205_gate_threshold_sens_hbpx.py",
+  "line": 35,
+  "strings": [
+   "01_공변량_229x2011_2024.csv",
+   "00_재구축_원자료_GPT버전",
+   "통합자료_261030",
+   "원본수집_GPT버전"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); File or folder name of the public source data (dataset files as delivered by the public sources)"
+ },
+ {
+  "file": "01_스크립트/_st_config.py",
+  "line": 11,
+  "strings": [
+   "대사증후군",
+   "치주질환",
+   "정신질환",
+   "감염병",
+   "유방암",
+   "관절염",
+   "간질환",
+   "고혈압",
+   "위암",
+   "당뇨"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/_st_config.py",
+  "line": 14,
+  "strings": [
+   "도시인구비율",
+   "도시지역인구"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/_st_config.py",
+  "line": 20,
+  "strings": [
+   "그대로"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/_st_config.py",
+  "line": 21,
+  "strings": [
+   "10만"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/_st_config.py",
+  "line": 22,
+  "strings": [
+   "10만"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/_st_config.py",
+  "line": 43,
+  "strings": [
+   "예상방향"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/_st_config.py",
+  "line": 63,
+  "strings": [
+   "도시지역인구"
+  ],
+  "reason": "Korean district or province name (administrative name in the public tables) used as a dictionary key or matching value"
+ },
+ {
+  "file": "01_스크립트/_st_config.py",
+  "line": 64,
+  "strings": [
+   "chk__요양기관",
+   "진료실인원수"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind); Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_st_config.py",
+  "line": 89,
+  "strings": [
+   "주모형"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/_st_config.py",
+  "line": 90,
+  "strings": [
+   "유지"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/_st_config.py",
+  "line": 98,
+  "strings": [
+   "성비"
+  ],
+  "reason": "Category value or column name inside the Korean public source tables (sex, age band, total row, item name, boundary flag, alias kind)"
+ },
+ {
+  "file": "01_스크립트/_st_config.py",
+  "line": 99,
+  "strings": [
+   "(\\d{4})년은[^,;]*결측"
+  ],
+  "reason": "Regular expression that matches Korean column names or labels of the public source tables"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 3,
+  "strings": [
+   "chk__요양기관_계"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 6,
+  "strings": [
+   "요양기관 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 9,
+  "strings": [
+   "eloc__DT_1YL20421E__1인당도시지역면적현황__도시지역인구"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 12,
+  "strings": [
+   "도시지역 인구 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 15,
+  "strings": [
+   "eloc__DT_1YL21291E__도시지역면적"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 18,
+  "strings": [
+   "도시지역면적 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 21,
+  "strings": [
+   "eloc__DT_1YL20631__고령인구비율＜br＞(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 24,
+  "strings": [
+   "고령인구비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 27,
+  "strings": [
+   "eloc__DT_1YL20701__남녀성비＜br＞(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 30,
+  "strings": [
+   "남녀성비"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 33,
+  "strings": [
+   "eloc__DT_1YL20891__재정자주도(세입과목개편전)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 36,
+  "strings": [
+   "재정자주도"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 39,
+  "strings": [
+   "eloc__DT_1YL20921__재정자립도(세입과목개편전)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 42,
+  "strings": [
+   "재정자립도"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 45,
+  "strings": [
+   "eloc__DT_1YL20981__인구천명당의료기관종사의사수＜br＞(A÷B×1000)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 48,
+  "strings": [
+   "인구 천명당 의사 수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 51,
+  "strings": [
+   "eloc__DT_1YL20971__인구천명당의료기관병상수＜br＞(A÷B×1000)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 54,
+  "strings": [
+   "인구 천명당 병상 수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 60,
+  "strings": [
+   "운전자 안전벨트 착용률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 63,
+  "strings": [
+   "eloc__DT_1YL13901__뺑소니교통사고율＜br＞(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 66,
+  "strings": [
+   "뺑소니 교통사고율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 69,
+  "strings": [
+   "eloc__DT_1YL20331__지수__계"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 72,
+  "strings": [
+   "교통문화지수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 75,
+  "strings": [
+   "eloc__DT_1YL202108__사고건수"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 78,
+  "strings": [
+   "노인 교통사고 건수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 81,
+  "strings": [
+   "pop__합계출산율"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 84,
+  "strings": [
+   "합계출산율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 90,
+  "strings": [
+   "고위험음주율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 96,
+  "strings": [
+   "연간음주자 고위험음주율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 102,
+  "strings": [
+   "중강도 이상 신체활동 실천율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 108,
+  "strings": [
+   "걷기 실천율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 114,
+  "strings": [
+   "스트레스 인지율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 120,
+  "strings": [
+   "점심 후 칫솔질 실천율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 126,
+  "strings": [
+   "현재흡연율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 132,
+  "strings": [
+   "비만율(자가보고)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 138,
+  "strings": [
+   "저작불편호소율(65세 이상)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 141,
+  "strings": [
+   "nhis__의료급여1종__진료실인원수"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 144,
+  "strings": [
+   "의료급여 1종 진료실인원(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 147,
+  "strings": [
+   "chk__수검률"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 150,
+  "strings": [
+   "건강검진 수검률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 153,
+  "strings": [
+   "chk__정상B_비만관리_수검자대비비율"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 156,
+  "strings": [
+   "검진 정상B 비만관리 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 159,
+  "strings": [
+   "chk__정상B_당뇨관리_수검자대비비율"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 162,
+  "strings": [
+   "검진 정상B 당뇨관리 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 165,
+  "strings": [
+   "fac__생활체육관"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 168,
+  "strings": [
+   "생활체육관 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 171,
+  "strings": [
+   "fac__수영장"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 174,
+  "strings": [
+   "공공 수영장 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 180,
+  "strings": [
+   "공공체육시설 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 183,
+  "strings": [
+   "vil__계"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 186,
+  "strings": [
+   "마을체육시설 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 189,
+  "strings": [
+   "vil__간이운동시설_계"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 192,
+  "strings": [
+   "마을 간이운동시설 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 195,
+  "strings": [
+   "eloc__DT_1YL12701__독거노인가구비율＜br＞(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 198,
+  "strings": [
+   "독거노인가구비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 201,
+  "strings": [
+   "eloc__DT_1YL15004__상용직비중＜br＞(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 204,
+  "strings": [
+   "상용직 비중"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 207,
+  "strings": [
+   "eloc__DT_1YL202004__노후주택비율(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 210,
+  "strings": [
+   "노후주택비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 213,
+  "strings": [
+   "eloc__DT_1YL202105E__비율__녹지지역"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 216,
+  "strings": [
+   "녹지율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 219,
+  "strings": [
+   "eloc__DT_1YL21161__1인가구비율＜br＞(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 222,
+  "strings": [
+   "1인가구비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 225,
+  "strings": [
+   "chk__요양기관_요양병원"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 228,
+  "strings": [
+   "요양병원 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 231,
+  "strings": [
+   "chk__요양기관_의원"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 234,
+  "strings": [
+   "의원 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 237,
+  "strings": [
+   "chk__정상B_이상지질혈증관리_수검자대비비율"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 240,
+  "strings": [
+   "검진 정상B 이상지질혈증관리 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 243,
+  "strings": [
+   "eloc__DT_1YL14001__음주운전교통사고비율＜br＞(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 246,
+  "strings": [
+   "음주운전 교통사고 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 249,
+  "strings": [
+   "eloc__DT_1YL15001__전체"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 252,
+  "strings": [
+   "학급당 학생 수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 255,
+  "strings": [
+   "eloc__DT_1YL202005__미거주주택(빈집)비율(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 258,
+  "strings": [
+   "빈집 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 261,
+  "strings": [
+   "eloc__DT_1YL20721__도로포장률＜br＞(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 264,
+  "strings": [
+   "도로포장률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 267,
+  "strings": [
+   "eloc__DT_1YL20731__1인당자동차등록대수＜br＞(A÷B)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 270,
+  "strings": [
+   "1인당 자동차 등록대수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 273,
+  "strings": [
+   "eloc__DT_1YL20751__보급률"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 276,
+  "strings": [
+   "하수도 보급률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 279,
+  "strings": [
+   "eloc__DT_1YL20931__인구십만명당문화기반시설수＜br＞(A÷B×100000)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 282,
+  "strings": [
+   "문화기반시설 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 285,
+  "strings": [
+   "eloc__DT_1YL20941__인구십만명당사회복지시설수＜br＞(A÷B×100000)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 288,
+  "strings": [
+   "사회복지시설 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 291,
+  "strings": [
+   "eloc__DT_1YL20951__유아천명당보육시설수＜br＞(A÷B×1000)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 294,
+  "strings": [
+   "유아 천명당 보육시설 수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 297,
+  "strings": [
+   "eloc__DT_1YL20951__주민등록인구(0~5세)＜br＞(B)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 300,
+  "strings": [
+   "영유아(0~5세) 인구 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 303,
+  "strings": [
+   "eloc__DT_1YL20961__노인천명당노인여가복지시설수＜br＞(A÷B×1000)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 306,
+  "strings": [
+   "노인 천명당 노인여가복지시설 수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 309,
+  "strings": [
+   "eloc__DT_1YL21051__자동차천대당교통사고발생건수＜br＞(A÷B×1000)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 312,
+  "strings": [
+   "자동차 천대당 교통사고 건수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 315,
+  "strings": [
+   "eloc__DT_1YL21081__주민만명당화재발생건수＜br＞(A÷B×10000)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 318,
+  "strings": [
+   "주민 만명당 화재 건수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 321,
+  "strings": [
+   "eloc__DT_1YL21271__인구천명당외국인수＜br＞(A÷B×1000)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 324,
+  "strings": [
+   "인구 천명당 외국인 수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 327,
+  "strings": [
+   "eloc__DT_1YL21311__생활계폐기물재활용률＜br＞(A÷B×100)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 330,
+  "strings": [
+   "생활계폐기물 재활용률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 333,
+  "strings": [
+   "eloc__DT_1YL21321__주민1인당생활계폐기물배출량＜br＞(A÷B)*1000"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 336,
+  "strings": [
+   "주민 1인당 생활계폐기물 배출량"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 339,
+  "strings": [
+   "eloc__INH_1B8000I_01__조이혼율(천명당)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 342,
+  "strings": [
+   "조이혼율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 345,
+  "strings": [
+   "eloc__INH_1BB0002__다문화혼인비중(%)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 348,
+  "strings": [
+   "다문화 혼인 비중"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 351,
+  "strings": [
+   "eloc__INH_1ES3A01S__실업률(％)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 354,
+  "strings": [
+   "실업률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 357,
+  "strings": [
+   "eloc__INH_1ES3A02S_03__고용률(%)__계"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 360,
+  "strings": [
+   "고용률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 363,
+  "strings": [
+   "eloc__INH_1ES3A02S_03__고용률(%)__여자"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 366,
+  "strings": [
+   "여성 고용률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 372,
+  "strings": [
+   "뒷좌석 안전벨트 착용률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 378,
+  "strings": [
+   "연간 음주운전 경험률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 384,
+  "strings": [
+   "영양표시 활용률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 390,
+  "strings": [
+   "심폐소생술 인지율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 396,
+  "strings": [
+   "심폐소생술 교육경험률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 402,
+  "strings": [
+   "주관적 건강인지율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 408,
+  "strings": [
+   "월간음주율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 414,
+  "strings": [
+   "외출 후 손 씻기 실천율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 420,
+  "strings": [
+   "남자 현재흡연율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 426,
+  "strings": [
+   "비누·손 세정제 사용률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 432,
+  "strings": [
+   "연간 보건기관 이용률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 435,
+  "strings": [
+   "pop__모평균출산연령"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 438,
+  "strings": [
+   "모의 평균 출산연령"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 441,
+  "strings": [
+   "pop__연령별출산율_35_39"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 444,
+  "strings": [
+   "연령별 출산율(35-39세)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 447,
+  "strings": [
+   "pop__평균초혼연령_아내"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 450,
+  "strings": [
+   "평균 초혼연령(아내)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 453,
+  "strings": [
+   "vil__등산로"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 456,
+  "strings": [
+   "마을 등산로 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 459,
+  "strings": [
+   "vil__체력단련시설_점"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 462,
+  "strings": [
+   "마을 체력단련시설 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 468,
+  "strings": [
+   "저염선호율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 471,
+  "strings": [
+   "eloc__DT_1YL20643__청년인구비율__청년여성비율(19~39세)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 474,
+  "strings": [
+   "청년여성비율(19~39세)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 480,
+  "strings": [
+   "80세 이상 인구 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 486,
+  "strings": [
+   "검진 정상B 간기능관리 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 492,
+  "strings": [
+   "유흥·단란주점 수(1만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 498,
+  "strings": [
+   "일반음식점 수(1만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 504,
+  "strings": [
+   "배달 위주 업소 수(1만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 510,
+  "strings": [
+   "관외 외래 진료 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 513,
+  "strings": [
+   "chk__대사_복부비만_비율"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 516,
+  "strings": [
+   "검진 복부비만 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 522,
+  "strings": [
+   "연간 인플루엔자 예방접종률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 528,
+  "strings": [
+   "공장용지 면적 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 534,
+  "strings": [
+   "우울감 경험률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 537,
+  "strings": [
+   "eloc__INH_1EA1011_01__농가인구"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 540,
+  "strings": [
+   "농가인구 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 546,
+  "strings": [
+   "국민기초생활보장 수급자 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 552,
+  "strings": [
+   "농가인구 비율(자치구 0)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 558,
+  "strings": [
+   "고혈압 진단 경험률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 564,
+  "strings": [
+   "고혈압 진단자 치료율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 570,
+  "strings": [
+   "당뇨병 진단 경험률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 576,
+  "strings": [
+   "응급의학과 전문의 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 579,
+  "strings": [
+   "chk__요양기관_종합병원"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 582,
+  "strings": [
+   "종합병원 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 585,
+  "strings": [
+   "chk__질환의심_고혈압당뇨_고혈압_수검자대비비율"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 588,
+  "strings": [
+   "검진 고혈압 질환의심 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 591,
+  "strings": [
+   "chk__질환의심_고혈압당뇨_당뇨병_수검자대비비율"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 594,
+  "strings": [
+   "검진 당뇨 질환의심 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 597,
+  "strings": [
+   "chk__질환의심_신장질환_수검자대비비율"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 600,
+  "strings": [
+   "검진 신장질환 의심 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 606,
+  "strings": [
+   "혈압수치 인지율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 612,
+  "strings": [
+   "고등교육 이수 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 618,
+  "strings": [
+   "요양병원 수(65세 이상 10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 624,
+  "strings": [
+   "불명확 사인 사망 비율(R00-R99)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 627,
+  "strings": [
+   "eloc__DT_1YL20721__전체개통도＜br＞(B)"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 630,
+  "strings": [
+   "인구 천명당 도로 연장(km)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 636,
+  "strings": [
+   "인구밀도(로그)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 642,
+  "strings": [
+   "아침식사율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 648,
+  "strings": [
+   "C형간염 신고율(2017-2024 로그 10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 654,
+  "strings": [
+   "검진 당뇨병 질환의심 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 660,
+  "strings": [
+   "검진 간장질환 질환의심 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 666,
+  "strings": [
+   "내과 전문의 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 672,
+  "strings": [
+   "내수면(하천·유지·구거) 면적 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 678,
+  "strings": [
+   "해안 시군구"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 684,
+  "strings": [
+   "당뇨병 진단자 치료율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 690,
+  "strings": [
+   "당뇨병 안저검사 수진율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 696,
+  "strings": [
+   "당뇨병 미세단백뇨검사 수진율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 702,
+  "strings": [
+   "혈당수치 인지율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 705,
+  "strings": [
+   "chk__유질환자_폐결핵_수검자대비비율"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 708,
+  "strings": [
+   "검진 폐결핵 유질환자 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 714,
+  "strings": [
+   "석탄 화력발전소 소재(0\\"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 720,
+  "strings": [
+   "단독주택 거주 가구 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 726,
+  "strings": [
+   "석탄 화력 설비용량(GW)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 732,
+  "strings": [
+   "석탄 발전소 소재·인접(0\\"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 735,
+  "strings": [
+   "chk__질환의심_폐결핵_수검자대비비율"
+  ],
+  "reason": "Column name of a public source table (KOSIS, NHIS, KCHS, e-local indicators) or a SQL query naming such columns"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 738,
+  "strings": [
+   "검진 흉부촬영 폐결핵 의심 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 744,
+  "strings": [
+   "연평균 기온(℃)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 750,
+  "strings": [
+   "목욕장업 수(인구 1만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 756,
+  "strings": [
+   "치과의사 수(10만 명당 로그)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 762,
+  "strings": [
+   "종합병원 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 768,
+  "strings": [
+   "녹지율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 774,
+  "strings": [
+   "논(답) 면적 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 780,
+  "strings": [
+   "밭(전) 면적 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 786,
+  "strings": [
+   "임야 면적 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 792,
+  "strings": [
+   "노후 주택 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 798,
+  "strings": [
+   "연 강수량(mm)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 804,
+  "strings": [
+   "신증후군출혈열 신고 건수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 810,
+  "strings": [
+   "렙토스피라증 신고 건수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 816,
+  "strings": [
+   "인구 천명당 외국인 주민"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 822,
+  "strings": [
+   "자궁경부암 검진 수검률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 828,
+  "strings": [
+   "검진기관 중 의원 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 834,
+  "strings": [
+   "농경지(답·전·과수원) 면적 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 840,
+  "strings": [
+   "가을(9–11월) 평균기온"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 846,
+  "strings": [
+   "가을(9–11월) 강수량"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 852,
+  "strings": [
+   "여름(6–8월) 강수량"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 858,
+  "strings": [
+   "연평균기온(ERA5)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 864,
+  "strings": [
+   "중강도 이상 신체활동 실천율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 870,
+  "strings": [
+   "도시지역 인구 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 876,
+  "strings": [
+   "인구 천명당 의사 수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 882,
+  "strings": [
+   "남녀성비"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 888,
+  "strings": [
+   "재정자주도"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 894,
+  "strings": [
+   "뺑소니 교통사고율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 900,
+  "strings": [
+   "교통문화지수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 906,
+  "strings": [
+   "주민 만명당 화재 발생 건수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 912,
+  "strings": [
+   "축산 농가 밀도(한우·젖소·돼지 농가 수\\",
+   "km² 로그)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 918,
+  "strings": [
+   "8–10월 강수량(mm)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 924,
+  "strings": [
+   "6–10월 일강수 80 mm 이상 일수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 930,
+  "strings": [
+   "연평균 기온(ASOS, ℃)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 936,
+  "strings": [
+   "연 강수량(ASOS, mm)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 942,
+  "strings": [
+   "40세 이상 1천 명당 간암 검진 건수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 948,
+  "strings": [
+   "결핵 신환자 신고 수"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 954,
+  "strings": [
+   "독거노인가구비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 960,
+  "strings": [
+   "의료급여 1종 진료실인원(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 966,
+  "strings": [
+   "검진 당뇨 질환의심 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 972,
+  "strings": [
+   "현재흡연율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 978,
+  "strings": [
+   "종합병원 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 984,
+  "strings": [
+   "고위험음주율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 990,
+  "strings": [
+   "걷기 실천율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 996,
+  "strings": [
+   "공공체육시설 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 1002,
+  "strings": [
+   "마을체육시설 수(10만 명당)"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 1008,
+  "strings": [
+   "고위험음주율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 1014,
+  "strings": [
+   "현재흡연율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 1020,
+  "strings": [
+   "건강검진 수검률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 1026,
+  "strings": [
+   "미충족 의료 경험률"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ },
+ {
+  "file": "01_스크립트/_var_labels.json",
+  "line": 1032,
+  "strings": [
+   "독거노인 비율"
+  ],
+  "reason": "Korean label of a source variable in the variable dictionary (label_ko field, the source table's own item name)"
+ }
+]

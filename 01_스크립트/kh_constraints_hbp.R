@@ -1,4 +1,4 @@
-# rankdef: II = n, III = cT, IV = n + c(T-1); 성분별 inla.scale.model. 단일 노드 성분은 중단.
+# rankdef: II = n, III = cT, IV = n + c(T-1); inla.scale.model by component. Stops on single-node components.
 # Pure matrix construction; never fits a model. Spatial order = saved graph order.
 # time-major vectorization: st = (time - 1) * n + area.
 kh_components <- function(g) {

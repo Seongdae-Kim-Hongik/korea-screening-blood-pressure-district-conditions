@@ -1,7 +1,7 @@
-"""86b_ehsa_modified_mk_hbpx.py — HBP variant of 86b: TAG=HBP, 읽기 results_std3(S12c·S6·nb_HBP.graph·S11), 쓰기 results_std3_extra.
-86b — paperreview.ai W5/Q4 반영(2026-10-20): EHSA 시간 추세 판정을 (a) 원래 Mann-Kendall, (b) Hamed-Rao 자기상관 보정 MK, (c) 원래 MK + 지역 간 BH-FDR 로 바꿔 재분류.
-Gi*·Esri 규칙은 86 과 동일(자기 포함 행표준화, |z|>1.96, ≥ceil(0.9T) 연도). 입력: results_std3/S12c_yearly_EB_SIR.csv, S6_spatial_RR.csv, nb_HBP.graph, S11_ehsa.csv(재현 확인)
-산출: results_std3/S27_ehsa_mk_variants.csv(지역별), S27_ehsa_mk_summary.csv(범주 수)"""
+"""86b_ehsa_modified_mk_hbpx.py - HBP variant of 86b: TAG=HBP, reads results_std3 (S12c, S6, nb_HBP.graph, S11), writes results_std3_extra.
+86b - reclassifies the EHSA time-trend verdict with (a) the original Mann-Kendall, (b) Hamed-Rao autocorrelation-corrected MK, (c) the original MK + BH-FDR across districts.
+Gi* and Esri rules as in 86 (row-standardised including self, |z|>1.96, >=ceil(0.9T) years). Inputs: results_std3/S12c_yearly_EB_SIR.csv, S6_spatial_RR.csv, nb_HBP.graph, S11_ehsa.csv (reproduction check)
+Outputs: results_std3/S27_ehsa_mk_variants.csv (by district), S27_ehsa_mk_summary.csv (category counts)"""
 import os, sys, math, numpy as np, pandas as pd, pymannkendall as pmk
 from scipy.stats import kendalltau
 from statsmodels.stats.multitest import multipletests

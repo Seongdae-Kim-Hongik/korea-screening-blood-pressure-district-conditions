@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-#  입력(읽기만): results_std3/{S20_fitted_main, S3_main_IRR, S3_negcontrol, S41_nco_detail, S41_evalues, S41_noise_rubin, S41_part_*, S43_part_*}.csv, results_std3_extra/S43_part_*.csv, 00_shp/final.shp
-#  산출: 04_분석/HBP/02_민감도/ HBP_S_obs_fit_resid_map.png, HBP_S_negative_controls.png, HBP_S_evalues.png, HBP_S_imputation_noise.png, HBP_S_sensitivity_atlas.png (300 dpi)
+#  Inputs (read only): results_std3/{S20_fitted_main, S3_main_IRR, S3_negcontrol, S41_nco_detail, S41_evalues, S41_noise_rubin, S41_part_*, S43_part_*}.csv, results_std3_extra/S43_part_*.csv, 00_shp/final.shp
+#  Outputs: 04_분석/HBP/02_민감도/ HBP_S_obs_fit_resid_map.png, HBP_S_negative_controls.png, HBP_S_evalues.png, HBP_S_imputation_noise.png, HBP_S_sensitivity_atlas.png (300 dpi)
 #        results_std3_extra/S31_atlas_long.csv, S31_atlas_rows.csv, S20_obs_fit_resid.csv
 import os, glob, unicodedata, numpy as np, pandas as pd, geopandas as gpd, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.colors import TwoSlopeNorm
@@ -44,7 +44,7 @@ ax.barh(y + 0.18, EV.E_point, 0.34, color="#4d4d4d", label="E-value, point estim
 for yy, a, b in zip(y, EV.E_point, EV.E_limit): ax.text(a + 0.005, yy + 0.18, f"{a:.2f}", va="center", fontsize=7); ax.text(b + 0.005, yy - 0.18, f"{b:.2f}", va="center", fontsize=7)
 ax.set_xlim(1, max(EV.E_point) * 1.08); ax.set_yticks(y); ax.set_yticklabels([LAB.get(c, c) for c in EV["cov"]]); ax.set_xlabel("E-value (risk-ratio scale)"); ax.legend(fontsize=6.5, frameon=False, loc="lower right")
 plt.tight_layout(); fig.savefig(f"{O}/HBP_S_evalues.png", dpi=300, facecolor="white"); plt.close(fig)
-# ── 4. 대체 불확실성 전파(G2 noise 20회 + Rubin) ──
+# -- 4. Imputation uncertainty propagation (G2 noise 20 draws + Rubin) --
 NZ = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(f"{R}/S41_part_G2_noise_r*.csv"))]); RB = pd.read_csv(f"{R}/S41_noise_rubin.csv").set_index("cov")
 fig, axs = plt.subplots(1, 3, figsize=(9, 3.6), sharey=False)
 for ax, c in zip(axs, FOC):
@@ -55,13 +55,13 @@ for ax, c in zip(axs, FOC):
     ax.axvline(1, color="grey", lw=0.6); ax.set_title(LAB[c], fontsize=8); ax.set_yticks([-0.6, 0.5] + list(yy)); ax.set_yticklabels(["Principal", "Rubin pooled (20)"] + [f"Draw {i+1}" for i in range(len(d))], fontsize=5.5)
 fig.supxlabel("Rate ratio per 1 SD (95% CrI); covariates re-imputed with noise, 20 draws", fontsize=8)
 plt.tight_layout(); fig.savefig(f"{O}/HBP_S_imputation_noise.png", dpi=300, facecolor="white"); plt.close(fig)
-# ── 5. 민감도 지도(공변량 × 사양 격자) ──
+# -- 5. Sensitivity maps (covariate x specification grid) --
 L = []
 for f in sorted(glob.glob(f"{R}/S43_part_*.csv")) + sorted(glob.glob(f"{RX}/S43_part_*.csv")):
     x = pd.read_csv(f)
     if "cov" not in x or x["cov"].isna().all(): continue
     an = x.analysis.iloc[0]; src = "results_std3_extra" if f.startswith(RX) else "results_std3"
-    if an.startswith("WAICPT_") or an in ("panel_corr", "phi_prior_pc"): continue   # 주모형·기존 KH 와 같은 사양의 재적합은 중복이라 제외
+    if an.startswith("WAICPT_") or an in ("panel_corr", "phi_prior_pc"): continue   # Refits with the same specification as the principal model or the earlier KH are duplicates and excluded
     for r in x[x["cov"].isin(HYP)].itertuples(): L.append(dict(source=src, family="S43", analysis=an, cov=r.cov, IRR=r.IRR, lo=r.lo, hi=r.hi, cred=bool(r.cred)))
 for f in sorted(glob.glob(f"{R}/S41_part_*.csv")):
     x = pd.read_csv(f); an = x.analysis.iloc[0]

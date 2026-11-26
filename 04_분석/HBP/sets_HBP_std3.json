@@ -3,7 +3,7 @@
  "outcome_column": "ext__hbp_cases",
  "outcome_label_en": "Examinees meeting the 'high blood pressure' metabolic-syndrome risk-factor criterion at the National General Health Screening (systolic >=130 or diastolic >=85 mmHg, or on antihypertensive medication; NHIS health screening statistics DT_35007_N138, annual)",
  "disease_en": "High blood pressure as a metabolic risk factor at health screening (measured elevation or treated hypertension)",
- "disease_ko": "검진 대사증후군 위험요인 높은 혈압(측정 130/85 이상 또는 고혈압 약물 치료)",
+ "disease_ko": "Elevated blood pressure at the general health screening (measured >=130/85 or antihypertensive treatment)",
  "offset": "ext__hbp_examinees",
  "exclude_years": [],
  "forced": [
@@ -109,9 +109,9 @@
   "ext__basic_livelihood_rate": "+"
  },
  "rules": {
-  "likelihood": "forced-only 모형 WAIC 낮은 쪽(Poisson/NB)",
-  "set_choice": "WAIC 최소, 4 이내면 변수 적은 세트",
-  "credible": "95% CrI 1 제외",
+  "likelihood": "Lower forced-only model WAIC (Poisson/NB)",
+  "set_choice": "Minimum WAIC; within 4, the set with fewer variables",
+  "credible": "95% CrI excludes 1",
   "vif_drop": 10,
   "multiverse_specs": 200,
   "main_model_note": "Principal model = S1_narrative_full (10 district characteristics + 5 forced controls). VIF>10 retained and reported.",

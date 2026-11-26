@@ -1,7 +1,7 @@
-"""시군구 마스터키: FBD 패널(식중독최종.csv, 229 시군구 고정) 기준으로 KCHS 코드·각 원천의 시도/시군구 이름을 잇는다.
-- sido_std: 시도 표준명(FBD 표기: 서울시·부산시·…·강원도·전라북도·제주도·세종시)
-- key = sido_std + sigungu(공백 제거)
-산출: 02_패널/시군구_마스터키.csv, 02_패널/시군구_마스터키_점검.md
+"""District master key: links KCHS codes and the province/district names of each source to the FBD panel (fixed 229 districts).
+- sido_std: standard province name (FBD spelling)
+- key = sido_std + sigungu (spaces removed)
+Outputs: 02_패널/시군구_마스터키.csv, 02_패널/시군구_마스터키_점검.md
 """
 import os, re, pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,7 +24,7 @@ def sgg_clean(s, sido=None):
     return s
 def make_key(sido, sgg):
     sg = sgg_clean(sgg, sido); sd = "세종시" if sg == "세종시" else sido_std(sido)
-    if "@" in sg: sg, sd = sg.split("@")   # 경계 변경(군위군 → 대구시, 2024 경계 기준)
+    if "@" in sg: sg, sd = sg.split("@")   # Boundary change (Gunwi-gun -> Daegu, 2024 boundaries)
     return f"{sd}|{sg}"
 
 if __name__ == "__main__":
@@ -35,13 +35,13 @@ if __name__ == "__main__":
     k["key"] = [make_key(a, b) for a, b in zip(k.sido, k.sigungu)]
     kk = k.groupby(["kchs_code", "key"]).agg(kchs_sido=("sido", "last"), kchs_sigungu=("sigungu", "last"), y0=("year", "min"), y1=("year", "max")).reset_index()
     m = fbd.merge(kk, on="key", how="outer", indicator=True)
-    lines = ["# 시군구 마스터키 점검", f"- FBD 시군구 {len(fbd)}, KCHS 코드 {kk.kchs_code.nunique()}", f"- 양쪽 일치 {int((m._merge=='both').sum())}",
-             "\n## FBD에만 있음(KCHS 이름 불일치 또는 누락)"]
+    lines = ["# District master key check", f"- FBD districts {len(fbd)}, KCHS codes {kk.kchs_code.nunique()}", f"- matched on both sides {int((m._merge=='both').sum())}",
+             "\n## Only in FBD (KCHS name mismatch or missing)"]
     lines += [f"- {r.key}" for r in m[m._merge == "left_only"].itertuples()]
-    lines += ["\n## KCHS에만 있음(폐지·통합 지역 또는 이름 불일치)"]
+    lines += ["\n## Only in KCHS (abolished or merged districts, or name mismatch)"]
     lines += [f"- {r.key} code={r.kchs_code} {r.y0}~{r.y1}" for r in m[m._merge == "right_only"].itertuples()]
     dup = m[m._merge == "both"].groupby("key").size(); dup = dup[dup > 1]
-    lines += ["\n## 한 key에 KCHS 코드가 둘 이상(코드 변경)"] + [f"- {k_}: {m[m.key==k_].kchs_code.tolist()}" for k_ in dup.index]
+    lines += ["\n## More than one KCHS code per key (code change)"] + [f"- {k_}: {m[m.key==k_].kchs_code.tolist()}" for k_ in dup.index]
     open(os.path.join(OUT, "시군구_마스터키_점검.md"), "w", encoding="utf-8").write("\n".join(lines))
     m.drop(columns="_merge").to_csv(os.path.join(OUT, "시군구_마스터키.csv"), index=False, encoding="utf-8-sig")
     print("\n".join(lines[:4])); print("left_only", (m._merge=="left_only").sum(), "right_only", (m._merge=="right_only").sum())

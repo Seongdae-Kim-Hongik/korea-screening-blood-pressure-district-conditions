@@ -7,7 +7,7 @@ def _w(text, pt, bold=False):
     return f.getlength(text) / 100 * pt * CM_PER_PT
 def _plain(s): return re.sub(r"</?(?:i|b|sup)>", "", str(s))
 def fit(header, rows, avail=15.9, tiers=(11, 10, 9, 8.5, 8, 7.5, 7, 6.5), pad=0.65):
-    """반환 (fs, widths_cm). need = 최장 토큰 폭×1.08 + pad(셀 여백), pref = 셀 전체 문자열 폭. 첫 열(라벨)은 들여쓰기 0.33 cm 포함."""
+    """Return (fs, widths_cm). need = longest token width x1.08 + pad (cell margins), pref = width of the whole cell string. The first (label) column includes a 0.33 cm indent."""
     data = [r for r in rows if r and r[0] != "__H__"]
     ncol = len(header)
     for fs in tiers:
@@ -17,10 +17,10 @@ def fit(header, rows, avail=15.9, tiers=(11, 10, 9, 8.5, 8, 7.5, 7, 6.5), pad=0.
             toks = [(t, b) for c, b in cells for t in c.split() if t]
             n = max(_w(t, fs, b) for t, b in toks) * 1.08 + pad + (0.33 if j == 0 else 0)
             p = max(_w(c, fs, b) for c, b in cells) * 1.02 + pad + (0.33 if j == 0 else 0)
-            for c, b in cells:   # 하이픈 든 토큰("(A00-B99)" 등)은 하이픈에서 끊기지 않게 여유를 더 줌
+            for c, b in cells:   # Tokens containing hyphens (e.g. "(A00-B99)") get extra room so they do not break at the hyphen
                 for t in c.split():
                     if "-" in t.strip("-"): n = max(n, _w(t, fs, b) * 1.12 + pad + 0.1)
-            if any(re.search(r"\d-\d", c) for c, b in cells[1:]):   # 숫자 범위 하이픈은 줄바꿈 지점이 되므로 셀 전체를 한 줄에
+            if any(re.search(r"\d-\d", c) for c, b in cells[1:]):   # A hyphen in a numeric range is a line-break point, so keep the whole cell on one line
                 n = max(n, max(_w(c, fs, b) for c, b in cells[1:]) * 1.05 + pad)
             need.append(n); pref.append(max(p, n))
         if sum(need) <= avail:
@@ -29,10 +29,10 @@ def fit(header, rows, avail=15.9, tiers=(11, 10, 9, 8.5, 8, 7.5, 7, 6.5), pad=0.
             ws = [n + (extra * w / tw if tw > 0 else extra / ncol) for n, w in zip(need, want)]
             ws = [min(w, p) if sum(pref) <= avail else w for w, p in zip(ws, pref)]
             if sum(ws) < avail: ws[0] += avail - sum(ws)
-            k = (avail - 0.02) / sum(ws); return fs, [w * k for w in ws]   # 합이 쪽 폭보다 조금 작게(엔진 재배분 방지)
-    raise ValueError("표가 6.5pt로도 세로 폭에 안 들어감 — 열 분리 필요(§17-A)")
+            k = (avail - 0.02) / sum(ws); return fs, [w * k for w in ws]   # Sum slightly below the page width (prevents redistribution by the engine)
+    raise ValueError("Table does not fit the portrait width even at 6.5pt - split the columns")
 def ind_cells(doc):
-    """하위 행 들여쓰기: 셀 맨 앞 공백 두 칸 → w:ind left 187 twips(06 §6-B)."""
+    """Sub-row indent: two leading spaces in a cell -> w:ind left 187 twips."""
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
     n = 0

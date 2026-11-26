@@ -2,7 +2,7 @@
  "tag": "HBP",
  "outcome_column": "ext__hbp_cases",
  "outcome_label_en": "Examinees meeting the 'high blood pressure' metabolic-syndrome risk-factor criterion at the National General Health Screening (systolic >=130 or diastolic >=85 mmHg, or on antihypertensive medication; NHIS health screening statistics DT_35007_N138, annual)",
- "disease_ko": "검진 대사증후군 위험요인 높은 혈압(측정 130/85 이상 또는 고혈압 약물 치료)",
+ "disease_ko": "Elevated blood pressure at the general health screening (measured >=130/85 or antihypertensive treatment)",
  "disease_en": "High blood pressure as a metabolic risk factor at health screening (measured elevation or treated hypertension)",
  "forced": [
   "urban_population_share",
@@ -319,12 +319,12 @@
    2024
   ],
   "raw_rules": {
-   "likelihood": "forced-only 모형 WAIC 낮은 쪽(Poisson/NB)",
-   "set_choice": "WAIC 최소, 4 이내면 변수 적은 세트",
-   "credible": "95% CrI 1 제외",
+   "likelihood": "Lower forced-only model WAIC (Poisson/NB)",
+   "set_choice": "Minimum WAIC; within 4, the set with fewer variables",
+   "credible": "95% CrI excludes 1",
    "vif_drop": 10,
    "multiverse_specs": 200,
-   "main_model_note": "주모형 = S1_narrative_full(가설 10 + 강제통제 5). 세트를 다시 바꾸지 않음. VIF>10 유지·보고.",
+   "main_model_note": "Principal model = S1_narrative_full (10 hypothesis variables + 5 forced controls). The set is not changed again. VIF>10 retained and reported.",
    "years": [
     2019,
     2024
@@ -340,7 +340,7 @@
     ]
    },
    "covid_post_from": 2020,
-   "windows_note": "6년 패널(2019-24): 시간 효과 rw1 6점, 창 = 2019-21·2022-24 2개(결과 전 고정). 2018 부분 표본을 가로지르지 않는다."
+   "windows_note": "6-year panel (2019-24): rw1 time effect with 6 points, windows = 2019-21 and 2022-24 (fixed before results). Does not span the 2018 partial sample."
   },
   "main_model_note": "Principal model = S1_narrative_full (10 district characteristics + 5 forced controls). VIF>10 retained and reported."
  },

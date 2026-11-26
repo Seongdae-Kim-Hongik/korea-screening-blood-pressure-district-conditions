@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-#  분모 = N138 시군구 성별 수검자수(대사증후군 위험요인 표 수검자), 전국 율 = N139 성×연령 높은혈압/수검자수.
-#  기간: HBP(주) 2019-2024, HBPA(보조) 2013-2017, HBPF(민감도) 2013-2024. 2018 제외 근거 = 99G_hbp 판정 게이트(그해 표 수검자 500만 = 혈압 측정자의 33%, 여성 판정률 45% 튐).
-#  기준 입력 = 분석용 고정 복사본 SQLite region_year(mode=ro) chk__대사_높은혈압_인원; 빈칸은 원표 N138 시군구 행(50 매핑, 코드 결합), 세종은 원표 시도 머리행.
-#  산출: 02_패널/HBP_Estd3h.csv, HBPA_Estd3h.csv, HBPF_Estd3h.csv, 04_분석/HBP/gate/00_HBP_분자채움_세종_261118.csv
+#  Denominator = N138 district examinees by sex (examinees of the metabolic syndrome risk factor table); national rates = N139 elevated BP / examinees by sex x age.
+#  Periods: HBP (principal) 2019-2024, HBPA (auxiliary) 2013-2017, HBPF (sensitivity) 2013-2024. 2018 excluded because of the 99G_hbp criterion gate (5 million table examinees that year = 33% of those with a blood pressure measurement, female criterion rate jumps 45%).
+#  Reference input = fixed analysis copy SQLite region_year (mode=ro), elevated BP count column; blank cells from the N138 district rows of the source table (mapping by 50, code join), Sejong from the province header row.
+#  Outputs: 02_패널/HBP_Estd3h.csv, HBPA_Estd3h.csv, HBPF_Estd3h.csv, 04_분석/HBP/gate/ Sejong numerator-fill record
 import os, sys, sqlite3, importlib.util, unicodedata
 import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); AN = os.path.join(ROOT, "04_분석"); PAN = os.path.join(ROOT, "02_패널")
@@ -12,7 +12,7 @@ def _load(nm, f):
     s = importlib.util.spec_from_file_location(nm, os.path.join(HERE, f)); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 m38 = _load("m38", "38_build_Estd_all.py"); cw = _load("cw", "40_region_crosswalk.py"); m50 = _load("m50", "50_build_master_panel.py")
 NFC = lambda s: unicodedata.normalize("NFC", str(s))
-assert os.environ.get("ST_FBDZIP"), "ST_FBDZIP(창원 2023 교정 인구 폴더)를 지정"
+assert os.environ.get("ST_FBDZIP"), "set ST_FBDZIP (population folder with the corrected Changwon 2023 figure)"
 YEARS = list(range(2011, 2025)); SEXES = ["남자", "여자"]
 SCR = {"OTHS": ("chk__질환의심_기타질환", "N104", "기타질환", YEARS), "SUSP": ("chk__질환의심_실인원", "N104", "실인원", YEARS),
        "DXT": ("chk__유질환자_실인원", "N106", "실인원", YEARS), "TBT": ("chk__유질환자_폐결핵", "N106", "폐결핵", YEARS)}
@@ -27,7 +27,7 @@ cols = ["chk__대사_높은혈압_인원"]
 RY = pd.read_sql("select year, fbd_region, " + ", ".join(f'"{c}"' for c in cols) + " from region_year where year between 2011 and 2024", con); RY["fbd_region"] = RY.fbd_region.map(NFC)
 base = pd.read_sql("select year, key, fbd_region from disease_panel where tag='PERIO'", con); base["fbd_region"] = base.fbd_region.map(NFC); base["key"] = base.key.map(NFC)
 PKEYS = set(base.key); assert len(base) == 3206
-# ── 시군구 성×연령 인구(99U2 규칙) ──
+# -- District population by sex x age --
 BANDS16 = ["0-19"] + [f"{lo}-{lo+4}" for lo in range(20, 85, 5)] + ["85+"]; BANDS18 = [f"{lo}-{lo+4}" for lo in range(0, 85, 5)] + ["85+"]
 SIDO_HDR = {k for k in cw.SIDO_STD if len(k) >= 3 and (k.endswith("시") or k.endswith("도"))}
 FIVE = [f"{lo}-{lo+4}세" for lo in range(0, 85, 5)]; OLD85 = ["85-89세", "90-94세", "95-99세", "100세 이상"]
@@ -53,16 +53,16 @@ for y in YEARS:
         for s in SEXES:
             a = g.set_index("연령별")[s]
             if pd.isna(a.get("계", np.nan)): continue
-            #  실측(results_gate/r1_261126/A197_99H_OLD85_fillna_점검.csv): 채운 칸 2013 6·2014 5·2017 4, 주 기간 2019–2024 0칸, 4구간 모두 빈 블록 0.
-            assert a.reindex(OLD85).notna().any(), ("85+ 4구간 모두 결측", y, nm, s)
+            #  Measured: cells filled 2013 6, 2014 5, 2017 4; 0 cells in the principal period 2019-2024; 0 blocks with all four groups empty.
+            assert a.reindex(OLD85).notna().any(), ("all four 85+ groups missing", y, nm, s)
             f = a.reindex(FIVE); o = a.reindex(OLD85).fillna(0); assert f.notna().all(), (y, nm, s)
             r = {"year": y, "sex": s, "key": NFC(key), **{b: f[b + "세"] for b in BANDS18[:-1]}, "85+": o.sum()}
             r["0-19"] = f["0-4세"] + f["5-9세"] + f["10-14세"] + f["15-19세"]; r["s0-19_adult"] = f["15-19세"]; rows.append(r)
 POP = pd.DataFrame(rows).groupby(["year", "key", "sex"], as_index=False).sum(numeric_only=True)
 cwn = POP[(POP.key == NFC(base[base.fbd_region == NFC("경상남도창원시")].key.iat[0])) & (POP.year == 2023)][BANDS18].sum().sum()
-print(f"[99H] 창원 2023 인구 {cwn:,.0f} (정답 1,009,038)")
+print(f"[99H] Changwon 2023 population {cwn:,.0f} (expected 1,009,038)")
 out = {}
-# ── 대사 위험요인(N138 시군구 성별, N139 전국 성×16연령) ──
+# -- Metabolic risk factors (N138 district by sex, N139 national by sex x 16 ages) --
 NATPOP16 = POP.groupby(["year", "sex"])[BANDS16].sum()
 def nb_band(a):
     a = str(a).replace(" ", "")
@@ -84,27 +84,27 @@ SX3 = L3[L3.category == "수검자수"].pivot_table(index=["year", "key"], colum
 SJ = NFC("세종시세종시"); SJK = NFC(base[base.fbd_region == SJ].key.iat[0])
 SJX = LSJ[LSJ.category == "수검자수"].pivot_table(index="year", columns="sex", values="value", aggfunc="sum")
 SJC = LSJ[LSJ.category == "높은혈압"].groupby("year").value.sum(min_count=1)
-_have = [y for y in MY if (y, SJK) in SX3.index]; print("[99H] 세종 시군구 행 있는 연도", _have)
+_have = [y for y in MY if (y, SJK) in SX3.index]; print("[99H] years with a Sejong district row", _have)
 _add = SJX[~SJX.index.isin(_have)]
 SX3 = pd.concat([SX3, pd.DataFrame({s: _add[s].values for s in SEXES}, index=pd.MultiIndex.from_arrays([_add.index, [SJK] * len(_add)], names=["year", "key"]))]).sort_index()
-print("[99H] 세종 시도 머리행 수검자", SJX.sum(1).astype(int).to_dict(), "높은혈압", SJC.astype(int).to_dict())
+print("[99H] Sejong examinees from the province header row", SJX.sum(1).astype(int).to_dict(), "높은혈압", SJC.astype(int).to_dict())
 B = pd.read_csv(os.path.join(SRC, "DT_35007_N139_national_long.csv"), encoding="utf-8-sig", dtype={"grp_code": str}); B = B[(B.item == "인원") & B.year.isin(MY) & B.sex.isin(SEXES)].copy()
 B["band"] = B.age.map(nb_band); B = B[B.band.notna()]
 assert B.band.nunique() == 15, B.band.unique()
 EXm = B[B.grp == "수검자수"].set_index(["year", "sex", "band"]).value.unstack()[BANDS16]
 _NUM0 = B[B.grp == "높은혈압"].set_index(["year", "sex", "band"]).value.unstack()[BANDS16]
-assert int(_NUM0.loc[[y for y in _NUM0.index.get_level_values(0).unique() if y != 2018]].isna().sum().sum()) == 0, "2018 밖 전국 분자 빈칸"
+assert int(_NUM0.loc[[y for y in _NUM0.index.get_level_values(0).unique() if y != 2018]].isna().sum().sum()) == 0, "blank national numerators outside 2018"
 NUM = _NUM0.fillna(0); RATE = NUM / EXm.loc[NUM.index]; UPm = EXm / NATPOP16.loc[EXm.index]
 FILLLOG = []; col = "chk__대사_높은혈압_인원"
 P0 = base[base.year.isin(MY)].reset_index(drop=True)
 P0 = P0.merge(RY[["year", "fbd_region", col]], on=["year", "fbd_region"], how="left", validate="one_to_one").rename(columns={col: "cases"})
 sv = SRC3.loc["높은혈압"].reindex(pd.MultiIndex.from_arrays([P0.year, P0.key])).values
 both = P0.cases.notna().values & ~np.isnan(sv); dif = np.abs(P0.cases.values[both] - sv[both]); fill = P0.cases.isna().values & ~np.isnan(sv)
-FILLLOG.append(dict(TAG="HBP", 겹침칸=int(both.sum()), 일치칸=int((dif <= 2).sum()), 최대차=float(dif.max()) if both.any() else 0, 채운칸=int(fill.sum()),
-                    채운곳="; ".join(f"{a}{b}" for a, b in P0.loc[fill, ["fbd_region", "year"]].values.tolist())))
+FILLLOG.append(dict(TAG="HBP", overlap_cells=int(both.sum()), match_cells=int((dif <= 2).sum()), max_diff=float(dif.max()) if both.any() else 0, filled_cells=int(fill.sum()),
+                    filled_where="; ".join(f"{a}{b}" for a, b in P0.loc[fill, ["fbd_region", "year"]].values.tolist())))
 P0.loc[fill, "cases"] = sv[fill]
 sjm = (P0.fbd_region == SJ) & P0.cases.isna(); P0.loc[sjm, "cases"] = P0.loc[sjm, "year"].map(SJC).values
-FILLLOG.append(dict(TAG="HBP_세종", 겹침칸=0, 일치칸=0, 최대차=0, 채운칸=int(P0.loc[sjm, "cases"].notna().sum()), 채운곳="; ".join(f"{int(y)}:{int(v)}" for y, v in P0.loc[sjm, ["year", "cases"]].dropna().values.tolist())))
+FILLLOG.append(dict(TAG="HBP_Sejong", overlap_cells=0, match_cells=0, max_diff=0, filled_cells=int(P0.loc[sjm, "cases"].notna().sum()), filled_where="; ".join(f"{int(y)}:{int(v)}" for y, v in P0.loc[sjm, ["year", "cases"]].dropna().values.tolist())))
 out = {}
 for T, yrs in {"HBP": list(range(2019, 2025)), "HBPA": list(range(2013, 2018)), "HBPF": MY}.items():
     P = P0[P0.year.isin(yrs)].reset_index(drop=True)
@@ -118,16 +118,16 @@ for T, yrs in {"HBP": list(range(2019, 2025)), "HBPA": list(range(2013, 2018)), 
         raw = X[BANDS16].values * UPm.xs(s_, level="sex").loc[X.year.values].values; exam = raw * (S[s_].values / raw.sum(1))[:, None]
         E += (exam * RATE.xs(s_, level="sex").loc[X.year.values].values).sum(1)
     P["E_std"] = E * P.year.map(P.groupby("year").cases.sum()) / pd.Series(E).groupby(P.year.values).transform("sum").values
-    Ep = np.zeros(len(P))   # 민감도 E_pop: 주민 인구 × 전국 성×연령 '주민 1인당' 높은 혈압 판정 율(수검 선택 민감도, 무조건부 유병)
+    Ep = np.zeros(len(P))   # Sensitivity E_pop: resident population x national per-resident elevated BP criterion rate by sex x age (screening selection sensitivity, unconditional prevalence)
     for s_ in SEXES:
         X = P[["year", "key"]].merge(POP[POP.sex == s_], on=["year", "key"], how="left", validate="one_to_one")
         Ep += (X[BANDS16].values * (NUM.xs(s_, level="sex") / NATPOP16.xs(s_, level="sex").loc[NUM.xs(s_, level="sex").index]).loc[X.year.values].values).sum(1)
     P["E_pop"] = Ep * P.year.map(P.groupby("year").cases.sum()) / pd.Series(Ep).groupby(P.year.values).transform("sum").values
     P["E_crude"] = P.offset * P.year.map(P.groupby("year").cases.sum() / P.groupby("year").offset.sum())
     natc = NUM.groupby(level="year").sum().sum(1)
-    print(f"[99H] {T}: 행 {len(P)}, 시군구 {P.fbd_region.nunique()}, {min(yrs)}-{max(yrs)}, 제외 {len(drop)}칸 {drop[:5]}, 합 {int(P.cases.sum()):,}, 시군구 합/전국 {(P.groupby('year').cases.sum()/natc.loc[yrs]).round(4).min()}~{(P.groupby('year').cases.sum()/natc.loc[yrs]).round(4).max()}, 0칸 {(P.cases==0).sum()}, 수검자 합/전국 {(P.groupby('year').offset.sum()/EXm.loc[yrs].groupby(level='year').sum().sum(1)).round(4).to_dict()}")
+    print(f"[99H] {T}: rows {len(P)}, districts {P.fbd_region.nunique()}, {min(yrs)}-{max(yrs)}, dropped {len(drop)} cells {drop[:5]}, sum {int(P.cases.sum()):,}, district sum/national {(P.groupby('year').cases.sum()/natc.loc[yrs]).round(4).min()}~{(P.groupby('year').cases.sum()/natc.loc[yrs]).round(4).max()}, zero cells {(P.cases==0).sum()}, examinee sum/national {(P.groupby('year').offset.sum()/EXm.loc[yrs].groupby(level='year').sum().sum(1)).round(4).to_dict()}")
     out[T] = P
-FL = pd.DataFrame(FILLLOG); print(FL.drop(columns="채운곳").to_string()); os.makedirs(os.path.join(AN, "HBP", "gate"), exist_ok=True)
+FL = pd.DataFrame(FILLLOG); print(FL.drop(columns="filled_where").to_string()); os.makedirs(os.path.join(AN, "HBP", "gate"), exist_ok=True)
 FL.to_csv(os.path.join(AN, "HBP", "gate", "00_HBP_분자채움_세종_261118.csv"), index=False, encoding="utf-8-sig")
 for T, P in out.items():
     P[["year", "fbd_region", "offset", "cases", "E_std", "E_pop", "E_crude"]].to_csv(os.path.join(PAN, f"{T}_Estd3h.csv"), index=False, encoding="utf-8-sig")

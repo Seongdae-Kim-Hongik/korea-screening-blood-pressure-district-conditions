@@ -10,7 +10,7 @@ def fix_document(b):
         seen = {}
         for ch in list(tblPr):
             tag = etree.QName(ch).localname
-            if tag in seen: tblPr.remove(ch); continue   # 중복(tblLayout 2회 등) 제거, 첫 것 유지
+            if tag in seen: tblPr.remove(ch); continue   # Remove duplicates (e.g. tblLayout twice), keep the first
             seen[tag] = ch
         b_ = seen.get("tblBorders")
         if b_ is not None:
@@ -28,7 +28,7 @@ def fix_document(b):
         for c in list(tblPr): tblPr.remove(c)
         for c in kids: tblPr.append(c)
     out = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
-    assert text_of(etree.fromstring(out)) == before, "본문 글자 변화"
+    assert text_of(etree.fromstring(out)) == before, "body text changed"
     return out
 def fix(path):
     tmp = path + ".tmp"; zin = zipfile.ZipFile(path); zout = zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED)

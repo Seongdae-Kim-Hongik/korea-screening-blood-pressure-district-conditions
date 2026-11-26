@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-#  바뀐 점: TAG=HBP 고정, 산출 = 04_분석/HBP/results_std3_extra/S20_panel_extra.csv(기존 results_std3 덮어쓰지 않음),
-#           road_pavement_rate(_raw) 추가(MASTER eloc__DT_1YL20721__도로포장률, 시군구 안 선형보간 후 1 SD z; 88k conf negctl_road가 이 열이 없어 실패했던 것 보완)
-#  원인(88k conf 정지): results_std3/S20_panel_extra.csv 가 없어 DD 에 urban_q5·road_pavement_rate 등 열이 없음 → DD$urban_q5 가 NULL → factor(NULL)=integer(0) 할당 오류
+#  Changes: TAG=HBP fixed, output = 04_분석/HBP/results_std3_extra/S20_panel_extra.csv (does not overwrite results_std3),
+#           road_pavement_rate(_raw) added (MASTER road pavement column, linear interpolation within district then 1 SD z; needed by the negctl_road specification in 88k conf)
+#  Reason: without results_std3/S20_panel_extra.csv, DD lacks columns such as urban_q5 and road_pavement_rate -> DD$urban_q5 is NULL -> factor(NULL)=integer(0) assignment error
 import os, unicodedata
 import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -23,7 +23,7 @@ for c in ("outside_care_share_raw", "clinics_per_100k_raw", "road_pavement_rate_
     nimp[c] = int(X[c].isna().sum())
     X = X.sort_values(["fbd_region", "year"])
     X[c] = X.groupby("fbd_region")[c].transform(lambda s: s.interpolate(limit_direction="both"))
-    if X[c].isna().any():   # 시군구 전 연도 결측이면 연도 평균
+    if X[c].isna().any():   # District missing in all years -> yearly mean
         nimp[c + "_yearmean"] = int(X[c].isna().sum()); X[c] = X[c].fillna(X.groupby("year")[c].transform("mean"))
     assert X[c].notna().all(), c
     X[c.replace("_raw", "")] = (X[c] - X[c].mean()) / X[c].std()

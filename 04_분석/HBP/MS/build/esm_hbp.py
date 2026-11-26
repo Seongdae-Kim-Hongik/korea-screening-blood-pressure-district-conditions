@@ -245,8 +245,8 @@ def t_extra():
             if ad["cov"].astype(str).str.startswith("urbQ").any(): q.insert(0, "quintiles 2-5 none credible" if not ad[ad["cov"].astype(str).str.startswith("urbQ")].cred.any() else "a quintile credible")
             rows.append([f"  {lab}", f"{d.WAIC.iloc[0]:,.1f}"] + [row(d, VARS[k]) + (CR_A if bool(d[d['cov'] == VARS[k]].cred.iloc[0]) else "") for k, _ in KEY4])
             if q: ADD.append(f"{lab[0].lower() + lab[1:]} (" + ", ".join(q) + ")")
-    rows.append(["__H__", "Districts (post hoc)"]); X5 = N["x2_D145"]["irr"]
-    rows.append([f"  {C.D145_LAB}", f"{N['x2_D145']['waic']:,.1f}<sup>b</sup>"] + [f3(X5[k]["v"]) + (CR_A if X5[k]["cred"] else "") for k, _ in KEY4])
+    rows.append(["__H__", "Districts (post hoc)"]); X5 = N["x2_bound"]["irr"]
+    rows.append([f"  {C.BOUND_LAB}", f"{N['x2_bound']['waic']:,.1f}<sup>b</sup>"] + [f3(X5[k]["v"]) + (CR_A if X5[k]["cred"] else "") for k, _ in KEY4])
     rows.append(["__H__", "Between- and within-district components (post hoc)"])
     for part, lab in (("between", "  Between districts (district mean)"), ("within", "  Within districts (two-way centered)")):
         rows.append([lab, "–"] + [(f3([C.BW.loc[f'{VARS[k]}__{part}', c] for c in ('IRR', 'lo', 'hi')]) + (CR_A if bool(C.BW.loc[f"{VARS[k]}__{part}", "cred"]) else "")) if f"{VARS[k]}__{part}" in C.BW.index else "–" for k, _ in KEY4])
@@ -254,7 +254,7 @@ def t_extra():
         rows.append([lab, "–"] + [(f3(N["bw_sd"][k][part]["per_comp_sd"]) + (CR_A if N["bw_sd"][k][part]["cred"] else "")) if k in N["bw_sd"] else "–" for k, _ in KEY4])
     global EXTRA_ADD_TXT; EXTRA_ADD_TXT = "; ".join(ADD)
     return (f"{T('extra')}. Further sensitivity analyses", ["Specification", "WAIC"] + [l for _, l in KEY4], rows,
-            "Rate ratios per 1 standard deviation (95% credible interval). <sup>a</sup>Credible (unrounded interval excludes 1). Each row changes 1 element of the principal specification; WAICs are compared with the same-run refit (20,799.5). " + f"<sup>b</sup>Gunwi-gun (moved from Gyeongbuk to Daegu, July 2023) and Bucheon-si (general districts reinstated, January 2024) set to missing in all 6 years ({th(N['x2_D145']['n_obs'])} district-years, {N['x2_D145']['n_regions']} districts; graph and standardization unchanged), so the WAIC is not comparable; none of the 15 terms changed credibility. All {3 * C.N_FURTHER} estimates for the 3 characteristics in the {C.N_FURTHER} rows ({C.N_FURTHER_DISTINCT} further specifications and {C.N_SAMERUN} same-run refits of the principal specification) were credible in the same direction as in the principal model. Between- and within-district components are per 1 standard deviation of the characteristic across all district-years; the rows per between- or within-district SD rescale them as exp(log RR × SD of the component / SD across all district-years), with limits rescaled likewise (SD ratios, between " + ", ".join(f"{l.lower()} {N['bw_sd'][k]['between']['ratio']:.2f}" for k, l in KEY4 if k in N["bw_sd"]) + "; within " + ", ".join(f"{l.lower()} {N['bw_sd'][k]['within']['ratio']:.2f}" for k, l in KEY4 if k in N["bw_sd"]) + "). Estimates for added terms and definitions are in the Supplementary Methods; overview in Fig. S2; within-district deviations in Fig. S6. PC, penalized complexity; SD, standard deviation; WAIC, widely applicable information criterion.")
+            "Rate ratios per 1 standard deviation (95% credible interval). <sup>a</sup>Credible (unrounded interval excludes 1). Each row changes 1 element of the principal specification; WAICs are compared with the same-run refit (20,799.5). " + f"<sup>b</sup>Gunwi-gun (moved from Gyeongbuk to Daegu, July 2023) and Bucheon-si (general districts reinstated, January 2024) set to missing in all 6 years ({th(N['x2_bound']['n_obs'])} district-years, {N['x2_bound']['n_regions']} districts; graph and standardization unchanged), so the WAIC is not comparable; none of the 15 terms changed credibility. All {3 * C.N_FURTHER} estimates for the 3 characteristics in the {C.N_FURTHER} rows ({C.N_FURTHER_DISTINCT} further specifications and {C.N_SAMERUN} same-run refits of the principal specification) were credible in the same direction as in the principal model. Between- and within-district components are per 1 standard deviation of the characteristic across all district-years; the rows per between- or within-district SD rescale them as exp(log RR × SD of the component / SD across all district-years), with limits rescaled likewise (SD ratios, between " + ", ".join(f"{l.lower()} {N['bw_sd'][k]['between']['ratio']:.2f}" for k, l in KEY4 if k in N["bw_sd"]) + "; within " + ", ".join(f"{l.lower()} {N['bw_sd'][k]['within']['ratio']:.2f}" for k, l in KEY4 if k in N["bw_sd"]) + "). Estimates for added terms and definitions are in the Supplementary Methods; overview in Fig. S2; within-district deviations in Fig. S6. PC, penalized complexity; SD, standard deviation; WAIC, widely applicable information criterion.")
 VPL = [("spatial_structured", "Structured district effect"), ("spatial_unstructured", "Unstructured district effect"), ("fixed_forced_controls", "5 fixed adjustments"), ("fixed_hypothesis", "10 characteristics"), ("fixed_covariates", "All 15 fixed terms"), ("year_effects", "Year effects")]
 def t_vpci():
     V = N["x2_vp"]; pc = lambda x: f"{100 * x:.1f}"
@@ -270,13 +270,13 @@ def t_forced():
     return (f"{T('forced')}. District effects with the 5 fixed adjustments only and with the 10 characteristics added", ["Statistic (229 districts)"] + [L[q] for q in QS], rows,
             f"Residual log ratio, log of observed over fixed-effect-predicted counts summed over 2019-2024. Both models were fitted in the same run with the same likelihood, priors, and graph (post hoc); WAIC {F['waic_forced']:,.1f} with the fixed adjustments only and {F['waic_main']:,.1f} with the 10 characteristics. Districts with posterior probability of RR > 1 of at least 0.95 or at most 0.05 numbered {F['n_hot_forced']} and {F['n_cold_forced']} with the fixed adjustments only and {F['n_hot_main']} and {F['n_cold_main']} in the principal model ({100 * F['agree']:.1f}% agreement, none in the opposite direction). The physician RR was {f3(ph)} with the fixed adjustments only and {f3(pm)} in the principal model; the other 4 adjustments were credible in the same direction in both. RR, rate ratio; SD, standard deviation; WAIC, widely applicable information criterion.")
 def t_log1p():
-    X = N["x2_B079b"]["irr"]; M = N["x2_main_same"]["irr"]; rows = []
+    X = N["x2_log1p"]["irr"]; M = N["x2_main_same"]["irr"]; rows = []
     for g, ks in (("Characteristics", list(VARS)[:10]), ("Fixed adjustments", list(VARS)[10:])):
         rows.append(["__H__", g])
         for k in ks: rows.append([f"  {LAB[k]}", f3(M[k]["v"]) + (CR_A if M[k]["cred"] else ""), f3(X[k]["v"]) + (CR_A if X[k]["cred"] else ""), "Yes" if M[k]["cred"] != X[k]["cred"] else "No"])
-    assert sum(r[-1] == "Yes" for r in rows if r[0] != "__H__") == len(N["x2_B079b"]["changed"]) == 2
+    assert sum(r[-1] == "Yes" for r in rows if r[0] != "__H__") == len(N["x2_log1p"]["changed"]) == 2
     return (f"{T('log1p')}. Rate ratios when every covariate is log(x + 1)-transformed before standardization", ["Term", "Principal model (same-run refit), per 1 SD", "All covariates log(x + 1), per 1 SD of log(x + 1)", "Credibility changed"], rows,
-            f"Rate ratios (95% credible interval). <sup>a</sup>Credible (unrounded interval excludes 1). The series rule for a uniform transformation (values below 0 set to missing, log(x + 1), mean imputation, z-score) was applied to all 15 covariates and the model refitted (post hoc). Estimates are per 1 SD on different scales, so only direction and credibility are comparable. WAIC {N['x2_B079b']['waic']:,.1f} versus {N['x2_main_same']['waic']:,.1f} for the same-run principal refit ({N['x2_B079b']['dwaic']:+.1f}). SD, standard deviation; WAIC, widely applicable information criterion.")
+            f"Rate ratios (95% credible interval). <sup>a</sup>Credible (unrounded interval excludes 1). The series rule for a uniform transformation (values below 0 set to missing, log(x + 1), mean imputation, z-score) was applied to all 15 covariates and the model refitted (post hoc). Estimates are per 1 SD on different scales, so only direction and credibility are comparable. WAIC {N['x2_log1p']['waic']:,.1f} versus {N['x2_main_same']['waic']:,.1f} for the same-run principal refit ({N['x2_log1p']['dwaic']:+.1f}). SD, standard deviation; WAIC, widely applicable information criterion.")
 def t_waicse():
     d = rx("B145_waic_diff_se.csv"); L = {"main": "Principal (same-run refit)", "KH_II": "Knorr-Held type II", "KH_III": "Knorr-Held type III", "KH_IV": "Knorr-Held type IV"}
     rows = [[f"{L[r.model_B]} vs {L[r.model_A]}", f"{r.WAIC_A:,.1f}", f"{r.WAIC_B:,.1f}", f"{r.dWAIC_B_minus_A:,.1f}", f"{r.SE_diff:,.1f}", f"{r.z:.1f}"] for r in d.itertuples()]
@@ -391,7 +391,7 @@ if __name__ == "__main__":
     cur = "portrait"
     import build_hbp as _B
     def put_parts(J, t, fs, first_min, oneline):
-        """E120: 전부 세로. 8 pt 이하로 안 들어가면 열을 나눠 part A/B/C(첫 열 라벨 반복, 각주는 마지막 part)."""
+        """All portrait. If a table does not fit at 8 pt or less, split the columns into part A/B/C (first-column labels repeated, footnotes in the last part)."""
         sec = J.doc.sections[-1]; avail = (sec.page_width - sec.left_margin - sec.right_margin) / 360000
         tiers = (8,)
         title, hdr, rows, foot = t; n = len(hdr)
@@ -412,7 +412,7 @@ if __name__ == "__main__":
             if cur_ and not ok(cur_ + [j]): groups.append(cur_); cur_ = []
             cur_.append(j); assert ok(cur_), (title, j)
         groups.append(cur_)
-        if len(groups) > 1:   # 균형: 같은 수의 part로 열을 고르게 나눔
+        if len(groups) > 1:   # Balance: split the columns evenly into the same number of parts
             import math; per = math.ceil((n - 1) / len(groups)); bal = [list(range(1 + i, min(1 + i + per, n))) for i in range(0, n - 1, per)]
             if len(bal) == len(groups) and all(ok(g) for g in bal): groups = bal
         chunks = [rows]
@@ -441,7 +441,7 @@ if __name__ == "__main__":
         bg = Image.new("RGB", im.size, "white"); bg.paste(im, mask=im.split()[-1] if im.mode == "RGBA" else None); q = os.path.join(FO, f"Fig_S{i}.png"); bg.save(q, dpi=(300, 300))
         if cur != "portrait": J.new_page("portrait"); cur = "portrait"
         else: J.page_break()
-        w_cm, h_cm = im.size[0] / 300 * 2.54, im.size[1] / 300 * 2.54; cap_cm = 0.45 * (len(cap) // 105 + 2) + 0.9; sc = min(1.0, 15.9 / w_cm, (23.6 - cap_cm) / h_cm); print("SIFIG", i, round(w_cm * sc, 2), "cm", round(sc, 3))   # 그림+범례가 한 쪽에
+        w_cm, h_cm = im.size[0] / 300 * 2.54, im.size[1] / 300 * 2.54; cap_cm = 0.45 * (len(cap) // 105 + 2) + 0.9; sc = min(1.0, 15.9 / w_cm, (23.6 - cap_cm) / h_cm); print("SIFIG", i, round(w_cm * sc, 2), "cm", round(sc, 3))   # Figure and legend on one page
         pp_ = J.para("", sz=10, double=False, before=6, after=6, align="center"); pp_.add_run().add_picture(q, width=Cm(w_cm * sc))
         p_ = J.para(f"<b>Fig. S{i}.</b>", sz=11, double=False, before=14, align="justify"); J._emit(p_, " " + cap.format(**SN), 10)
     J.page_break()

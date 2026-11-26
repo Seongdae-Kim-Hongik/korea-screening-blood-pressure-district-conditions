@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-#  입력(읽기만): results_std3_extra/{S20_obs_fit_resid, S31_atlas_long, S31_atlas_rows, S43_part_negctl_road}.csv, results_std3/{S3_main_IRR, S3_negcontrol, S41_nco_detail, S41_evalues, S41_noise_rubin, S41_part_G2_noise_r*}.csv,
-#        panel_HBP_std3.csv(89b와 같은 이원 중심화, 서술용), 00_shp/final.shp. 산출: build/figs/SI/Fig_S1–S6.png(300 dpi RGB), figs/SI/S6_twoway_within_bins_r2.csv(89b 표와 대조).
+#  Inputs (read only): results_std3_extra/{S20_obs_fit_resid, S31_atlas_long, S31_atlas_rows, S43_part_negctl_road}.csv, results_std3/{S3_main_IRR, S3_negcontrol, S41_nco_detail, S41_evalues, S41_noise_rubin, S41_part_G2_noise_r*}.csv,
+#        panel_HBP_std3.csv (same two-way centring as 89b, descriptive), 00_shp/final.shp. Outputs: build/figs/SI/Fig_S1-S6.png (300 dpi RGB), figs/SI/S6_twoway_within_bins_r2.csv (checked against the 89b table).
 import os, glob, unicodedata, numpy as np, pandas as pd, geopandas as gpd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap, BoundaryNorm
@@ -22,10 +22,10 @@ LAB = {"ext__walking_rate": "Walking rate", "moderate_pa_rate": "Moderate-vigoro
        "obesity_rate": "Obesity", "ext__high_risk_drinking": "High-risk drinking", "ext__smoking_rate": "Current smoking", "ext__screening_uptake": "Screening uptake", "im_specialists_per_100k": "Internal medicine specialists",
        "basic_livelihood_rate": "Public assistance recipients"}
 MAIN = pd.read_csv(os.path.join(R, "S3_main_IRR.csv")).set_index("cov")
-PAL = ["#2166AC", "#67A9CF", "#D1E5F0", "#FDDBC7", "#EF8A62", "#B2182B"]   # 본문 Fig.1과 같은 6색
+PAL = ["#2166AC", "#67A9CF", "#D1E5F0", "#FDDBC7", "#EF8A62", "#B2182B"]   # Same 6 colours as main Fig. 1
 ND = "–"
 
-# ── Fig S1: 관측비·적합비·잔차비 지도 3기간 × 3종(이산 6계급, 북침·축척 각 지도) ──
+# -- Fig S1: observed, fitted and residual ratio maps, 3 periods x 3 kinds (6 discrete classes, north arrow and scale bar on each map) --
 G = gpd.read_file(os.environ.get("ST_SHP", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "data", "boundary", "final.shp")))
 if G.crs is None: G = G.set_crs(epsg=5179)
 assert G.crs.to_epsg() == 5179; G["region"] = G.region.map(NFC); G["sido"] = G.sigungu_cd.astype(str).str[:2]; SIDO = G.dissolve("sido"); XL = (G.total_bounds[0], G.total_bounds[2]); YL = (G.total_bounds[1], G.total_bounds[3])
@@ -38,7 +38,7 @@ def mapdeco(ax):
     ax.add_patch(Rectangle((bx, by), 50000, hh, facecolor="black", edgecolor="black", linewidth=0.6)); ax.add_patch(Rectangle((bx + 50000, by), 50000, hh, facecolor="white", edgecolor="black", linewidth=0.6))
     ax.text(bx - 0.015 * W_, by + hh / 2, "0", ha="right", va="center", fontsize=10); ax.text(bx + 100000 + 0.015 * W_, by + hh / 2, "100 km", ha="left", va="center", fontsize=10)
     ax.text(bx + 50000, by + hh + 0.012 * H_, "50", ha="center", va="bottom", fontsize=10)
-    nx, ny = x0 + 0.92 * W_, y0 + 0.48 * H_   # 본문 Fig.1과 같은 비율(폭 0.072W, 높이 0.21H), 작은 지도에서 울릉도와 겹치지 않게 아래로
+    nx, ny = x0 + 0.92 * W_, y0 + 0.48 * H_   # Same proportions as main Fig. 1 (width 0.072W, height 0.21H), moved down so it does not overlap Ulleungdo on the small maps
     ax.add_patch(Polygon([[nx - 0.036 * W_, ny], [nx + 0.036 * W_, ny], [nx, ny + 0.21 * H_]], closed=True, facecolor="black", edgecolor="none")); ax.text(nx, ny + 0.225 * H_, "N", ha="center", va="bottom", fontsize=12)
 fig = plt.figure(figsize=(W, 197 * MM)); L_ = "ABCDEFGHI"; k = 0
 cw, ch = 0.250, 0.255; xs0 = [0.083, 0.416, 0.749]; ys0 = [0.70, 0.43, 0.16]
@@ -52,7 +52,7 @@ fig.legend(handles=hR, title="Observed or fitted ratio", loc="lower left", bbox_
 fig.legend(handles=hE, title="Residual ratio", loc="lower right", bbox_to_anchor=(0.96, 0.0), ncol=2, frameon=False, columnspacing=1.0, handlelength=1.2)
 save(fig, 1)
 
-# ── Fig S2: 민감도 지도(사양 × 특성), 두 패널 나란히, 이산 6계급·판정 기호 ──
+# -- Fig S2: sensitivity maps (specification x characteristic), two panels side by side, 6 discrete classes and verdict symbols --
 A = pd.read_csv(os.path.join(RX, "S31_atlas_long.csv"), encoding="utf-8-sig"); RW = pd.read_csv(os.path.join(RX, "S31_atlas_rows.csv"), encoding="utf-8-sig")
 PROV = {"11": "Seoul", "21": "Busan", "22": "Daegu", "23": "Incheon", "24": "Gwangju", "25": "Daejeon", "26": "Ulsan", "29": "Sejong", "31": "Gyeonggi", "32": "Gangwon", "33": "Chungbuk", "34": "Chungnam", "35": "Jeonbuk", "36": "Jeonnam", "37": "Gyeongbuk", "38": "Gyeongnam", "39": "Jeju"}
 SL = {"principal": "Principal model", "knn3": "kNN graph, k = 3", "knn4": "kNN graph, k = 4", "knn5": "kNN graph, k = 5", "main_queen": "Queen graph", "pc_phi_flat": "Neutral mixing prior", "pc_relaxA": "Relaxed SD prior A",
@@ -93,7 +93,7 @@ fig.legend(handles=hS, title="Rate ratio per 1 SD", loc="lower left", bbox_to_an
 fig.legend(handles=hM, loc="lower right", bbox_to_anchor=(1.0, 0.0), ncol=1, frameon=False, handlelength=1.0)
 save(fig, 2)
 
-# ── Fig S3: 음성대조 노출·비교 결과·주모형(묶음 머리, 색+표지) ──
+# -- Fig S3: negative-control exposure, comparison outcomes, principal model (group headers, colour + marker) --
 NC = pd.read_csv(os.path.join(R, "S3_negcontrol.csv")); NDt = pd.read_csv(os.path.join(R, "S41_nco_detail.csv")); RD = pd.read_csv(os.path.join(RX, "S43_part_negctl_road.csv"))
 NCL = {"hit_and_run_rate": "Hit-and-run crashes", "traffic_culture_index": "Traffic culture index", "fires_per_10000": "Fires"}
 grp = [("Negative-control exposures", "#1B7837", "s", [(NCL[r.cov], r.IRR, r.lo, r.hi, bool(r.cred)) for r in NC.itertuples()]),
@@ -112,7 +112,7 @@ fig.text(0.5, 0.06, "Rate ratio per 1 standard deviation (95% credible interval)
 fig.legend(ncol=2, bbox_to_anchor=(0.5, 0.0), handles=[Line2D([0], [0], color="#404040", marker="o", lw=0, ms=7, label="Filled, credible"), Line2D([0], [0], color="#404040", marker="o", mfc="white", lw=0, ms=7, label="Open, interval includes 1")], loc="lower center", frameon=False)
 save(fig, 3)
 
-# ── Fig S4: E-value(점추정·1에 가까운 CrI 한계) ──
+# -- Fig S4: E-values (point estimate and the CrI limit closer to 1) --
 EV = pd.read_csv(os.path.join(R, "S41_evalues.csv")).set_index("cov").loc[FOC].reset_index()
 fig, ax = plt.subplots(figsize=(W, 62 * MM)); fig.subplots_adjust(left=0.30, right=0.97, top=0.97, bottom=0.42); yy = np.arange(len(EV))
 ax.barh(yy - 0.19, EV.E_point - 1, 0.36, left=1, color="#B2182B", label="Point estimate"); ax.barh(yy + 0.19, EV.E_limit - 1, 0.36, left=1, color="#67A9CF", hatch="///", edgecolor="white", label="Credible interval limit nearer 1")
@@ -121,7 +121,7 @@ ax.set_xlim(1, round(EV.E_point.max() * 1.06, 2)); ax.set_yticks(yy); ax.set_yti
 ax.legend(loc="upper center", bbox_to_anchor=(0.35, -0.42), ncol=2, frameon=False)
 save(fig, 4)
 
-# ── Fig S5: 대치값 교란 20회·Rubin 통합·주모형(패널 A–C) ──
+# -- Fig S5: 20 imputed-value perturbations, Rubin pooling, principal model (panels A-C) --
 NZ = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(os.path.join(R, "S41_part_G2_noise_r*.csv")))]); RB = pd.read_csv(os.path.join(R, "S41_noise_rubin.csv")).set_index("cov")
 nrep = NZ.analysis.nunique(); assert nrep == 20
 fig, axs = plt.subplots(1, 3, figsize=(W, 125 * MM), sharey=True); fig.subplots_adjust(left=0.20, right=0.98, top=0.83, bottom=0.14, wspace=0.12)
@@ -136,7 +136,7 @@ axs[0].set_yticks(range(nrep + 2)); axs[0].set_yticklabels(ylab); axs[0].invert_
 fig.supxlabel("Rate ratio per 1 standard deviation (95% credible interval)", fontsize=12)
 save(fig, 5)
 
-# ── Fig S6: 지역 내 편차 산점도(89b와 같은 이원 중심화·10분위 평균 ±1.96 SE·OLS 기울기, 서술용) ──
+# -- Fig S6: within-district deviation scatter (same two-way centring as 89b, decile means +-1.96 SE, OLS slope; descriptive) --
 P = pd.read_csv(_ap("panel_HBP_std3.csv"), encoding="utf-8-sig")
 VARS6 = [("ext__public_sport_fac_per100k", "Public sports facilities per 100,000 residents"), ("obesity_rate", "Obesity, %"), ("basic_livelihood_rate", "Public assistance recipients per 100 residents"), ("ext__walking_rate", "Walking rate, %")]
 P = P[(P.E > 0) & (P.cases > 0)].copy(); P["lsir"] = np.log(P.cases / P.E)
@@ -159,5 +159,5 @@ fig.supylabel("Within-district deviation of the log standardized ratio", fontsiz
 save(fig, 6)
 OB = pd.DataFrame(OUTB); OB.to_csv(os.path.join(FO, "S6_twoway_within_bins_r2.csv"), index=False)
 REF = pd.read_csv(os.path.join(RX, "S30_twoway_within_bins.csv"), encoding="utf-8-sig"); mg = OB.merge(REF, on=["variable", "period", "decile"], suffixes=("", "_ref"))
-assert len(mg) == len(REF) and np.allclose(mg.logSIR_dev_mean, mg.logSIR_dev_mean_ref) and np.allclose(mg.ols_slope_all, mg.ols_slope_all_ref), "89b 표와 같은 값"
+assert len(mg) == len(REF) and np.allclose(mg.logSIR_dev_mean, mg.logSIR_dev_mean_ref) and np.allclose(mg.ols_slope_all, mg.ols_slope_all_ref), "same values as the 89b table"
 print("SI figs ok", FO)

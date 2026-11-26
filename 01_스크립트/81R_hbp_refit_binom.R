@@ -1,6 +1,6 @@
-#  (A) 같은 설정으로 2회 재적합해 WAIC·계수 차이를 기록하고, (B) 우도 5종(poisson·nbinomial·binomial·betabinomial·binomial+관측 iid)을
-#  강제통제+S1 같은 공변량으로 비교한다(binomial 계열 효과 = 오즈비, Ntrials = 대사 수검자, logit 오프셋 = 기대 비율 E/수검자).
-#  사용: ST_VER=std3 ST_GRAPH=... Rscript 81R_hbp_refit_binom.R HBP   산출 results_std3/S1b_refit_twice.csv, S1c_likelihood5.csv, S1c_likelihood5_coef.csv, S0_repro_meta.csv
+#  (A) refit twice with the same settings and record WAIC and coefficient differences; (B) compare 5 likelihoods (poisson, nbinomial, binomial, betabinomial, binomial + observation iid)
+#  with the forced controls + S1 covariates (binomial-family effects = odds ratios, Ntrials = metabolic examinees, logit offset = expected proportion E/examinees).
+#  Usage: ST_VER=std3 ST_GRAPH=... Rscript 81R_hbp_refit_binom.R HBP   outputs results_std3/S1b_refit_twice.csv, S1c_likelihood5.csv, S1c_likelihood5_coef.csv, S0_repro_meta.csv
 suppressPackageStartupMessages({library(INLA);library(jsonlite)})
 args<-commandArgs(trailingOnly=TRUE);TAG<-args[1];ROOT<-normalizePath(file.path(dirname(sub("--file=","",grep("--file=",commandArgs(),value=TRUE))),".."))
 VER<-Sys.getenv("ST_VER",unset="std3");SUF<-paste0("_",VER);OUTD<-file.path(ROOT,"04_분석",TAG);RES<-file.path(OUTD,paste0("results",SUF))
@@ -16,13 +16,13 @@ CF<-list(mean=0,prec=4,mean.intercept=0,prec.intercept=0.001)
 V<-unique(c(S$sets_after_vif$S1_narrative_full,S$forced));bt<-function(v)sprintf("`%s`",v)
 RE<-"f(area,model='bym2',graph=g,scale.model=TRUE,constr=TRUE,hyper=pc)+f(time,model='rw1',scale.model=TRUE,hyper=pcp)+f(yiid,model='iid',hyper=pcp)"
 stopifnot(all(DD$cases<=DD$offset),all(DD$E>0))
-DD$pE<-DD$E/DD$offset;stopifnot(all(DD$pE>0&DD$pE<1));DD$off<-qlogis(DD$pE)   # 적합값 척도 명시: binomial 계열 fitted = 비율(0-1), Poisson·NB fitted = 건수
+DD$pE<-DD$E/DD$offset;stopifnot(all(DD$pE>0&DD$pE<1));DD$off<-qlogis(DD$pE)   # Fitted-value scale made explicit: binomial-family fitted = proportion (0-1), Poisson/NB fitted = counts
 fit<-function(fam,olre=FALSE){
   rhs<-paste(c("1",bt(V),RE,if(olre)"f(obs,model='iid',hyper=pcp)"),collapse="+")
   if(fam%in%c("poisson","nbinomial")){f<-as.formula(paste("cases ~",rhs));m<-inla(f,family=fam,data=DD,E=DD$E,control.fixed=CF,control.compute=list(waic=TRUE,dic=TRUE),control.inla=list(control.vb=list(emergency=50)),control.predictor=list(link=1))
     fv<-m$summary.fitted.values$mean;stopifnot(abs(sum(fv*DD$E)/sum(DD$cases)-1)<0.02)
   } else {f<-as.formula(paste("cases ~",rhs,"+ offset(off)"));m<-inla(f,family=fam,data=DD,Ntrials=DD$offset,control.fixed=CF,control.compute=list(waic=TRUE,dic=TRUE),control.inla=list(control.vb=list(emergency=50)),control.predictor=list(link=1))
-    fv<-m$summary.fitted.values$mean;stopifnot(all(fv>0&fv<1))}   # 비율 척도
+    fv<-m$summary.fitted.values$mean;stopifnot(all(fv>0&fv<1))}   # Proportion scale
   m}
 co<-function(m,lab){r<-m$summary.fixed[V,];data.frame(model=lab,cov=V,est=round(exp(r$mean),4),lo=round(exp(r$`0.025quant`),4),hi=round(exp(r$`0.975quant`),4),cred=(r$`0.025quant`>0|r$`0.975quant`<0))}
 F0<-file.path(RES,"S0_repro_meta.csv")

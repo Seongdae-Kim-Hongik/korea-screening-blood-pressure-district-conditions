@@ -1,6 +1,6 @@
-# _st_config — 질환 설정(sets_<TAG>.json + hypothesis_table_<TAG>.csv) 정규화. 80·82가 공용으로 씀.
-#  두 가지 json 스키마를 모두 받는다: (a) 파이프라인 초안형(variable_key + hypothesis_table source_column/transform/label_en/label_ko)
-#  산출(80이 저장): 04_분석/<TAG>/config_<TAG>.json — forced/candidates/negatives/sets(내부 키), vars(key→column·transform·label), rules(정규화)
+# _st_config - normalises the outcome settings (sets_<TAG>.json + hypothesis_table_<TAG>.csv). Shared by 80 and 82.
+#  Accepts both json schemas: (a) pipeline draft type (variable_key + hypothesis_table source_column/transform/label_en/label_ko)
+#  Output (saved by 80): 04_분석/<TAG>/config_<TAG>.json - forced/candidates/negatives/sets (internal keys), vars (key -> column, transform, label), rules (normalised)
 import os, re, json, unicodedata
 import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -22,7 +22,7 @@ def _norm_transform(t):
     if "10만" in t or "100k" in t or "100,000" in t: return "per100k"
     if "log1p" in t: return "log1p"
     raise ValueError(f"unknown transform: {t}")
-def _windows(w):   # dict {"W1_2011-15":[2011,2015]} 또는 list ["2011-2015","2016-2019","2020-2024","pooled"] → dict
+def _windows(w):   # dict {"W1_2011-15":[2011,2015]} or list ["2011-2015","2016-2019","2020-2024","pooled"] -> dict
     default = {"W1_2011-15": [2011, 2015], "W2_2016-19": [2016, 2019], "W3_2020-24": [2020, 2024]}
     if not w: return default
     if isinstance(w, dict): return {k: [int(v[0]), int(v[1])] for k, v in w.items()}
@@ -42,7 +42,7 @@ def load_config(TAG):
     if keycol: H[keycol] = H[keycol].map(NFC); H = H.set_index(keycol)
     dircol = next((c for c in ("expected_direction", "예상방향") if c in H.columns), None)
     forced = [NFC(v) for v in S["forced"]]; neg = [NFC(v) for v in S.get("negative_controls", [])]
-    sets = {k: [NFC(v) for v in vs] for k, vs in S["sets"].items() if not k.upper().startswith("REF_")}   # REF_* 는 기준모형(81이 따로 적합)
+    sets = {k: [NFC(v) for v in vs] for k, vs in S["sets"].items() if not k.upper().startswith("REF_")}   # REF_* is the reference model (fitted separately by 81)
     OBES = "kchs__DT_H_OBE_OBE__SR"; sens_sets = []; sens_only = []
     if TAG != "METS" and "S1_narrative_full" in sets and OBES not in sets["S1_narrative_full"]:
         sets["S1b_obesity_sensitivity"] = sets["S1_narrative_full"] + [OBES]; sens_sets.append("S1b_obesity_sensitivity")
@@ -57,7 +57,7 @@ def load_config(TAG):
     TR = {}
     for fld in ("transform", "forced_transform", "include_transform"): TR.update({NFC(k): v for k, v in (S.get(fld) or {}).items()})
     TNOTE = str(S.get("transform_note", ""))
-    def _note_rule(col):   # transform_note(METS/LIVER형): "fac/vil 개소 수는 인구 10만 명당→log1p→z; SR·비율은 z; 도시성은 도시지역인구/주민등록인구×100"
+    def _note_rule(col):   # transform_note: "facility counts per 100k population -> log1p -> z; SR and ratios z; urbanicity = urban population / registered population x100"
         if not TNOTE: return "none"
         if col.startswith(("fac__", "vil__")): return "per100k_log1p" if "log1p" in TNOTE else "per100k"
         if "도시지역인구" in col: return "pct_of_pop"
@@ -66,7 +66,7 @@ def load_config(TAG):
     EDIR = {NFC(k): v for k, v in (S.get("expected_direction") or {}).items()} if isinstance(S.get("expected_direction"), dict) else {}
     vars_ = {}; used = set()
     for raw in forced + allcov + neg:
-        # source column: (a) hypothesis_table.source_column (b) raw 자체가 마스터 열
+        # Source column: (a) hypothesis_table.source_column (b) raw itself is a master column
         src = NFC(H.loc[raw, "source_column"]) if (keycol and raw in H.index and "source_column" in H.columns and pd.notna(H.loc[raw, "source_column"])) else raw
         tr = TR.get(raw) or (H.loc[raw, "transform"] if (keycol and raw in H.index and "transform" in H.columns and pd.notna(H.loc[raw, "transform"])) else None) or _note_rule(raw)
         tr = _norm_transform(tr if pd.notna(tr) else "none")
@@ -75,9 +75,9 @@ def load_config(TAG):
             key = re.sub(r"[^A-Za-z0-9_]+", "_", raw).strip("_").lower() or "var"
             if not re.fullmatch(r"[a-z][a-z0-9_]*", key): key = "var_" + key
             le = (H.loc[raw, "label_en"] if keycol and raw in H.index and "label_en" in H.columns else raw); lk = (H.loc[raw, "label_ko"] if keycol and raw in H.index and "label_ko" in H.columns else raw)
-            print(f"[config] 라벨표에 없는 변수 → 자동 키 {key}: {raw}")
+            print(f"[config] variable not in the label table -> automatic key {key}: {raw}")
         if raw != src and raw not in L.index and "label_en" in H.columns: le, lk = H.loc[raw, "label_en"], H.loc[raw, "label_ko"]
-        key = str(key); assert key not in used, f"내부 키 중복: {key} ({raw})"; used.add(key)
+        key = str(key); assert key not in used, f"duplicate internal key: {key} ({raw})"; used.add(key)
         ed = EDIR.get(raw) or (H.loc[raw, dircol] if (keycol and dircol and raw in H.index and pd.notna(H.loc[raw, dircol])) else "")
         vars_[raw] = dict(key=key, column=src, transform=tr, label_en=str(le), label_ko=str(lk), expected_direction=str(ed), role="forced" if raw in forced else ("negative" if raw in neg else ("candidate_sensitivity" if raw in sens_only else "candidate")))
     K = lambda raw: vars_[raw]["key"]
@@ -104,7 +104,7 @@ def load_config(TAG):
                sensitivity_sets=sens_sets, sensitivity_only_vars=[K(v) for v in sens_only],
                offset_column=off, offset_sensitivity=off_sens, offset_fallback=off_fallback, exclude_years=excl,
                vars={v["key"]: dict(v, raw_key=raw) for raw, v in vars_.items()}, rules=rules, note=S.get("note", "") or S.get("outcome_note", ""), fixed_on=S.get("fixed_on", "") or S.get("fixed_before_results", ""), source_json=f"sets_{TAG}{SUF}.json", version=VER or "v1", suffix=SUF,
-               offset_E_column=S.get("offset_E_column"), offset_E_file=S.get("offset_E_file"), offset_E_sensitivity_column=S.get("offset_E_sensitivity_column"), offset_E_label=S.get("offset_E_label"))   # PLAN R10: 외부 E(간접 연령표준화) 사용 시
+               offset_E_column=S.get("offset_E_column"), offset_E_file=S.get("offset_E_file"), offset_E_sensitivity_column=S.get("offset_E_sensitivity_column"), offset_E_label=S.get("offset_E_label"))   # External E (indirect age standardisation) in use
     return cfg
 if __name__ == "__main__":
     import sys; print(json.dumps(load_config(sys.argv[1]), ensure_ascii=False, indent=1)[:3000])

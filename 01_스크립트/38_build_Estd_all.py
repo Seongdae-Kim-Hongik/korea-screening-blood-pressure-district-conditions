@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-#  ① 298분류 → 질환 매핑: KOSIS 298분류 명칭(축 15350AF5) + 건강보험통계 「298 질병분류참조표」(00_원천/NHIS_전국_질병분류_연령/2019·2020 .hwp, 코드별 ICD 범위)
-#     → 코드의 ICD 범위가 질환 정의 범위 안에 완전히 들어가면 포함, 일부만 겹치면 '부분 겹침'으로 표시·제외(판단 근거 열에 기록)
-#     → 04_분석/00_298코드_질환매핑.csv
-#     질환 정의(건보 지역별의료이용통계 주요질환 정의와 동일): PERIO K00-K01,K03-K08 · INFECT A00-B99 · ARTH M00-M19,M22-M25 · HTN I10-I15
-#                  · MENTAL F00-F99(37과 동일, 112~119) · DM E10-E14 · LIVER K70-K77 · BRCA C50 · GCA C16.  METS 제외(검진 판정 인원, 분모=수검자; 진료 연령 프로파일 부적합)
-#  ② 전국 연령별 진료실인원(진료형태 계): 2011-17 KOSIS 350/TX_35001_A061, 2018 DT_35001_A0611, 2019-24 엑셀(36의 파서 재사용, 연령 합=총계 assert)
-#     세부 분류 합 = 한 사람이 둘 이상 분류로 진료받으면 중복 계산 → 실인원이 아니라 '연령 프로파일' 용도(연도별 ΣE=Σcases 재척도로 수준은 관측에 맞춤)
-#  ③ rate[y,a] = 진료실인원 합 / 전국 연령별 분모(패널 시군구 합). 분모: 패널 offset 열(질환 분모: 인구, GCA 주민등록인구, BRCA 여성 주민등록인구) × 연령 비율
-#     연령 비율: ST_agepop(10세 8구간, 성 구분 없음); 누락 시군구-연도는 같은 시군구 가장 가까운 연도 비율(37과 같은 규칙)
-#     BRCA: 여성 연령 비율 = FBD_DATA_ZIP/<연도>.csv(주민등록 성·5세) 여자 열에서 시군구별로 계산(누락은 가장 가까운 연도) × 패널 offset(여성 인구);
-#           전국 rate 분모도 여성 연령별 인구(298분류 표는 성별이 없으므로 C50 진료실인원 전체 ÷ 여성 인구 — 남성 유방암(전체의 1% 미만)이 분자에 섞이는 한계 기록)
-#  ④ E_std[d,y] = Σ_a pop[d,y,a] × rate[y,a], 연도별 Σ_d E_std = Σ_d cases 로 재척도
-#  산출: 02_패널/<TAG>_Estd.csv (MENTAL 은 기존 파일 유지, 재생성 안 함 — 대신 같은 코드로 재현해 기존 파일과 대조 assert)
-#        02_패널/ALL_national_agerates_std.csv(질환×연도×연령 rate), 04_분석/00_298코드_질환매핑.csv
+#  (1) 298-category -> disease mapping: KOSIS 298-category names (axis 15350AF5) + the NHIS 298 disease classification reference table (2019 and 2020 .hwp, ICD range per code)
+#     -> a code is included when its ICD range lies entirely within the disease definition; partial overlaps are flagged and excluded (reason recorded in a column)
+#     -> 04_분석/00_298코드_질환매핑.csv
+#     Disease definitions (same as the NHIS regional medical use statistics major diseases): PERIO K00-K01,K03-K08 - INFECT A00-B99 - ARTH M00-M19,M22-M25 - HTN I10-I15
+#                  - MENTAL F00-F99 (codes 112-119) - DM E10-E14 - LIVER K70-K77 - BRCA C50 - GCA C16.  METS excluded (screening criterion counts, denominator = examinees; care-use age profile not suitable)
+#  (2) National care users by age (all care types): 2011-17 KOSIS 350/TX_35001_A061, 2018 DT_35001_A0611, 2019-24 Excel (same parser, assert sum over ages = total)
+#     Sum over sub-categories counts a person treated under several categories more than once -> used as an age profile, not as unique persons (levels matched to the observed counts by yearly sum E = sum cases)
+#  (3) rate[y,a] = sum of care users / national denominator by age (sum over panel districts). Denominator: panel offset column (population; GCA registered population; BRCA female registered population) x age shares
+#     Age shares: ST_agepop (8 ten-year groups, both sexes); missing district-years use the nearest year of the same district
+#     BRCA: female age shares computed by district from the female columns of FBD_DATA_ZIP/<year>.csv (registered population by sex and 5-year age; missing use the nearest year) x panel offset (female population);
+#           the national rate denominator is the female population by age as well (the 298-category table has no sex, so all C50 care users / female population - limitation: male breast cancer (<1%) is in the numerator)
+#  (4) E_std[d,y] = sum_a pop[d,y,a] x rate[y,a], rescaled so that sum_d E_std = sum_d cases each year
+#  Outputs: 02_패널/<TAG>_Estd.csv (the existing MENTAL file is kept, not regenerated - reproduced with the same code and asserted against it instead)
+#        02_패널/ALL_national_agerates_std.csv (disease x year x age rates), 04_분석/00_298코드_질환매핑.csv
 import os, re, sys, glob, json, importlib.util, struct, zlib
 import numpy as np, pandas as pd
 from scipy.stats import spearmanr
@@ -23,13 +23,13 @@ NFC = m36.NFC; AGES = m36.AGES
 SRC = os.path.join(ROOT, "00_원천", "NHIS_전국_질병분류_연령")
 FBDZIP = os.environ.get("ST_FBDZIP") or os.path.expandvars("$ST_DATA_ROOT") + "/기타/R_Studio/FBD_DATA_ZIP"
 TAGS = ["PERIO", "INFECT", "ARTH", "HTN", "MENTAL", "DM", "LIVER", "BRCA", "GCA"]
-DEF = {  # 질환 정의 ICD 범위(포함 구간 목록) — 건보 주요질환 정의
+DEF = {  # ICD ranges of the disease definitions (list of included intervals) - NHIS major disease definitions
     "PERIO": [("K00", "K01"), ("K03", "K08")], "INFECT": [("A00", "B99")], "ARTH": [("M00", "M19"), ("M22", "M25")], "HTN": [("I10", "I15")],
     "MENTAL": [("F00", "F99")], "DM": [("E10", "E14")], "LIVER": [("K70", "K77")], "BRCA": [("C50", "C50")], "GCA": [("C16", "C16")]}
-DEF_TXT = {"PERIO": "K00-K01,K03-K08 (건보 치주질환 정의; K02 치아우식증 제외)", "INFECT": "A00-B99", "ARTH": "M00-M19,M22-M25", "HTN": "I10-I15", "MENTAL": "F00-F99",
+DEF_TXT = {"PERIO": "K00-K01,K03-K08 (NHIS periodontal disease definition; K02 dental caries excluded)", "INFECT": "A00-B99", "ARTH": "M00-M19,M22-M25", "HTN": "I10-I15", "MENTAL": "F00-F99",
            "DM": "E10-E14", "LIVER": "K70-K77", "BRCA": "C50", "GCA": "C16"}
 
-# ── 298 질병분류참조표(.hwp) 텍스트 추출(최소 CFB/HWP5 리더; 외부 패키지 없음) ──
+# -- Text extraction from the 298 disease classification reference table (.hwp) (minimal CFB/HWP5 reader; no external packages) --
 def hwp_text(path):
     b = open(path, "rb").read(); assert b[:8] == bytes.fromhex("D0CF11E0A1B11AE1")
     ss = 1 << struct.unpack_from("<H", b, 30)[0]; mss = 1 << struct.unpack_from("<H", b, 32)[0]
@@ -86,7 +86,7 @@ def icd_ranges(s):   # "A02,A04-A05" → [("A02","A02"),("A04","A05")]
     for p in [x for x in s.split(",") if x]:
         a, _, b = p.partition("-"); out.append((a[:3], (b or a)[:3]))
     return out
-def overlap(r, D):   # r 구간이 정의 D 안에 완전히 / 일부 / 전혀
+def overlap(r, D):   # interval r lies entirely / partly / not at all within definition D
     a, b = r
     if any(lo <= a and b <= hi for lo, hi in D): return "full"
     return "part" if any(not (b < lo or a > hi) for lo, hi in D) else "none"
@@ -94,7 +94,7 @@ def overlap(r, D):   # r 구간이 정의 D 안에 완전히 / 일부 / 전혀
 def build_mapping():
     r19 = ref_table(os.path.join(SRC, "2019_298 질병분류참조표.hwp")); r20 = ref_table(os.path.join(SRC, "2020_298 질병분류참조표.hwp"))
     assert sorted(r19) == list(range(1, 299)) and sorted(r20) == list(range(1, 299))
-    assert all(r19[c][1] == r20[c][1] for c in r19), "2019·2020 참조표 ICD 불일치"
+    assert all(r19[c][1] == r20[c][1] for c in r19), "ICD mismatch between the 2019 and 2020 reference tables"
     import kosis_api as K
     meta = [x for x in K.table_meta("350", "TX_35001_A061", "ITM") if x.get("OBJ_ID") == "15350AF5"]
     assert meta[0]["ITM_NM"] == "총계" and len(meta) >= 299
@@ -102,35 +102,35 @@ def build_mapping():
     rows = []
     for c in range(1, 299):
         nm, icd = r20[c]; hg = lambda x: re.sub(r"[^가-힣]", "", re.sub(r"\([^()]*[A-Za-z][^()]*\)", "", x))
-        same = hg(nm)[:6] == hg(kn[c][1])[:6]   # 한글 명칭 앞 6자 대조(영문 괄호 제거)
+        same = hg(nm)[:6] == hg(kn[c][1])[:6]   # Compare the first 6 characters of the Korean names (English parentheses removed)
         for T in TAGS:
             st = [overlap(r, DEF[T]) for r in icd_ranges(icd)]
             if all(s == "none" for s in st): continue
             inc = all(s == "full" for s in st)
-            why = (f"참조표 ICD {icd} 가 정의 {DEF_TXT[T]} 안에 완전히 포함" if inc else
-                   f"참조표 ICD {icd} 중 일부만 정의와 겹침 → 제외(정의 밖 코드가 섞임)")
+            why = (f"reference table ICD {icd} lies entirely within the definition {DEF_TXT[T]}" if inc else
+                   f"reference table ICD {icd} only partly overlaps the definition -> excluded (codes outside the definition mixed in)")
             rows.append(dict(TAG=T, 질환정의_ICD=DEF_TXT[T], code298=c, kosis_itm_id=kn[c][0], kosis_명칭=kn[c][1], 참조표_명칭=nm, 참조표_ICD=icd,
                              명칭일치=same, 포함=inc, 판단근거=why))
-    # 명칭만 보면 헷갈릴 수 있는 경계 코드(정의 밖): 판단 근거를 남김
-    BND = {"PERIO": {180: "치아우식증 K02 — 건보 치주질환 정의(K00~K01,K03~K08)가 K02를 빼므로 제외", 182: "기타 구강·타액선·턱 K09-K14 — K08 바깥"},
-           "ARTH": {202: "사지의 후천성 변형 M20-M21 — 정의가 M20-M21을 건너뜀", 204: "전신성 결합조직 장애 M30-M36(루푸스 등) — 관절염 정의 밖"},
-           "INFECT": {250: "선천성 감염·기생충 질환 P35-P37 — 이름은 감염이나 ICD P장(주산기)", 251: "출생전후기 특이 감염 P38-P39 — P장", 291: "무증상 HIV 감염 상태 Z21 — Z장", 292: "전염성 질환 관련 건강위험 Z20,Z22-Z29 — Z장",
-                      198: "피부·피하조직 감염 L00-L08 — L장", 165: "급성 인두염·편도염 J02-J03 — 호흡기 J장", 168: "인플루엔자 J09-J11 — J장", 169: "폐렴 J12-J18 — J장"},
-           "HTN": {237: "임신 중 고혈압성 장애 O10-O16 — O장"}, "DM": {111: "기타 내분비·영양·대사 E15-E35 등 — E10-E14 바깥"},
-           "LIVER": {63: "간 및 간내담관 악성신생물 C22 — 간암은 C장", 38: "기타 바이러스 간염 B15,B17-B19 — 감염병 장(INFECT에 포함)", 37: "급성 B형 간염 B16 — 감염병 장", 195: "담석·담낭염 K80-K81 — K77 바깥"},
-           "BRCA": {91: "유방의 양성신생물 D24 — 악성 아님", 223: "유방의 장애 N60-N64 — 악성 아님", 89: "자궁경부 상피내암 D06 — 유방 아님"},
-           "GCA": {183: "위·십이지장궤양 K25-K27 — 악성 아님", 59: "식도 악성신생물 C15", 65: "기타 소화기관 악성신생물 C17,C23-C24,C26"},
-           "MENTAL": {122: "알쯔하이머병 G30 — 신경계 G장(치매 F00-F03은 112에 포함)", 121: "파킨슨병 G20 — G장"}}
+    # Boundary codes that could be confused by name alone (outside the definition): reason recorded
+    BND = {"PERIO": {180: "Dental caries K02 - excluded because the NHIS periodontal definition (K00-K01, K03-K08) leaves out K02", 182: "Other oral, salivary gland and jaw K09-K14 - outside K08"},
+           "ARTH": {202: "Acquired deformities of limbs M20-M21 - the definition skips M20-M21", 204: "Systemic connective tissue disorders M30-M36 (lupus etc.) - outside the arthritis definition"},
+           "INFECT": {250: "Congenital infectious and parasitic diseases P35-P37 - infectious by name but ICD chapter P (perinatal)", 251: "Infections specific to the perinatal period P38-P39 - chapter P", 291: "Asymptomatic HIV infection status Z21 - chapter Z", 292: "Health hazards related to communicable diseases Z20,Z22-Z29 - chapter Z",
+                      198: "Infections of skin and subcutaneous tissue L00-L08 - chapter L", 165: "Acute pharyngitis and tonsillitis J02-J03 - respiratory chapter J", 168: "Influenza J09-J11 - chapter J", 169: "Pneumonia J12-J18 - chapter J"},
+           "HTN": {237: "Hypertensive disorders in pregnancy O10-O16 - chapter O"}, "DM": {111: "Other endocrine, nutritional and metabolic E15-E35 etc. - outside E10-E14"},
+           "LIVER": {63: "Malignant neoplasm of liver and intrahepatic bile ducts C22 - liver cancer is in chapter C", 38: "Other viral hepatitis B15,B17-B19 - infectious chapter (included in INFECT)", 37: "Acute hepatitis B B16 - infectious chapter", 195: "Cholelithiasis and cholecystitis K80-K81 - outside K77"},
+           "BRCA": {91: "Benign neoplasm of breast D24 - not malignant", 223: "Disorders of breast N60-N64 - not malignant", 89: "Carcinoma in situ of cervix D06 - not breast"},
+           "GCA": {183: "Gastric and duodenal ulcer K25-K27 - not malignant", 59: "Malignant neoplasm of oesophagus C15", 65: "Malignant neoplasm of other digestive organs C17,C23-C24,C26"},
+           "MENTAL": {122: "Alzheimer disease G30 - nervous system chapter G (dementia F00-F03 is in 112)", 121: "Parkinson disease G20 - chapter G"}}
     for T, dd in BND.items():
         for c, why in dd.items():
             nm, icd = r20[c]
             rows.append(dict(TAG=T, 질환정의_ICD=DEF_TXT[T], code298=c, kosis_itm_id=kn[c][0], kosis_명칭=kn[c][1], 참조표_명칭=nm, 참조표_ICD=icd,
-                             명칭일치=hg(nm)[:6] == hg(kn[c][1])[:6], 포함=False, 판단근거="경계 코드 제외: " + why))
+                             명칭일치=hg(nm)[:6] == hg(kn[c][1])[:6], 포함=False, 판단근거="boundary code excluded: " + why))
     M = pd.DataFrame(rows).sort_values(["TAG", "포함", "code298"], ascending=[True, False, True])
-    M["용도"] = "전국 연령별 기준율(연령 프로파일) 산출 전용 — 세부 분류 진료실인원 합은 한 사람이 여러 분류로 진료받으면 중복 계산되므로 실인원이 아님; 수준은 연도별 ΣE_std=Σcases 재척도로 관측에 맞춤"
+    M["용도"] = "For the national age-specific reference rates (age profile) only - summed sub-category care users count a person treated under several categories more than once, so they are not unique persons; levels are matched to the observed counts by yearly sum E_std = sum cases"
     assert M["명칭일치"].all(), M[~M["명칭일치"]]
     assert not M[M["포함"]].duplicated(["TAG", "code298"]).any()
-    # 정의에 닿지만 참조표에 없는 정의 구간 확인(누락 검사): 정의 ICD 를 3자리로 펼쳐 포함 코드의 ICD 로 덮이는지
+    # Check definition intervals that are missing from the reference table: expand the definition ICD to 3 characters and check coverage by the ICD of included codes
     def expand(D):
         s = set()
         for lo, hi in D:
@@ -146,13 +146,13 @@ def build_mapping():
         cover[T] = sorted(expand(DEF[T]) - cov)
     return M, cover
 
-# ── 전국 연령별 진료실인원(코드 묶음) ──
+# -- National care users by age (code groups) --
 def kosis_codes(codes):
     import kosis_api as K
     items, objs = K.meta_codes("350", "TX_35001_A061"); dz = objs["15350AF5"]; cmap = {dz[c]: c for c in codes}; out = []; kdiff = []
     for tbl, y0, y1 in (("TX_35001_A061", 2011, 2017), ("DT_35001_A0611", 2018, 2018)):
         parts = []
-        for k in range(0, len(codes), 40):   # 40,000셀 한도 여유
+        for k in range(0, len(codes), 40):   # Margin under the 40,000-cell limit
             p = {"method": "getList", "orgId": "350", "tblId": tbl, "itmId": "16350AAB1", "prdSe": "Y", "startPrdDe": str(y0), "endPrdDe": str(y1), "format": "json", "jsonVD": "Y",
                  "objL1": "+".join(dz[c] for c in codes[k:k + 40]), "objL2": "15350AB300", "objL3": "ALL"}
             parts.append(pd.DataFrame(K._get(K.BASE + "/Param/statisticsParameterData.do", p)))
@@ -162,13 +162,13 @@ def kosis_codes(codes):
         for (yr, code), g in d.groupby(["PRD_DE", "code"]):
             tot = g.loc[g.C3_NM.str.replace(" ", "").isin(["합계", "계"]), "DT"]
             ag = g[~g.C3_NM.str.replace(" ", "").isin(["합계", "계"])]
-            if len(tot) == 0 and ag.DT.sum() == 0: tot = pd.Series([0.0]); kdiff.append((int(yr), int(code), "총계 행 없음·연령 전부 0 → 0"))   # 예: 2013 디프테리아(14)
+            if len(tot) == 0 and ag.DT.sum() == 0: tot = pd.Series([0.0]); kdiff.append((int(yr), int(code), "no total row and all ages 0 -> 0"))   # e.g. 2013 diphtheria (14)
             assert len(tot) == 1, (tbl, yr, code); dif = ag.DT.sum() - tot.iloc[0]
-            assert abs(dif) <= max(20, 1e-3 * tot.iloc[0]), f"KOSIS {tbl} {yr} {code}: 연령 합 {ag.DT.sum()} ≠ 총계 {tot.iloc[0]}"
-            if dif: kdiff.append((int(yr), int(code), int(dif)))   # 실인원 집계라 연령 합≠총계 가능: 희귀 코드는 절대차 20명, 그 외 상대 1e-3까지 허용·기록
+            assert abs(dif) <= max(20, 1e-3 * tot.iloc[0]), f"KOSIS {tbl} {yr} {code}: sum over ages {ag.DT.sum()} != total {tot.iloc[0]}"
+            if dif: kdiff.append((int(yr), int(code), int(dif)))   # Unique-person counts, so sum over ages != total is possible: allowed and logged up to an absolute difference of 20 for rare codes, relative 1e-3 otherwise
             for nm, v in zip(ag.C3_NM, ag.DT): out.append((int(yr), int(code), m36.age10(int(re.findall(r"\d+", nm)[0])), float(v)))
             out.append((int(yr), int(code), "TOTAL", float(tot.iloc[0])))
-        print(f"[38] KOSIS {tbl} {y0}-{y1}: 코드 {d.code.nunique()}개 · 연령 {d.C3_NM.nunique()-1}구간")
+        print(f"[38] KOSIS {tbl} {y0}-{y1}: {d.code.nunique()} codes, {d.C3_NM.nunique()-1} age groups")
     return out, kdiff
 def excel_codes(codes):
     out = []
@@ -177,22 +177,22 @@ def excel_codes(codes):
         assert sorted({c for c, _ in vals}) == list(range(1, 299))
         ages = sorted({a for _, a in vals if a != "TOTAL"}); assert len(ages) == 17
         for c in codes:
-            s = sum(vals[(c, a)] for a in ages); assert s == vals[(c, "TOTAL")], f"{yr} {c}: 연령 합 ≠ 총계"
+            s = sum(vals[(c, a)] for a in ages); assert s == vals[(c, "TOTAL")], f"{yr} {c}: sum over ages != total"
             for a in ages: out.append((yr, c, m36.age10(a), vals[(c, a)]))
             out.append((yr, c, "TOTAL", vals[(c, "TOTAL")]))
-        print(f"[38] {yr} 엑셀: 코드 {len(codes)}개 연령 합=총계 확인")
+        print(f"[38] {yr} Excel: {len(codes)} codes, sum over ages = total checked")
     return out
 
-# ── 시군구 연령 비율 ──
+# -- District age shares --
 def shares_total():
     a = pd.read_csv(m36.AGEPOP); a["region"] = a.region.map(NFC); a["age10"] = a.age10.map(NFC)
     a["share"] = a["pop"] / a.groupby(["region", "year"])["pop"].transform("sum")
     return a.pivot_table(index=["region", "year"], columns="age10", values="share")[AGES]
 MATCH = {}
 def shares_female(regions):
-    """FBD_DATA_ZIP/<연도>.csv(주민등록, 시군구×5세×성) → fbd_region×연도 여성 10세 비율. 70세 이상 = 계 − 0~69세 합(열린 구간 중복 회피)."""
+    """FBD_DATA_ZIP/<year>.csv (registered population, district x 5-year age x sex) -> fbd_region x year female 10-year shares. 70+ = total - sum of ages 0-69 (avoids double counting of open intervals)."""
     fbd = set(regions); rows = []; unmatched = {}
-    mk = pd.read_csv(os.path.join(ROOT, "02_패널", "시군구_마스터키.csv"), dtype=str); KEY2REG = {NFC(k): NFC(r) for k, r in zip(mk.key, mk.fbd_region)}   # 예: 인천시|미추홀구 → 인천시남구
+    mk = pd.read_csv(os.path.join(ROOT, "02_패널", "시군구_마스터키.csv"), dtype=str); KEY2REG = {NFC(k): NFC(r) for k, r in zip(mk.key, mk.fbd_region)}   # e.g. a renamed district mapped to its current key
     SIDO = set(m40.SIDO_STD) - {"서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주", "제주도"}
     for y in range(2011, 2025):
         d = pd.read_csv(os.path.join(FBDZIP, f"{y}.csv"), encoding="cp949"); d.columns = [c.strip() for c in d.columns]
@@ -202,14 +202,14 @@ def shares_female(regions):
             if nm == "전국": sido = None; continue
             if nm in SIDO:
                 sido = nm
-                if not nm.startswith("세종"): continue   # 세종특별자치시는 시도 행 자체가 시군구(하위 행 없음)
+                if not nm.startswith("세종"): continue   # Sejong: the province row itself is the district (no sub-rows)
             if sido is None: continue
             sg = nm.split("-", 1)[1] if "-" in nm else nm
             v = pd.to_numeric(str(v).replace(",", ""), errors="coerce")
             if pd.isna(v): continue
             key = m40.make_key(sido, sg); sd, s2 = key.split("|"); reg = KEY2REG.get(NFC(key), NFC(sd + s2))
-            if reg not in fbd and s2 == "청원군" and sd == "충청북도": reg = NFC("충청북도청주시")   # 2014 청주 통합 전: 청주+청원 합산
-            if reg not in fbd and s2.endswith("군") and NFC(sd + s2[:-1] + "시") in fbd: reg = NFC(sd + s2[:-1] + "시")   # 여주·당진 등 시 승격 전
+            if reg not in fbd and s2 == "청원군" and sd == "충청북도": reg = NFC("충청북도청주시")   # Before the 2014 Cheongju merger: Cheongju + Cheongwon summed
+            if reg not in fbd and s2.endswith("군") and NFC(sd + s2[:-1] + "시") in fbd: reg = NFC(sd + s2[:-1] + "시")   # Before city status (Yeoju, Dangjin, etc.)
             if reg not in fbd: unmatched[(y, sd + s2)] = 1; continue
             MATCH.setdefault((y, reg), set()).add(nm)
             cur.setdefault(reg, {}); cur[reg][ag] = cur[reg].get(ag, 0.0) + float(v)
@@ -223,28 +223,28 @@ def shares_female(regions):
     S = pd.DataFrame(rows, columns=["region", "year", "age10", "share", "female_total"])
     return S.pivot_table(index=["region", "year"], columns="age10", values="share")[AGES], S.groupby(["region", "year"]).female_total.first(), unmatched
 def agepop(P, W):
-    """P: 패널(year, fbd_region, offset) → 시군구-연도-연령 분모 = offset × 연령 비율(W); 누락은 같은 시군구 가장 가까운 연도."""
+    """P: panel (year, fbd_region, offset) -> district-year-age denominator = offset x age share (W); missing values use the nearest year of the same district."""
     rows, fb = [], []; regs = set(W.index.get_level_values(0))
     for r, y, off in zip(P.fbd_region, P.year, P.offset):
         if (r, y) in W.index: s = W.loc[(r, y)].values
         else:
-            assert r in regs, f"연령 비율 없음: {r}"; ys = W.loc[r].index.values; src = int(ys[np.argmin(np.abs(ys - y))]); s = W.loc[(r, src)].values; fb.append((r, y, src))
+            assert r in regs, f"no age shares: {r}"; ys = W.loc[r].index.values; src = int(ys[np.argmin(np.abs(ys - y))]); s = W.loc[(r, src)].values; fb.append((r, y, src))
         rows += [(y, r, ag, off * sh) for ag, sh in zip(AGES, s)]
     return pd.DataFrame(rows, columns=["year", "fbd_region", "age10", "pop"]), fb
 
 if __name__ == "__main__":
     M, cover = build_mapping()
     M.to_csv(os.path.join(ROOT, "04_분석", "00_298코드_질환매핑.csv"), index=False, encoding="utf-8-sig")
-    print("[38] 매핑 포함 코드:", {T: M[(M.TAG == T) & M["포함"]].code298.tolist() for T in TAGS})
-    print("[38] 부분 겹침(제외):", M[~M["포함"]][["TAG", "code298", "참조표_ICD"]].values.tolist())
-    print("[38] 정의 구간 중 포함 코드로 덮이지 않는 3자리 ICD(298 목록에 없는 코드 포함):", {T: v for T, v in cover.items() if v})
+    print("[38] codes included in the mapping:", {T: M[(M.TAG == T) & M["포함"]].code298.tolist() for T in TAGS})
+    print("[38] partial overlaps (excluded):", M[~M["포함"]][["TAG", "code298", "참조표_ICD"]].values.tolist())
+    print("[38] 3-character ICD codes in the definitions not covered by included codes (including codes absent from the 298 list):", {T: v for T, v in cover.items() if v})
     CODES = {T: M[(M.TAG == T) & M["포함"]].code298.astype(int).tolist() for T in TAGS}
     assert CODES["MENTAL"] == list(range(112, 120)) and CODES["PERIO"] == [181] and CODES["ARTH"] == [200, 201, 203] and CODES["HTN"] == [145, 146] \
         and CODES["LIVER"] == [193, 194] and CODES["DM"] == [104] and CODES["BRCA"] == [73] and CODES["GCA"] == [60] and CODES["INFECT"] == list(range(1, 58))
     allc = sorted({c for v in CODES.values() for c in v})
     ko, kdiff = kosis_codes(allc)
     L = pd.DataFrame(ko + excel_codes(allc), columns=["year", "code", "age10", "patients"]).groupby(["year", "code", "age10"], as_index=False).patients.sum()
-    print(f"[38] KOSIS 연령 합-총계 차이(허용·기록): {kdiff if kdiff else '없음'}")
+    print(f"[38] KOSIS sum over ages minus total (allowed and logged): {kdiff if kdiff else 'none'}")
     A = L[L.age10 != "TOTAL"]; assert sorted(A.year.unique()) == list(range(2011, 2025))
     WT = shares_total(); WF = None; RATES = []; SUMMARY = []
     for T in TAGS:
@@ -253,7 +253,7 @@ if __name__ == "__main__":
         if T == "BRCA":
             WF, FT, um = shares_female(P.fbd_region.unique())
             FT.index.names = ["fbd_region", "year"]; chk = P.set_index(["fbd_region", "year"]).offset; j = chk.to_frame().join(FT, how="inner"); rr = (j.female_total / j.offset)
-            print(f"[38] BRCA 여성 연령 비율: 시군구-연도 {WF.shape[0]}/{len(P)} 매칭 · FBD 여성 총계/패널 offset 비 중앙 {rr.median():.4f} (P1 {rr.quantile(.01):.3f}, P99 {rr.quantile(.99):.3f}; 청주 2011-13은 청원 합산 1.22, 세종은 원자료 중복행으로 2.0 — 비율만 쓰므로 무영향) · 미매칭 이름 {len(um)}건(폐지 지명·통합시 하위 구)")
+            print(f"[38] BRCA female age shares: district-years {WF.shape[0]}/{len(P)} matched; median ratio of FBD female total to panel offset {rr.median():.4f} (P1 {rr.quantile(.01):.3f}, P99 {rr.quantile(.99):.3f}; Cheongju 2011-13 includes Cheongwon, 1.22; Sejong 2.0 from duplicate source rows - only shares are used, so no effect); unmatched names {len(um)} (abolished names, sub-districts of merged cities)")
             W = WF
         else: W = WT
         AP, fb = agepop(P, W)
@@ -269,17 +269,17 @@ if __name__ == "__main__":
         D["SIR_crude"] = D.cases / D.E; D["SIR_std"] = D.cases / D.E_std
         out = D[["year", "fbd_region", "E_std", "SIR_crude", "SIR_std"]]
         f = os.path.join(ROOT, "02_패널", f"{T}_Estd.csv")
-        if T == "MENTAL":   # 기존 파일 유지: 같은 코드로 재현한 값과 대조만
+        if T == "MENTAL":   # Keep the existing file: only compare with the values reproduced by the same code
             old = pd.read_csv(f, encoding="utf-8-sig"); old["fbd_region"] = old.fbd_region.map(NFC)
             cmp = old.merge(out, on=["year", "fbd_region"], suffixes=("_old", "_new")); rel = (cmp.E_std_new / cmp.E_std_old - 1).abs().max()
-            print(f"[38] MENTAL 재현 대조: {len(cmp)}행, E_std 최대 상대차 {rel:.2e} (기존 02_패널/MENTAL_Estd.csv 그대로 사용)"); assert rel < 1e-6
+            print(f"[38] MENTAL reproduction check: {len(cmp)} rows, max relative difference of E_std {rel:.2e} (existing 02_패널/MENTAL_Estd.csv used as is)"); assert rel < 1e-6
         else:
             out.to_csv(f, index=False, encoding="utf-8-sig")
         G = D.groupby("fbd_region").agg(cases=("cases", "sum"), E=("E", "sum"), Es=("E_std", "sum"), old=("older_adult_share_raw", "mean"))
         rc, _ = spearmanr(G.cases / G.E, G.old); rs, _ = spearmanr(G.cases / G.Es, G.old)
         SUMMARY.append((T, CODES[T], len(fb), round(rc, 3), round(rs, 3), round(float((D.E_std / D.E).min()), 3), round(float((D.E_std / D.E).max()), 3)))
-        print(f"[38] {T}: 코드 {CODES[T] if len(CODES[T]) < 10 else str(CODES[T][0])+'~'+str(CODES[T][-1])} · 연령 비율 대체 {len(fb)}건 · SIR–고령 rho crude {rc:+.3f} → std {rs:+.3f} · E_std/E {SUMMARY[-1][5]}~{SUMMARY[-1][6]}")
+        print(f"[38] {T}: codes {CODES[T] if len(CODES[T]) < 10 else str(CODES[T][0])+'~'+str(CODES[T][-1])}; age-share fallbacks {len(fb)}; SIR-ageing rho crude {rc:+.3f} -> std {rs:+.3f}; E_std/E {SUMMARY[-1][5]}~{SUMMARY[-1][6]}")
     R = pd.concat(RATES); R["age10"] = pd.Categorical(R.age10, AGES, ordered=True)
     R.sort_values(["TAG", "year", "age10"])[["TAG", "year", "age10", "patients_sum", "denom_nat", "rate"]].to_csv(os.path.join(ROOT, "02_패널", "ALL_national_agerates_std.csv"), index=False, encoding="utf-8-sig")
-    print("[38] 저장: 02_패널/<TAG>_Estd.csv(8개, MENTAL 기존 유지) · 02_패널/ALL_national_agerates_std.csv · 04_분석/00_298코드_질환매핑.csv")
+    print("[38] saved: 02_패널/<TAG>_Estd.csv (8 files, existing MENTAL kept), 02_패널/ALL_national_agerates_std.csv, 04_분석/00_298코드_질환매핑.csv")
     print(R[R.year == 2024].pivot(index="age10", columns="TAG", values="rate").mul(1e3).round(2).to_string())

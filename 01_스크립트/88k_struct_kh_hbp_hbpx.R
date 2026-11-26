@@ -1,10 +1,10 @@
-#  사용(01_스크립트/ 에서): Rscript 88_mental_sensitivity.R <GROUP>   GROUP = nb | struct | kh | conf | period | maps | combine
-#  입력(읽기만): 04_분석/MENTAL/{config,panel,panel_INFO,HM_best}_MENTAL_std.*, results_std/nb_MENTAL.graph, results_std/S9·S10, results_std/S20_panel_extra.csv(88a)
-#  산출(새 이름만): results_std/S43_part_<analysis>.csv(분석별) → combine: results_std/S43_sensitivity_IRR.csv(긴 형식) · S43_sensitivity_fit.csv
+#  Usage (in 01_스크립트/): Rscript 88_mental_sensitivity.R <GROUP>   GROUP = nb | struct | kh | conf | period | maps | combine
+#  Inputs (read only): 04_분석/MENTAL/{config,panel,panel_INFO,HM_best}_MENTAL_std.*, results_std/nb_MENTAL.graph, results_std/S9 and S10, results_std/S20_panel_extra.csv (88a)
+#  Outputs (new names only): results_std/S43_part_<analysis>.csv (per analysis) -> combine: results_std/S43_sensitivity_IRR.csv (long format), S43_sensitivity_fit.csv
 #                   maps: results_std/S20_obs_fit_resid.csv, figs_std/S20_obs_fit_resid_pooled.png · _windows.png
-#  분석 목록(그룹): nb = main_queen(주, 재적합) · knn3·4·5 | struct = ICAR(besag)·iid·no_spatial·PC prior 완화 2종
-#    kh = Knorr-Held Type II·III·IV(generic0, Kronecker 구조 + 합 0 제약) | conf = RSR·도로포장률 추가·도시성 5분위·도시성 rw2·관외진료 비율·의원 밀도·둘 다
-#    period = 2020-21 제외·2015년 시작·경계변경 4곳 제외·boundary_flag 전체 제외·치매 제외 E(E_std_nondem)
+#  Analyses (groups): nb = main_queen (principal, refit), knn3/4/5 | struct = ICAR (besag), iid, no_spatial, two relaxed PC priors
+#    kh = Knorr-Held Type II, III, IV (generic0, Kronecker structure + sum-to-zero constraints) | conf = RSR, road pavement added, urbanicity quintiles, urbanicity rw2, outside-care share, clinic density, both
+#    period = 2020-21 excluded, start in 2015, 4 boundary-change districts excluded, all boundary_flag districts excluded, dementia-excluded E (E_std_nondem)
 suppressPackageStartupMessages({library(INLA);library(sf);library(spdep);library(jsonlite);library(Matrix)})
 args<-commandArgs(trailingOnly=TRUE);GROUP<-args[1];stopifnot(!is.na(GROUP))
 TAG<-Sys.getenv("TAG",unset="MENTAL");FOCAL<-Sys.getenv("FOCAL",unset="walking_practice_rate");VER<-Sys.getenv("ST_VER",unset="std");SUF<-paste0("_",VER)
@@ -24,7 +24,7 @@ if(file.exists(file.path(RES,"S20_panel_extra.csv"))){EX<-read.csv(file.path(RES
 DD<-merge(DD,EX,by=c("year","fbd_region"),all.x=TRUE,sort=FALSE);stopifnot(nrow(DD)==INFO$n_rows)}
 WIN<-INFO$windows
 
-## 그래프(81 과 같은 규칙) + 81 이 저장한 그래프와 대조
+## Graph (same rule as 81) + checked against the graph saved by 81
 G<-st_read(SHP,quiet=TRUE);G$region<-enc2utf8(G$region);n<-nrow(G)
 nb<-poly2nb(G,queen=TRUE);isl<-which(card(nb)==0);cen<-st_coordinates(st_centroid(st_geometry(G)))
 if(length(isl)){kn<-knearneigh(cen,k=1)$nn;for(i in isl){j<-kn[i,1];nb[[i]]<-sort(unique(c(nb[[i]][nb[[i]]>0],j)));nb[[j]]<-sort(unique(c(nb[[j]][nb[[j]]>0],i)))}}
@@ -56,26 +56,26 @@ save_part<-function(an,grp,m,vars,data,t0,note="",cmp="",added=character(0)){
 done<-function(an)file.exists(file.path(RES,sprintf("S43_part_%s.csv",an)))
 run<-function(an,grp,expr_fun,vars=MAINV,data=DD,note="",cmp=""){if(done(an)){LOG("%s exists, skip",an);return(invisible())};t0<-Sys.time();m<-expr_fun();save_part(an,grp,m,vars,data,t0,note,cmp);invisible(m)}
 
-## ───────── 1. 이웃 정의 ─────────
+## --------- 1. Neighbour definition ---------
 if(GROUP=="nb"){
-  m<-run("main_queen","1_neighbour",function()safe(MAINV),note="주모형 재적합(S3 와 같은 사양)",cmp="neighbour")
-  if(!is.null(m)){mu<-m$summary.fitted.values$mean   # 지도(9)용 적합 RR 저장
+  m<-run("main_queen","1_neighbour",function()safe(MAINV),note="principal-model refit (same specification as S3)",cmp="neighbour")
+  if(!is.null(m)){mu<-m$summary.fitted.values$mean   # Save fitted RR for the maps (9)
     fx<-m$summary.fixed$mean;names(fx)<-gsub("`","",rownames(m$summary.fixed));X<-as.matrix(DD[,MAINV]);lpf<-fx["(Intercept)"]+X%*%fx[MAINV]
     write.csv(data.frame(year=DD$year,fbd_region=DD$fbd_region,window=DD$window,cases=DD$cases,E=DD$E,fitted_RR=mu,fixed_lp=as.numeric(lpf)),file.path(RES,"S20_fitted_main.csv"),row.names=FALSE,fileEncoding="UTF-8")}
   for(k in 3:5){an<-sprintf("knn%d",k);if(done(an))next
     nbk<-make.sym.nb(knn2nb(knearneigh(cen,k=k)));gf<-file.path(RES,sprintf("S20_nb_knn%d.graph",k));nb2INLA(gf,nbk);gk<-inla.read.graph(gf)
-    run(an,"1_neighbour",function()safe(MAINV,sp=SPf("gk")),note=sprintf("KNN k=%d(중심점, 대칭화), 평균 이웃 %.2f, 부분그래프 %d",k,mean(card(nbk)),n.comp.nb(nbk)$nc),cmp="neighbour")}
+    run(an,"1_neighbour",function()safe(MAINV,sp=SPf("gk")),note=sprintf("KNN k=%d (centroids, symmetrised), mean neighbours %.2f, subgraphs %d",k,mean(card(nbk)),n.comp.nb(nbk)$nc),cmp="neighbour")}
 }
 
-## ───────── 2. 공간 구조·prior ─────────
+## --------- 2. Spatial structure and priors ---------
 if(GROUP=="struct"){
-  run("icar_besag","2_structure",function()safe(MAINV,sp="f(area,model='besag',graph=g,scale.model=TRUE,constr=TRUE,hyper=pcp)"),note="ICAR(besag)만",cmp="structure")
-  run("iid_only","2_structure",function()safe(MAINV,sp="f(area,model='iid',hyper=pcp)"),note="공간 iid 만",cmp="structure")
-  run("no_spatial","2_structure",function()safe(MAINV,sp=""),note="공간효과 없음(RW1+연도 iid 만)",cmp="structure")
+  run("icar_besag","2_structure",function()safe(MAINV,sp="f(area,model='besag',graph=g,scale.model=TRUE,constr=TRUE,hyper=pcp)"),note="ICAR (besag) only",cmp="structure")
+  run("iid_only","2_structure",function()safe(MAINV,sp="f(area,model='iid',hyper=pcp)"),note="spatial iid only",cmp="structure")
+  run("no_spatial","2_structure",function()safe(MAINV,sp=""),note="no spatial effect (RW1 + year iid only)",cmp="structure")
   pcA<-pcU(1,0.01,0.5,0.5);pcB<-pcU(2,0.05,0.5,0.5);pcC<-pcU(0.5,0.01,0.5,0.5)
-  run("pc_phi_flat","2_structure",function()safe(MAINV,sp=SPf(hyper="pcC")),note="BYM2 PC: prec(0.5,0.01) 유지, phi P(phi<0.5)=0.5(중립)",cmp="structure")
-  run("pc_relaxA","2_structure",function()safe(MAINV,sp=SPf(hyper="pcA")),note="BYM2 PC 완화 A: prec P(sd>1)=0.01, phi P(phi<0.5)=0.5",cmp="structure")
-  run("pc_relaxB","2_structure",function()safe(MAINV,sp=SPf(hyper="pcB")),note="BYM2 PC 완화 B: prec P(sd>2)=0.05, phi P(phi<0.5)=0.5",cmp="structure")
+  run("pc_phi_flat","2_structure",function()safe(MAINV,sp=SPf(hyper="pcC")),note="BYM2 PC: prec(0.5,0.01) kept, phi P(phi<0.5)=0.5 (neutral)",cmp="structure")
+  run("pc_relaxA","2_structure",function()safe(MAINV,sp=SPf(hyper="pcA")),note="BYM2 PC relaxed A: prec P(sd>1)=0.01, phi P(phi<0.5)=0.5",cmp="structure")
+  run("pc_relaxB","2_structure",function()safe(MAINV,sp=SPf(hyper="pcB")),note="BYM2 PC relaxed B: prec P(sd>2)=0.05, phi P(phi<0.5)=0.5",cmp="structure")
 }
 
 ## ───────── 3. Knorr-Held II·III·IV ─────────
@@ -83,8 +83,8 @@ if(GROUP=="kh"){
   khfit<-function(type,d) kh_fit_repaired(type,d,MAINV)
   for(ty in c("II","III","IV")){an<-sprintf("KH_type%s",ty);if(done(an))next
     inla.setOption(inla.timeout=if(ty=="IV")5400 else 0)
-    t0<-Sys.time();m<-khfit(ty,DD);note<-sprintf("Knorr-Held Type %s(BYM2+RW1+iid 위에 공간×시간 상호작용, 합 0 제약)",ty);d<-DD
-    if(FALSE&&is.null(m)&&ty=="IV"){LOG("KH IV full failed/timeout -> 2016-2024");d<-DD[DD$year>=2016,];d$time<-d$year-2015;d$yiid<-d$time;t0<-Sys.time();m<-khfit(ty,d);note<-paste(note,"— 전체 기간 실패/시간초과로 2016-2024 제한")}
+    t0<-Sys.time();m<-khfit(ty,DD);note<-sprintf("Knorr-Held Type %s (space x time interaction on top of BYM2+RW1+iid, sum-to-zero constraints)",ty);d<-DD
+    if(FALSE&&is.null(m)&&ty=="IV"){LOG("KH IV full failed/timeout -> 2016-2024");d<-DD[DD$year>=2016,];d$time<-d$year-2015;d$yiid<-d$time;t0<-Sys.time();m<-khfit(ty,d);note<-paste(note," - limited to 2016-2024 after failure/timeout over the full period")}
     save_part(an,"3_spacetime",m,MAINV,d,t0,note,if(identical(d,DD))"spacetime" else "spacetime_2016")}
   inla.setOption(inla.timeout=0)
 }
@@ -99,20 +99,20 @@ if(GROUP=="kh4x"){
   SUB<-Sys.getenv("SUB","all")
   if(SUB%in%c("all","a")&&!done("KH4_bw_twoway")){d<-DD;BW<-character(0)
     for(v in ROBV){mi<-ave(d[[v]],d$area,FUN=mean);mt<-ave(d[[v]],d$year,FUN=mean);d[[paste0(v,"__between")]]<-mi;d[[paste0(v,"__within")]]<-d[[v]]-mi-mt+mean(d[[v]]);BW<-c(BW,paste0(v,c("__between","__within")))}
-    vv<-c(setdiff(MAINV,ROBV),BW);t0<-Sys.time();save_part("KH4_bw_twoway","3_spacetime",khv(vv,d),vv,d,t0,"KH IV + 강건 집합 이원 중심화 분해")}
+    vv<-c(setdiff(MAINV,ROBV),BW);t0<-Sys.time();save_part("KH4_bw_twoway","3_spacetime",khv(vv,d),vv,d,t0,"KH IV + two-way centred decomposition of the robust set")}
   dsl<-grep("dyslip",MAINV,value=TRUE);scr<-grep("screening_uptake",MAINV,value=TRUE)
-  if(SUB%in%c("all","b")&&length(dsl)&&!done("KH4_drop_dyslipidemia")){vv<-setdiff(MAINV,dsl);t0<-Sys.time();save_part("KH4_drop_dyslipidemia","3_spacetime",khv(vv,DD),vv,DD,t0,"KH IV, 이상지질혈증(2018 정의 변경) 제외")}
-  if(SUB%in%c("all","c")&&length(scr)&&!done("KH4_drop_screening")){vv<-setdiff(MAINV,scr);t0<-Sys.time();save_part("KH4_drop_screening","3_spacetime",khv(vv,DD),vv,DD,t0,"KH IV, 검진 수검률 강제통제 제외")}
-  if(SUB%in%c("all","d")&&!done("KH4_S5_reproductive")&&!is.null(SETS[["S5_reproductive"]])){vv<-unique(c(SETS[["S5_reproductive"]],FORCED));t0<-Sys.time();save_part("KH4_S5_reproductive","3_spacetime",khv(vv,DD),vv,DD,t0,"KH IV, 간명 세트 S5")}
-  if(SUB%in%c("all","e")&&length(scr)&&!done("T0_drop_screening")){vv<-setdiff(MAINV,scr);t0<-Sys.time();save_part("T0_drop_screening","1_base",safe(vv,data=DD),vv,DD,t0,"기본형, 검진 수검률 강제통제 제외")}
+  if(SUB%in%c("all","b")&&length(dsl)&&!done("KH4_drop_dyslipidemia")){vv<-setdiff(MAINV,dsl);t0<-Sys.time();save_part("KH4_drop_dyslipidemia","3_spacetime",khv(vv,DD),vv,DD,t0,"KH IV, dyslipidaemia (definition change in 2018) excluded")}
+  if(SUB%in%c("all","c")&&length(scr)&&!done("KH4_drop_screening")){vv<-setdiff(MAINV,scr);t0<-Sys.time();save_part("KH4_drop_screening","3_spacetime",khv(vv,DD),vv,DD,t0,"KH IV, screening uptake forced control excluded")}
+  if(SUB%in%c("all","d")&&!done("KH4_S5_reproductive")&&!is.null(SETS[["S5_reproductive"]])){vv<-unique(c(SETS[["S5_reproductive"]],FORCED));t0<-Sys.time();save_part("KH4_S5_reproductive","3_spacetime",khv(vv,DD),vv,DD,t0,"KH IV, parsimonious set S5")}
+  if(SUB%in%c("all","e")&&length(scr)&&!done("T0_drop_screening")){vv<-setdiff(MAINV,scr);t0<-Sys.time();save_part("T0_drop_screening","1_base",safe(vv,data=DD),vv,DD,t0,"base model, screening uptake forced control excluded")}
   P80<-file.path(ROOT,"04_분석","MENTAL","results_std3","S23_panel_extra.csv")
   if(SUB%in%c("f","g")){X<-read.csv(P80,fileEncoding="UTF-8-BOM",stringsAsFactors=FALSE);X$fbd_region<-enc2utf8(X$fbd_region);d80<-merge(DD,X[,c("year","fbd_region","pop80_share")],by=c("year","fbd_region"),all.x=TRUE,sort=FALSE);d80<-d80[order(d80$id),];stopifnot(!anyNA(d80$pop80_share));vv<-c(MAINV,"pop80_share")
-    if(SUB=="f"&&!done("T0_add_pop80")){t0<-Sys.time();save_part("T0_add_pop80","1_base",safe(vv,data=d80),vv,d80,t0,"기본형 + 80세 이상 인구 비율 강제통제(std3형, 전체 인구 기준)")}
-    if(SUB=="g"&&!done("KH4_add_pop80")){t0<-Sys.time();save_part("KH4_add_pop80","3_spacetime",khv(vv,d80),vv,d80,t0,"KH IV + 80세 이상 인구 비율 강제통제")}}
+    if(SUB=="f"&&!done("T0_add_pop80")){t0<-Sys.time();save_part("T0_add_pop80","1_base",safe(vv,data=d80),vv,d80,t0,"base model + share aged 80 or over as forced control (std3 type, whole population)")}
+    if(SUB=="g"&&!done("KH4_add_pop80")){t0<-Sys.time();save_part("KH4_add_pop80","3_spacetime",khv(vv,d80),vv,d80,t0,"KH IV + share aged 80 or over as forced control")}}
   if(SUB%in%c("j","k")){X<-read.csv(file.path(RES,"S45_panel_longlag.csv"),fileEncoding="UTF-8-BOM",stringsAsFactors=FALSE);X$fbd_region<-enc2utf8(X$fbd_region);dl<-merge(DD,X,by=c("year","fbd_region"),all.x=TRUE,sort=FALSE);dl<-dl[order(dl$id),]
     FV2<-c("total_fertility_rate","mean_age_first_marriage_wife")
-    if(SUB=="j"&&!done("T0_lag10_fertility_marriage")){vv<-c(setdiff(MAINV,FV2),paste0(FV2,"__lag10"));t0<-Sys.time();save_part("T0_lag10_fertility_marriage","1_base",safe(vv,data=dl),vv,dl,t0,"합계출산율·초혼연령을 10년 전 값으로(2001-2014)")}
-    if(SUB=="k"&&!done("T0_base0004_fertility_marriage")){vv<-c(setdiff(MAINV,FV2),paste0(FV2,"__base0004"));t0<-Sys.time();save_part("T0_base0004_fertility_marriage","1_base",safe(vv,data=dl),vv,dl,t0,"합계출산율·초혼연령을 2000-2004 지역 평균(고정 노출)으로")}}
+    if(SUB=="j"&&!done("T0_lag10_fertility_marriage")){vv<-c(setdiff(MAINV,FV2),paste0(FV2,"__lag10"));t0<-Sys.time();save_part("T0_lag10_fertility_marriage","1_base",safe(vv,data=dl),vv,dl,t0,"total fertility rate and age at first marriage at values 10 years earlier (2001-2014)")}
+    if(SUB=="k"&&!done("T0_base0004_fertility_marriage")){vv<-c(setdiff(MAINV,FV2),paste0(FV2,"__base0004"));t0<-Sys.time();save_part("T0_base0004_fertility_marriage","1_base",safe(vv,data=dl),vv,dl,t0,"total fertility rate and age at first marriage as 2000-2004 district means (fixed exposure)")}}
   if(SUB%in%c("l","m")){X<-read.csv(file.path(RES,"S45_panel_longlag.csv"),fileEncoding="UTF-8-BOM",stringsAsFactors=FALSE);X$fbd_region<-enc2utf8(X$fbd_region);dl<-merge(DD,X,by=c("year","fbd_region"),all.x=TRUE,sort=FALSE);dl<-dl[order(dl$id),]
     FV2<-c("total_fertility_rate","mean_age_first_marriage_wife");suf<-if(SUB=="l")"__lag10" else "__base0004";an<-paste0("KH4",suf)
     if(!done(an)){vv<-c(setdiff(MAINV,FV2),paste0(FV2,suf));t0<-Sys.time();save_part(an,"3_spacetime",khv(vv,dl),vv,dl,t0,paste("KH IV +",suf))}}
@@ -121,50 +121,50 @@ if(GROUP=="kh4x"){
     out<-data.frame(fbd_region=G$region,RR=round(exp(sr$mean[1:n]),4),P_gt1=round(p1,4),class=ifelse(p1>0.95,"hotspot",ifelse(p1<0.05,"coldspot","neutral")))
     write.csv(out,file.path(RES,"S46_KH4_spatialRR.csv"),row.names=FALSE,fileEncoding="UTF-8");LOG("KH4 spatial: hot %d cold %d",sum(out$class=="hotspot"),sum(out$class=="coldspot"))}
   if(SUB=="h"&&!done("T0_obs_2015_noemp")){d<-DD[DD$year>=2020,];d$time<-d$year-2019;d$yiid<-d$time;vv<-setdiff(MAINV,c("regular_employee_share","female_employment_rate"))
-    t0<-Sys.time();save_part("T0_obs_2015_noemp","1_base",safe(vv,data=d),vv,d,t0,"2015-2024(1인가구 전 연도 관측), 대체 비중 큰 고용 2변수 제외")}
+    t0<-Sys.time();save_part("T0_obs_2015_noemp","1_base",safe(vv,data=d),vv,d,t0,"2015-2024 (single-person households observed in all years), two employment variables with large imputed shares excluded")}
   if(SUB=="i"){FV<-intersect(c("total_fertility_rate","mean_age_first_marriage_wife","fertility_rate_35_39","mean_maternal_age"),MAINV)
-    for(fv in FV){an<-paste0("T0_single_",fv);if(done(an))next;vv<-c(setdiff(MAINV,setdiff(FV,fv)));t0<-Sys.time();save_part(an,"1_base",safe(vv,data=DD),vv,DD,t0,paste("출산 변수 하나만:",fv))}}
+    for(fv in FV){an<-paste0("T0_single_",fv);if(done(an))next;vv<-c(setdiff(MAINV,setdiff(FV,fv)));t0<-Sys.time();save_part(an,"1_base",safe(vv,data=DD),vv,DD,t0,paste("one fertility variable only:",fv))}}
   inla.setOption(inla.timeout=0)
 }
 
-## ───────── 4~6. 공간 교란·음성대조·도시성·의료 이용 ─────────
+## --------- 4-6. Spatial confounding, negative controls, urbanicity, care use ---------
 if(GROUP=="conf"){
-  # RSR: BYM2 총 공간효과(잠재벡터 앞 n 개)를 시군구 평균 공변량(+절편은 constr)에 직교하도록 추가 제약
+  # RSR: extra constraints so that the BYM2 total spatial effect (first n elements of the latent vector) is orthogonal to the district-mean covariates (+intercept through constr)
   if(FALSE&&!done("RSR")){
    Xb<-apply(as.matrix(DD[,MAINV]),2,function(x)tapply(x,DD$area,mean))[as.character(1:n),];Xb<-scale(Xb,scale=FALSE)
     RSRC<<-list(A=cbind(t(Xb),matrix(0,ncol(Xb),n)),e=rep(0,ncol(Xb)))
-    run("RSR","4_spatial_confounding",function()safe(MAINV,sp=SPf(extra=",extraconstr=RSRC"),env=.GlobalEnv),note=sprintf("RSR: BYM2 총효과 ⟂ 시군구 평균 공변량 %d개(제약)",ncol(Xb)),cmp="main_data")}
-  run("negctl_road","5_negcontrol",function()safe(c(MAINV,"road_pavement_rate")),vars=c(MAINV,"road_pavement_rate"),note="도로포장률(음성대조)을 통제로 추가",cmp="main_data")
+    run("RSR","4_spatial_confounding",function()safe(MAINV,sp=SPf(extra=",extraconstr=RSRC"),env=.GlobalEnv),note=sprintf("RSR: BYM2 total effect orthogonal to %d district-mean covariates (constraints)",ncol(Xb)),cmp="main_data")}
+  run("negctl_road","5_negcontrol",function()safe(c(MAINV,"road_pavement_rate")),vars=c(MAINV,"road_pavement_rate"),note="road pavement rate (negative control) added as a control",cmp="main_data")
   DD$urban_q5f<-factor(DD$urban_q5);for(q in 2:5)DD[[sprintf("urbQ%d",q)]]<-as.integer(DD$urban_q5==q)
   V0<-setdiff(MAINV,"urban_population_share")
-  run("urban_quintile","5_negcontrol",function()safe(c(V0,sprintf("urbQ%d",2:5))),vars=c(V0,sprintf("urbQ%d",2:5)),note="도시지역 인구 비율 선형항 → 5분위 범주(기준 Q1)",cmp="main_data",data=DD)
-  run("urban_rw2","5_negcontrol",function()safe(V0,extra="f(urban_rw2_bin,model='rw2',scale.model=TRUE,constr=TRUE,hyper=pcp)",data=DD),vars=V0,note="도시지역 인구 비율 선형항 → 20분위 rw2",cmp="main_data",data=DD)
-  run("urban_q5_plus_road","5_negcontrol",function()safe(c(V0,sprintf("urbQ%d",2:5),"road_pavement_rate")),vars=c(V0,sprintf("urbQ%d",2:5),"road_pavement_rate"),note="도시성 5분위 + 도로포장률",cmp="main_data",data=DD)
-  run("access_outside","6_care_use",function()safe(c(MAINV,"outside_care_share")),vars=c(MAINV,"outside_care_share"),note="관외진료 비율(거주지 기준 전체 질환 관외/(관내+관외) 진료실인원, 1 SD) 추가",cmp="main_data")
-  run("access_clinics","6_care_use",function()safe(c(MAINV,"clinics_per_100k")),vars=c(MAINV,"clinics_per_100k"),note="의원 수/10만(1 SD) 추가",cmp="main_data")
-  run("access_both","6_care_use",function()safe(c(MAINV,"outside_care_share","clinics_per_100k")),vars=c(MAINV,"outside_care_share","clinics_per_100k"),note="관외진료 비율 + 의원 밀도 추가",cmp="main_data")
+  run("urban_quintile","5_negcontrol",function()safe(c(V0,sprintf("urbQ%d",2:5))),vars=c(V0,sprintf("urbQ%d",2:5)),note="urban population share linear term -> quintile categories (reference Q1)",cmp="main_data",data=DD)
+  run("urban_rw2","5_negcontrol",function()safe(V0,extra="f(urban_rw2_bin,model='rw2',scale.model=TRUE,constr=TRUE,hyper=pcp)",data=DD),vars=V0,note="urban population share linear term -> 20-quantile rw2",cmp="main_data",data=DD)
+  run("urban_q5_plus_road","5_negcontrol",function()safe(c(V0,sprintf("urbQ%d",2:5),"road_pavement_rate")),vars=c(V0,sprintf("urbQ%d",2:5),"road_pavement_rate"),note="urbanicity quintiles + road pavement rate",cmp="main_data",data=DD)
+  run("access_outside","6_care_use",function()safe(c(MAINV,"outside_care_share")),vars=c(MAINV,"outside_care_share"),note="outside-care share (care users outside the district of residence / (inside + outside), all diseases, 1 SD) added",cmp="main_data")
+  run("access_clinics","6_care_use",function()safe(c(MAINV,"clinics_per_100k")),vars=c(MAINV,"clinics_per_100k"),note="clinics per 100k (1 SD) added",cmp="main_data")
+  run("access_both","6_care_use",function()safe(c(MAINV,"outside_care_share","clinics_per_100k")),vars=c(MAINV,"outside_care_share","clinics_per_100k"),note="outside-care share + clinic density added",cmp="main_data")
 }
 
-## ───────── 7~8. 기간·지역·치매 offset ─────────
+## --------- 7-8. Periods, regions, dementia offset ---------
 if(GROUP=="period"){
   d<-DD;d$cases[d$year%in%2020:2021]<-NA
-  run("excl_2020_2021","7_period_region",function()safe(MAINV,data=d),data=d,note="2020-2021 결측 처리(시간 색인 유지)",cmp="excl_2020_2021")
+  run("excl_2020_2021","7_period_region",function()safe(MAINV,data=d),data=d,note="2020-2021 set missing (time index kept)",cmp="excl_2020_2021")
   d<-DD[DD$year>=2020,];d$time<-d$year-2019;d$yiid<-d$time
-  run("start_2020","7_period_region",function()safe(MAINV,data=d),data=d,note="2020-2024만(첫 해 제외, 공변량은 전체 기간 z 그대로)",cmp="start_2020")
+  run("start_2020","7_period_region",function()safe(MAINV,data=d),data=d,note="2020-2024 only (first year dropped, covariate z over the full period kept)",cmp="start_2020")
   d<-DD;d$cases[d$boundary_change==1]<-NA
-  run("excl_boundary_change","7_period_region",function()safe(MAINV,data=d),data=d,note="경계변경 4곳(세종·군위·청주·창원) 결측 처리(그래프 유지)",cmp="excl_bch")
+  run("excl_boundary_change","7_period_region",function()safe(MAINV,data=d),data=d,note="4 boundary-change districts (Sejong, Gunwi, Cheongju, Changwon) set missing (graph kept)",cmp="excl_bch")
   d<-DD;d$cases[d$boundary_any==1]<-NA
-  run("excl_boundary_any","7_period_region",function()safe(MAINV,data=d),data=d,note=sprintf("boundary_flag 있는 시군구 전체 + 세종·군위 %d곳 결측 처리(개명·표기정정·하위구 합산 포함)",length(unique(DD$area[DD$boundary_any==1]))),cmp="excl_bany")
-  run("dementia_E_nondem","8_dementia",function()safe(MAINV,ecol="E_sens"),note=sprintf("offset = %s(치매 112 제외 연령 프로파일, S10 재현)",INFO$offset_sensitivity),cmp="E_nondem")
+  run("excl_boundary_any","7_period_region",function()safe(MAINV,data=d),data=d,note=sprintf("all districts with a boundary_flag + Sejong and Gunwi, %d districts set missing (including renaming, respelling and sub-district sums)",length(unique(DD$area[DD$boundary_any==1]))),cmp="excl_bany")
+  run("dementia_E_nondem","8_dementia",function()safe(MAINV,ecol="E_sens"),note=sprintf("offset = %s (age profile excluding dementia 112, reproduces S10)",INFO$offset_sensitivity),cmp="E_nondem")
 }
 
-## ───────── 9. 관측·적합·잔차 지도 ─────────
+## --------- 9. Observed, fitted and residual maps ---------
 if(GROUP=="maps"){suppressPackageStartupMessages({library(ggplot2);library(dplyr);library(patchwork)})
   F<-read.csv(file.path(RES,"S20_fitted_main.csv"),fileEncoding="UTF-8",stringsAsFactors=FALSE);F$fbd_region<-enc2utf8(F$fbd_region);F$mu<-F$fitted_RR*F$E
   per<-c(pooled="2019-2024",setNames(sapply(names(WIN),function(k)sprintf("%d-%d",WIN[[k]][1],WIN[[k]][2])),names(WIN)))
   agg<-do.call(rbind,lapply(names(per),function(p){x<-if(p=="pooled")F else F[F$window==p,]
-    # 공변량 예측 RR: exp(고정효과 선형예측)을 기간 내 Σ E·pred = Σ cases 로 재척도(무작위효과 제외)
-    x$pf<-exp(x$fixed_lp);x$pf<-x$pf*sum(x$cases)/sum(x$E*x$pf);x$Epf<-x$E*x$pf   # (dplyr 함정: summarise 안에서 E 를 먼저 합치면 뒤의 E*pf 가 합계 E 를 씀 → 행 단위로 미리 계산)
+    # Covariate-predicted RR: exp(fixed-effect linear predictor) rescaled so that sum E*pred = sum cases within the period (random effects excluded)
+    x$pf<-exp(x$fixed_lp);x$pf<-x$pf*sum(x$cases)/sum(x$E*x$pf);x$Epf<-x$E*x$pf   # (dplyr trap: summing E first inside summarise makes the later E*pf use the summed E -> compute per row beforehand)
     a<-x%>%group_by(fbd_region)%>%summarise(cases=sum(cases),Esum=sum(E),mu=sum(mu),Epf=sum(Epf),.groups="drop")%>%rename(E=Esum)
     data.frame(period=p,years=per[[p]],fbd_region=a$fbd_region,cases=a$cases,E=round(a$E,1),SIR_obs=round(a$cases/a$E,4),RR_fit=round(a$mu/a$E,4),RR_cov=round(a$Epf/a$E,4),
       resid_fit=round(a$cases/a$mu,4),resid_cov=round(a$cases/a$Epf,4),stringsAsFactors=FALSE)}))
@@ -192,9 +192,9 @@ if(GROUP=="maps"){suppressPackageStartupMessages({library(ggplot2);library(dplyr
 }
 
 ## ───────── combine ─────────
-#  S50_resid_moran_by_spec.csv : 사양별 잔차 Moran(81 S3와 같은 Pearson 잔차·시군구 평균·999 순열, 11/18부터 양측)  (H-M5, H-BZ1)
-#  S50_parsimonious.csv        : 강제통제 + 다중우주 강건 변수만의 간결 모형 계수·WAIC        (H-M9, H-BZ3)
-#  S50_region_slopes.csv       : 강건 변수별 5권역 기울기(권역별 변수 분리) + WAIC 차이      (H-M6, H-AB4)
+#  S50_resid_moran_by_spec.csv : residual Moran by specification (same Pearson residuals as 81 S3, district means, 999 permutations, two-sided)
+#  S50_parsimonious.csv        : coefficients and WAIC of a parsimonious model with forced controls + multiverse-robust variables only
+#  S50_region_slopes.csv       : slopes in 5 regions for each robust variable (variable split by region) + WAIC difference
 if(GROUP=="review"){
   F50<-file.path(RES,"S50_resid_moran_by_spec.csv");F50p<-file.path(RES,"S50_parsimonious.csv");F50r<-file.path(RES,"S50_region_slopes.csv")
   OBSR<-G$region%in%unique(DD$fbd_region[!is.na(DD$cases)])
@@ -213,17 +213,17 @@ if(GROUP=="review"){
       if(nm=="parsimonious"){r<-do.call(rbind,lapply(s$v,function(v)irr(m,v)));r$role<-ifelse(r$cov%in%FORCED,"forced","robust");r$WAIC<-round(m$waic$waic,1);write.csv(r,F50p,row.names=FALSE,fileEncoding="UTF-8")}
       LOG("%-18s WAIC %9.1f  resid Moran %.3f (p %.3f)  %.1f min",nm,rows[[nm]]$WAIC,rm["I"],rm["p"],as.numeric(difftime(Sys.time(),t0,units="mins")))}
     write.csv(do.call(rbind,rows),F50,row.names=FALSE,fileEncoding="UTF-8")}
-  if(!file.exists(F50r)){   # 5권역(시도 이름 → 권역; 이름 결합은 시도 수준 고정 사전으로만)
+  if(!file.exists(F50r)){   # 5 regions (province name -> region; name matching only through a fixed province-level dictionary)
     RG<-c("서울시"="Capital","인천시"="Capital","경기도"="Capital","대전시"="Chungcheong","세종시"="Chungcheong","충청북도"="Chungcheong","충청남도"="Chungcheong","광주시"="Honam","전라북도"="Honam","전라남도"="Honam",
           "부산시"="Yeongnam","대구시"="Yeongnam","울산시"="Yeongnam","경상북도"="Yeongnam","경상남도"="Yeongnam","강원도"="Gangwon-Jeju","제주도"="Gangwon-Jeju")
-    DD$rg<-unname(RG[enc2utf8(DD$sido_std)]);if(anyNA(DD$rg))stop("권역 미매칭 시도: ",paste(unique(DD$sido_std[is.na(DD$rg)]),collapse=","))
+    DD$rg<-unname(RG[enc2utf8(DD$sido_std)]);if(anyNA(DD$rg))stop("provinces without a region: ",paste(unique(DD$sido_std[is.na(DD$rg)]),collapse=","))
     m0<-safe(MAINV);w0<-m0$waic$waic;out<-list()
     for(v in ROBV){D2<-DD;nv<-character(0);for(r in unique(DD$rg)){cn<-paste0(v,"__",gsub("-","_",r));D2[[cn]]<-D2[[v]]*(D2$rg==r);nv<-c(nv,cn)}
       m<-safe(c(setdiff(MAINV,v),nv),data=D2);if(is.null(m))next
       r<-do.call(rbind,lapply(nv,function(x)irr(m,x)));r$covariate<-v;r$region<-sub(paste0("^",v,"__"),"",r$cov);r$n_district_years<-sapply(r$region,function(x)sum(gsub("-","_",DD$rg)==x))
       r$dWAIC_vs_common<-round(m$waic$waic-w0,1);r$common_IRR<-irr(m0,v)$IRR;out[[v]]<-r;LOG("region slopes %s dWAIC %.1f",v,r$dWAIC_vs_common[1])}
     write.csv(do.call(rbind,out),F50r,row.names=FALSE,fileEncoding="UTF-8")}
-  F50a<-file.path(RES,"S50_access_sensitivity.csv")   # 접근성 대리(관외 외래 비율) 추가 민감도(17 §6 A2), 패널에 있을 때만
+  F50a<-file.path(RES,"S50_access_sensitivity.csv")   # Extra sensitivity with an access proxy (outside outpatient share), only when present in the panel
   if(!file.exists(F50a)&&"outside_care_share"%in%names(DD)){m<-safe(c(MAINV,"outside_care_share"))
     if(!is.null(m)){r<-do.call(rbind,lapply(c(MAINV,"outside_care_share"),function(v)irr(m,v)));r$role<-ifelse(r$cov%in%HYPV,"hypothesis",ifelse(r$cov%in%FORCED,"forced","added"));r$WAIC<-round(m$waic$waic,1)
       m0a<-safe(MAINV);r$main_IRR<-sapply(r$cov,function(v)if(v%in%MAINV)irr(m0a,v)$IRR[1] else NA);write.csv(r,F50a,row.names=FALSE,fileEncoding="UTF-8");LOG("access sensitivity WAIC %.1f",r$WAIC[1])}}
@@ -233,8 +233,8 @@ if(GROUP=="combine"){
   fs<-list.files(RES,pattern="^S43_part_.*\\.csv$",full.names=TRUE);P<-do.call(rbind,lapply(fs,function(f)read.csv(f,fileEncoding="UTF-8",stringsAsFactors=FALSE)))
   ad<-function(f,an,grp,note,cmp){x<-read.csv(file.path(RES,f),stringsAsFactors=FALSE);data.frame(analysis=an,group=grp,cov=x$cov,IRR=x$IRR,lo=x$lo,hi=x$hi,cred=x$cred,
     role=ifelse(x$cov%in%HYPV,"hypothesis",ifelse(x$cov%in%FORCED,"forced","added")),WAIC=x$WAIC,DIC=NA,n_obs=INFO$n_rows,n_regions=INFO$n_sgg,years="2019-2024",phi=NA,comparable_group=cmp,minutes=NA,note=note,stringsAsFactors=FALSE)}
-  P<-rbind(P,ad("S9_typeI_IRR.csv","KH_typeI_S9","3_spacetime","Knorr-Held Type I(기존 S9, 81)","spacetime"),ad("S10_offset_sensitivity_IRR.csv","dementia_E_nondem_S10","8_dementia",sprintf("기존 S10(81) offset %s",INFO$offset_sensitivity),"E_nondem"))
-  # 비교 가능 집단(같은 자료·같은 offset): 주모형 자료 = main_data + neighbour + structure + spacetime
+  P<-rbind(P,ad("S9_typeI_IRR.csv","KH_typeI_S9","3_spacetime","Knorr-Held Type I (existing S9, 81)","spacetime"),ad("S10_offset_sensitivity_IRR.csv","dementia_E_nondem_S10","8_dementia",sprintf("existing S10 (81) offset %s",INFO$offset_sensitivity),"E_nondem"))
+  # Comparable group (same data and offset): principal-model data = main_data + neighbour + structure + spacetime
   P$cmp2<-ifelse(P$comparable_group%in%c("neighbour","structure","spacetime","main_data"),"main_data",P$comparable_group)
   w<-unique(P[,c("analysis","comparable_group","cmp2","WAIC")]);mainW<-w$WAIC[w$analysis=="main_queen"]
   P$dWAIC_vs_main<-ifelse(P$cmp2=="main_data",round(P$WAIC-mainW,1),NA)
@@ -245,7 +245,7 @@ if(GROUP=="combine"){
   ROB<-read.csv(file.path(RES,"S7_multiverse_summary.csv"),stringsAsFactors=FALSE);ROBV<-ROB$cov[ROB$robust];P$robust8<-P$cov%in%ROBV
   P<-P[order(P$group,P$analysis,match(P$role,c("hypothesis","forced","added")),match(P$cov,c(HYPV,FORCED))),]
   P$cmp2<-NULL;write.csv(P,file.path(RES,"S43_sensitivity_IRR.csv"),row.names=FALSE,fileEncoding="UTF-8")
-  # 분석별 요약
+  # Summary by analysis
   sm<-do.call(rbind,lapply(split(P,P$analysis),function(x){h<-x[x$role=="hypothesis",];r<-h[h$robust8,];wk<-h[h$cov==FOCAL,]
     data.frame(analysis=x$analysis[1],group=x$group[1],WAIC=x$WAIC[1],dWAIC_vs_main=x$dWAIC_vs_main[1],comparable_group=x$comparable_group[1],n_obs=x$n_obs[1],years=x$years[1],phi=x$phi[1],
       n_cred_hyp=sum(h$cred,na.rm=TRUE),robust8_cred_same_sign=sum(r$cred&r$same_sign_as_main,na.rm=TRUE),robust8_lost=paste(r$cov[!(r$cred&r$same_sign_as_main)],collapse=";"),
@@ -260,16 +260,16 @@ if(GROUP=="prior3"){
   phB<<-list(prec=list(prior="pc.prec",param=c(0.5,0.01)),phi=list(prior="logitbeta",param=c(1,1)))
   phJ<<-list(prec=list(prior="pc.prec",param=c(0.5,0.01)),phi=list(prior="logitbeta",param=c(0.5,0.5)))
   phP<<-list(prec=list(prior="pc.prec",param=c(0.5,0.01)),phi=list(prior="pc",param=c(0.5,2/3)))
-  run("phi_prior_pc","2_structure",function()safe(MAINV,sp=SPf(hyper="phP"),env=.GlobalEnv),note="BYM2 φ ~ PC(0.5, 2/3)(주모형과 같음, 같은 run 기준)",cmp="structure")
+  run("phi_prior_pc","2_structure",function()safe(MAINV,sp=SPf(hyper="phP"),env=.GlobalEnv),note="BYM2 phi ~ PC(0.5, 2/3) (as in the principal model, same-run reference)",cmp="structure")
   run("phi_prior_beta11","2_structure",function()safe(MAINV,sp=SPf(hyper="phB"),env=.GlobalEnv),note="BYM2 φ ~ Beta(1,1)(logitbeta)",cmp="structure")
   run("phi_prior_jeffreys","2_structure",function()safe(MAINV,sp=SPf(hyper="phJ"),env=.GlobalEnv),note="BYM2 φ ~ Beta(0.5,0.5)(Jeffreys, logitbeta)",cmp="structure")
 }
 if(GROUP=="waicpt"){
   PW<-file.path(RES,"B145_pointwise_waic.csv")
   if(!file.exists(PW)){L<-list()
-    t0<-Sys.time();m<-safe(MAINV);save_part("WAICPT_main","1_neighbour",m,MAINV,DD,t0,"주모형 재적합(점별 WAIC 저장용)","neighbour");L$main<-m$waic$local.waic
+    t0<-Sys.time();m<-safe(MAINV);save_part("WAICPT_main","1_neighbour",m,MAINV,DD,t0,"principal-model refit (pointwise WAIC saved)","neighbour");L$main<-m$waic$local.waic
     for(ty in c("II","III","IV")){inla.setOption(inla.timeout=if(ty=="IV")5400 else 0);t0<-Sys.time();m<-kh_fit_repaired(ty,DD,MAINV)
-      save_part(paste0("WAICPT_KH_type",ty),"3_spacetime",m,MAINV,DD,t0,sprintf("Knorr-Held Type %s 재적합(점별 WAIC 저장용)",ty),"spacetime");L[[paste0("KH_",ty)]]<-if(is.null(m))rep(NA,nrow(DD)) else m$waic$local.waic}
+      save_part(paste0("WAICPT_KH_type",ty),"3_spacetime",m,MAINV,DD,t0,sprintf("Knorr-Held Type %s refit (pointwise WAIC saved)",ty),"spacetime");L[[paste0("KH_",ty)]]<-if(is.null(m))rep(NA,nrow(DD)) else m$waic$local.waic}
     inla.setOption(inla.timeout=0)
     write.csv(data.frame(year=DD$year,fbd_region=DD$fbd_region,L,check.names=FALSE),PW,row.names=FALSE,fileEncoding="UTF-8")}
   X<-read.csv(PW,fileEncoding="UTF-8",check.names=FALSE);ms<-setdiff(names(X),c("year","fbd_region"));nn<-nrow(X);R<-NULL
@@ -279,14 +279,14 @@ if(GROUP=="waicpt"){
 if(GROUP=="evar"){EV<-read.csv(file.path(RES,"E_variants_HBP.csv"),fileEncoding="UTF-8-BOM",stringsAsFactors=FALSE);EV$fbd_region<-enc2utf8(EV$fbd_region)
   k<-match(paste(DD$year,DD$fbd_region),paste(EV$year,EV$fbd_region));stopifnot(!anyNA(k),max(abs(EV$E_std[k]/DD$E-1))<1e-6)
   DD$E_fixed2015<-EV$E_fixed2015[k];DD$E_f75_09<-EV$E_f75_0.9[k];DD$E_f75_11<-EV$E_f75_1.1[k]
-  run("E_fixed2015","8_offset",function()safe(MAINV,data=DD,ecol="E_fixed2015"),data=DD,note="E = 2015 전국 성×연령 기준 충족률 고정(연도 재척도 없음, 39d 규칙)",cmp="E_fixed2015")
-  run("E_f75_0.9","8_offset",function()safe(MAINV,data=DD,ecol="E_f75_09"),data=DD,note="E = 75+ 3구간 전국 율 ×0.9(연도 재척도, 39c 규칙)",cmp="E_f75")
-  run("E_f75_1.1","8_offset",function()safe(MAINV,data=DD,ecol="E_f75_11"),data=DD,note="E = 75+ 3구간 전국 율 ×1.1(연도 재척도, 39c 규칙)",cmp="E_f75")
+  run("E_fixed2015","8_offset",function()safe(MAINV,data=DD,ecol="E_fixed2015"),data=DD,note="E = national 2015 sex x age criterion rates fixed (no yearly rescaling)",cmp="E_fixed2015")
+  run("E_f75_0.9","8_offset",function()safe(MAINV,data=DD,ecol="E_f75_09"),data=DD,note="E = national rates of the three 75+ groups x0.9 (yearly rescaling)",cmp="E_f75")
+  run("E_f75_1.1","8_offset",function()safe(MAINV,data=DD,ecol="E_f75_11"),data=DD,note="E = national rates of the three 75+ groups x1.1 (yearly rescaling)",cmp="E_f75")
 }
 if(GROUP=="pvar"){
   PV<-list(orig=file.path(Sys.getenv("ST_ROOT_ORIG"),"04_분석","HBP","panel_HBP_std3.csv"),corr=file.path(OUTD,"panel_HBP_std3.csv"),vonly=file.path(RES,"panel_HBP_vonly.csv"),blonly=file.path(RES,"panel_HBP_blonly.csv"))
   for(nm in names(PV)){X<-read.csv(PV[[nm]],fileEncoding="UTF-8-BOM",stringsAsFactors=FALSE);X$fbd_region<-enc2utf8(X$fbd_region)
     k<-match(paste(DD$year,DD$fbd_region),paste(X$year,X$fbd_region));stopifnot(!anyNA(k),all(X$cases[k]==DD$cases))
     d<-DD;for(v in MAINV)d[[v]]<-X[[v]][k]
-    run(paste0("panel_",nm),"9_panel_version",function()safe(MAINV,data=d),data=d,note=sprintf("주모형(S1_narrative_full, NB) 패널 %s: %s",nm,PV[[nm]]),cmp="panel")}
+    run(paste0("panel_",nm),"9_panel_version",function()safe(MAINV,data=d),data=d,note=sprintf("principal model (S1_narrative_full, NB) panel %s: %s",nm,PV[[nm]]),cmp="panel")}
 }

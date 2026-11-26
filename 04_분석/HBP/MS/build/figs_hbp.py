@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-#  Fig 1 (A) 2018-24 SIR 지도 + Gi* 핫·콜드 윤곽 (B) 전국 의심 판정 비율 2011-24(2018 정의 변경) (C) 핫·기타·콜드 중앙값 · Fig 2 체육시설·수검률·걷기의 모형별 비
+#  Fig 1 (A) 2018-24 SIR map + Gi* hot/cold outlines (B) national suspected-case proportion 2011-24 (definition change in 2018) (C) hot/other/cold medians; Fig 2 model-wise estimates for sports facilities, screening uptake and walking
 import os, json, unicodedata, numpy as np, pandas as pd, geopandas as gpd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap, BoundaryNorm
@@ -31,7 +31,7 @@ def save(fig, k, dpi):
     im = Image.open(p).convert("RGB"); im.save(p, dpi=(dpi, dpi)); im.save(os.path.join(OUTF, f"Figure_{k}.tif"), dpi=(dpi, dpi), compression="tiff_lzw"); return im.size
 ND = "–"
 
-# Fig 1 — (A) 지도 위 왼쪽, (B) 위 오른쪽, (C) 아래 전체 폭
+# Fig 1 - (A) map top left, (B) top right, (C) full width below
 fig = plt.figure(figsize=(W, 8.6))
 ax = fig.add_axes([0.0, 0.43, 0.56, 0.50]); gg = G.merge(GI[["sigungu_cd", "SIR", "cls"]], left_on="cd", right_on="sigungu_cd", how="left"); assert gg.SIR.notna().all() and len(gg) == 229
 BR = [0, 0.90, 0.95, 1.00, 1.05, 1.10, 9]; LB = ["<0.90", f"0.90{ND}0.94", f"0.95{ND}0.99", f"1.00{ND}1.04", f"1.05{ND}1.09", "≥1.10"]

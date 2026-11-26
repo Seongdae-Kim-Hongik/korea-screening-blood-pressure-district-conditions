@@ -1,6 +1,6 @@
-#  입력 = 88g_sens_prep.py 산출 S41_panel_*. 산출 = results_<VER>/S41_part_<analysis>.csv(공변량별 IRR + 적합 요약), S41_hot_<analysis>.csv(핫스팟)
-#  GROUP 1 = 우도·시간·평활·Spatial+·지연·극단·이동평균·비교결과 / 2 = 시도 빼기 / 3 = 연도 빼기·짝홀·2024 조건부 검증 / 4 = 대체 잡음 20회
-#        5 = 같은 기간 비지연 비교 / 6 = 이원 분해(강건 집합)·변수 제외(DROPS)
+#  Input = S41_panel_* from 88g_sens_prep.py. Outputs = results_<VER>/S41_part_<analysis>.csv (IRR by covariate + fit summary), S41_hot_<analysis>.csv (hotspots)
+#  GROUP 1 = likelihood, time, smoothing, Spatial+, lags, extremes, moving average, comparison outcomes / 2 = leave out provinces / 3 = leave out years, odd/even, 2024 conditional check / 4 = 20 imputation noise draws
+#        5 = same-period unlagged comparison / 6 = two-way decomposition (robust set), variable exclusion (DROPS)
 suppressPackageStartupMessages({library(INLA);library(sf);library(spdep);library(jsonlite)})
 TAG<-Sys.getenv("TAG");stopifnot(nzchar(TAG));VER<-Sys.getenv("ST_VER",unset="std");SUF<-if(nzchar(VER))paste0("_",VER) else ""
 ROOT<-normalizePath(file.path(dirname(sub("--file=","",grep("--file=",commandArgs(),value=TRUE))),".."))

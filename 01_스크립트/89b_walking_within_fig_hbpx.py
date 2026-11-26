@@ -1,7 +1,7 @@
-"""89b_walking_within_fig_hbpx.py — HBP variant of 89b.
-바뀐 점: TAG=HBP, 변수 = 주모형 credible 3개(공공체육시설·비만율·수급률) + 걷기 실천율, 기간 = 사전지정 창 W1 2019-21 / W2 2022-24,
-         이원 중심화(지역 평균·연도 평균 제거) 후 log SIR 과 공변량 원척도 편차의 10분위 평균±1.96 SE, OLS 기울기.
-입력: 04_분석/HBP/panel_HBP_std3.csv(…_raw, cases, E). 산출: results_std3_extra/figs/HBP_FS_twoway_within.png, results_std3_extra/S30_twoway_within_bins.csv"""
+"""89b_walking_within_fig_hbpx.py - HBP variant of 89b.
+Changes: TAG=HBP, variables = the 3 credible principal-model variables (public sports facilities, obesity, public assistance) + walking, periods = pre-specified windows W1 2019-21 / W2 2022-24,
+         after two-way centring (district and year means removed), decile means +-1.96 SE of log SIR against raw-scale covariate deviations, OLS slope.
+Input: 04_분석/HBP/panel_HBP_std3.csv (..._raw, cases, E). Outputs: results_std3_extra/figs/HBP_FS_twoway_within.png, results_std3_extra/S30_twoway_within_bins.csv"""
 import os, numpy as np, pandas as pd, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 B = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "04_분석", "HBP"); RX = f"{B}/results_std3_extra"; os.makedirs(f"{RX}/figs", exist_ok=True)
 P = pd.read_csv(f"{B}/panel_HBP_std3.csv", encoding="utf-8-sig")

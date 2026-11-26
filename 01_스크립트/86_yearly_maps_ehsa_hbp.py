@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# 86 — 연도별 평활 SIR 지도(F45/F45b) + EHSA(Esri 17분류, T24) + EB SIR 연도별 Moran(T24b) + 지속성(Kendall W·인구보존 영모형, T34/T34c)
-#  원형: FBD 595_salm_yearly_persistence.R(9/15 Kendall W 버그 수정판) · 411b_ehsa_esri.R/578(Esri 표준) — 같은 정의를 파이썬으로 옮김. INLA 미사용.
-#  입력: 04_분석/<TAG>/panel_<TAG><SUF>.csv(cases, E = 그 버전의 기대건수) · results<SUF>/nb_<TAG>.graph(81 이 만든 queen+섬 최근접 그래프, final.shp 순서)
-#  정의
-#   - 평활 SIR = 연도마다 Marshall 전역 경험적 베이즈(spdep::EBest estmm와 같은 식, 기대건수 E를 '인구' 자리에) — 관측/기대의 비(SIR)이지 조율이 아님.
-#   - EHSA: 연도별 EB SIR 의 Getis-Ord Gi*(자기 포함 행표준화 W, 같은 그래프), |z|>1.96 = hot/cold 연도; Mann-Kendall = 연도 vs z 의 Kendall τ(P<0.05).
-#           Esri 분류(411b와 동일): 마지막 해 hot/cold 여부 → ≥90% 연도 조건(ceil(0.9·T)) → Intensifying/Diminishing/Persistent, New, Consecutive, Oscillating, Sporadic; 마지막 해 아님 + ≥90% = Historical.
-#   - 지속성: 연도별 원 SIR 순위(1=최고, 동률 평균)의 Kendall W(동률 보정; 미보정 병기). 영모형 (i) 연도 내 라벨 순열 (ii) Poisson(E × 그 해 전국 SIR) — 시군구 인구규모·연도 수준 보존,
-#            영모형 순위도 관측과 같은 SIR(모의건수/E)·동률 처리(9/15 수정). 시군구별 'SIR>1 연수'의 영모형 기대·P·BH-FDR.
-#  산출: results<SUF>/S11_ehsa.csv(시군구별) · S11_ehsa_summary.csv(17분류 수) · S11b_moran_yearly_EB.csv · S12_persistence.csv(Kendall W) · S12b_persistence_district.csv · S12c_yearly_EB_SIR.csv
+# 86 - yearly smoothed SIR maps (F45/F45b) + EHSA (Esri 17 categories, T24) + yearly Moran of EB SIR (T24b) + persistence (Kendall W, population-preserving null model, T34/T34c)
+#  Same definitions as the earlier R implementations (Kendall W bug fixed; Esri standard), ported to Python. No INLA.
+#  Inputs: 04_분석/<TAG>/panel_<TAG><SUF>.csv (cases, E = expected counts of that version), results<SUF>/nb_<TAG>.graph (queen + nearest-island graph made by 81, final.shp order)
+#  Definitions
+#   - Smoothed SIR = Marshall global empirical Bayes each year (same formula as spdep::EBest estmm, with expected counts E in place of population) - a ratio of observed to expected (SIR), not a crude rate.
+#   - EHSA: Getis-Ord Gi* of yearly EB SIR (row-standardised W including self, same graph), |z|>1.96 = hot/cold year; Mann-Kendall = Kendall tau of year vs z (P<0.05).
+#           Esri categories: hot/cold in the last year -> condition on >=90% of years (ceil(0.9*T)) -> Intensifying/Diminishing/Persistent, New, Consecutive, Oscillating, Sporadic; not the last year + >=90% = Historical.
+#   - Persistence: Kendall W of yearly raw SIR ranks (1 = highest, ties averaged; tie-corrected, uncorrected also given). Null models (i) label permutation within year (ii) Poisson(E x that year's national SIR) - preserves district size and yearly level,
+#            null-model ranks use the same SIR (simulated counts/E) and tie handling as observed. Null expectation, P and BH-FDR of the number of years with SIR>1 by district.
+#  Outputs: results<SUF>/S11_ehsa.csv (by district), S11_ehsa_summary.csv (counts of the 17 categories), S11b_moran_yearly_EB.csv, S12_persistence.csv (Kendall W), S12b_persistence_district.csv, S12c_yearly_EB_SIR.csv
 #        figs<SUF>/<TAG>_F45_yearly_EB_SIR.png · _F45b_yearly_relSIR.png · _F24_EHSA.png · _F46_persistence.png · <TAG>_F45_F24_F46_captions.json
 import os, sys, json, math, unicodedata
 import numpy as np, pandas as pd, geopandas as gpd
 from scipy.stats import kendalltau, rankdata
-import warnings; warnings.filterwarnings("ignore", category=RuntimeWarning, message=".*matmul.*")   # macOS Accelerate 가짜 경고
+import warnings; warnings.filterwarnings("ignore", category=RuntimeWarning, message=".*matmul.*")   # Spurious macOS Accelerate warning
 import matplotlib as mpl; mpl.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap, BoundaryNorm
 from matplotlib.patches import Patch
@@ -26,7 +26,7 @@ NFC = lambda s: unicodedata.normalize("NFC", str(s)).strip()
 mpl.rcParams.update({"font.family": ["Helvetica Neue", "Arial", "Apple SD Gothic Neo"], "font.size": 9, "pdf.fonttype": 42})
 B = 2000; rng = np.random.default_rng(20261019)
 log = lambda *a: print(f"[86 {TAG}{SUF}]", *a, flush=True)
-# ---- 자료 ----
+# ---- Data ----
 D = pd.read_csv(os.path.join(OUT, f"panel_{TAG}{SUF}.csv"), encoding="utf-8-sig"); D["fbd_region"] = D.fbd_region.map(NFC)
 G = gpd.read_file(SHP); G["region"] = G.region.map(NFC); n = len(G); regs = list(G.region)
 lines = open(os.path.join(RES, f"nb_{TAG}.graph")).read().split("\n"); assert int(lines[0]) == n
@@ -36,14 +36,14 @@ for ln in lines[1:]:
     if len(t) >= 2: i = int(t[0]) - 1; NB[i] = [int(x) - 1 for x in t[2:]]; assert len(NB[i]) == int(t[1])
 assert all(i in NB[j] for i in range(n) for j in NB[i]), "graph not symmetric"
 YRS = sorted(D.year.unique()); T = len(YRS)
-obs = np.array([r in set(D.fbd_region) for r in regs]); idx = np.where(obs)[0]; m = len(idx)   # 미관측 시군구는 모든 계산에서 제외(부분그래프)
+obs = np.array([r in set(D.fbd_region) for r in regs]); idx = np.where(obs)[0]; m = len(idx)   # Unobserved districts are excluded from all calculations (subgraph)
 pos = {g: k for k, g in enumerate(idx)}
 O = np.full((T, m), np.nan); E = np.full((T, m), np.nan)
 for (y, r), g in D.groupby(["year", "fbd_region"]):
     O[YRS.index(y), pos[regs.index(r)]] = g.cases.sum(); E[YRS.index(y), pos[regs.index(r)]] = g.E.sum()
 assert not np.isnan(O).any() and not np.isnan(E).any(), "panel not complete over observed districts × years"
 nbo = [[pos[j] for j in NB[i] if j in pos] for i in idx]
-# ---- (a) 연도별 EB 평활 SIR (Marshall global, spdep EBest 식) ----
+# ---- (a) Yearly EB smoothed SIR (Marshall global, spdep EBest formula) ----
 def ebest(o, e):
     r = o / e; b = o.sum() / e.sum(); s2 = (e * (r - b) ** 2).sum() / e.sum(); a = max(s2 - b / e.mean(), 0.0)
     return b + a * (r - b) / (a + b / e)
@@ -54,7 +54,7 @@ yr.to_csv(os.path.join(RES, "S12c_yearly_EB_SIR.csv"), index=False, encoding="ut
 BR = [0, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 99]; LAB8 = ["<0.67", "0.67-0.8", "0.8-0.9", "0.9-1", "1-1.1", "1.1-1.25", "1.25-1.5", ">=1.5"]
 PAL8 = ["#2166AC", "#4393C3", "#92C5DE", "#D1E5F0", "#FDDBC7", "#F4A582", "#D6604D", "#B2182B"]
 G["sido"] = G.sigungu_cd.astype(str).str[:2]; SIDO = G.dissolve("sido")
-def mainland_limits():   # 울릉·독도 같은 먼 섬 때문에 지도가 작아지지 않게 경계는 전체 범위 그대로 두되 여백만 줄임
+def mainland_limits():   # Keep the full extent so distant islands do not shrink the map, only reduce the margins
     b = G.total_bounds; return (b[0], b[2]), (b[1], b[3])
 XL, YL = mainland_limits()
 def draw(ax, vals, title, br=BR, pal=PAL8, outline=None, ocol="black"):
@@ -75,11 +75,11 @@ def grid14(mat, fname, legtitle):
     plt.tight_layout(); fig.savefig(os.path.join(FIG, fname), dpi=250, facecolor="white"); plt.close(fig)
 grid14(EB, f"{TAG}_F45_yearly_EB_SIR.png", "EB-smoothed SIR"); grid14(EB / NAT[:, None], f"{TAG}_F45b_yearly_relSIR.png", "EB-smoothed SIR\nrelative to national\nSIR of the year")
 log("F45 done; national SIR by year", dict(zip(YRS, NAT.round(3))))
-# ---- (b) EHSA: Gi* (include.self, 행표준화) + MK ----
-def gistar(x):   # spdep::localG(x, include.self(nb) W 스타일) 와 같은 식: Gi* = (Σ w x − x̄ Σw)/(s √((n Σw² − (Σw)²)/(n−1))), x̄·s는 전체(n) 기준
+# ---- (b) EHSA: Gi* (include.self, row-standardised) + MK ----
+def gistar(x):   # Same formula as spdep::localG(x, include.self(nb) W style): Gi* = (sum w x - xbar sum w)/(s sqrt((n sum w^2 - (sum w)^2)/(n-1))), xbar and s over all n
     nn = len(x); xb = x.mean(); s = math.sqrt((x ** 2).sum() / nn - xb ** 2); z = np.zeros(nn)
     for i in range(nn):
-        nbr = [i] + nbo[i]; k = len(nbr); w = 1.0 / k   # 자기 포함 행표준화: Σw=1, Σw²=1/k
+        nbr = [i] + nbo[i]; k = len(nbr); w = 1.0 / k   # Row-standardised including self: sum w = 1, sum w^2 = 1/k
         z[i] = (x[nbr].sum() * w - xb) / (s * math.sqrt((nn * (k * w * w) - 1.0) / (nn - 1)))
     return z
 Z = np.vstack([gistar(EB[t]) for t in range(T)])   # T × m
@@ -116,12 +116,12 @@ eh.to_csv(os.path.join(RES, "S11_ehsa.csv"), index=False, encoding="utf-8-sig")
 es = pd.DataFrame({"category": CATS, "n": [cat.count(c) for c in CATS]}); es["regions_top"] = [";".join(eh[eh.EHSA == c].sort_values("ebSIR_mean", ascending=("cold" in c)).fbd_region.head(8)) for c in CATS]
 es.to_csv(os.path.join(RES, "S11_ehsa_summary.csv"), index=False, encoding="utf-8-sig")
 log("EHSA", {r.category: r.n for r in es.itertuples() if r.n})
-# Moran I (EB SIR, 행표준화 W 자기 미포함, 999 순열) + Kendall 추세
+# Moran I (EB SIR, row-standardised W without self, 999 permutations) + Kendall trend
 WR = np.zeros((m, m))
 for i in range(m):
     if nbo[i]: WR[i, nbo[i]] = 1.0 / len(nbo[i])
 S0 = WR.sum()
-def moranM(X):   # X: (k, m) 여러 벡터 한 번에
+def moranM(X):   # X: (k, m) several vectors at once
     Xc = X - X.mean(1, keepdims=True); return (m / S0) * np.einsum("ij,ij->i", Xc, Xc @ WR.T) / (Xc ** 2).sum(1)
 mr = []
 for t in range(T):
@@ -129,7 +129,7 @@ for t in range(T):
     mr.append({"year": YRS[t], "moran_I": round(I, 4), "p_perm": round((np.sum(Ip >= I) + 1) / 1000, 4)})
 mr = pd.DataFrame(mr); kt = kendalltau(mr.year, mr.moran_I); mr["trend_tau"] = round(kt[0], 3); mr["trend_p"] = round(kt[1], 4)
 mr.to_csv(os.path.join(RES, "S11b_moran_yearly_EB.csv"), index=False)
-# EHSA 지도
+# EHSA map
 EPAL = {"New hot": "#fdd0a2", "Consecutive hot": "#fdae6b", "Intensifying hot": "#a50f15", "Persistent hot": "#de2d26", "Diminishing hot": "#fc9272", "Sporadic hot": "#fee0d2", "Oscillating hot": "#d6a5c9", "Historical hot": "#bcbddc",
         "New cold": "#c6dbef", "Consecutive cold": "#9ecae1", "Intensifying cold": "#08519c", "Persistent cold": "#3182bd", "Diminishing cold": "#6baed6", "Sporadic cold": "#deebf7", "Oscillating cold": "#a1d99b", "Historical cold": "#c7e9c0", "No pattern": "#f7f7f7"}
 fig, ax = plt.subplots(figsize=(7.5, 7.5)); gg = G.copy(); gg["c"] = "unobserved"; gg.loc[idx, "c"] = cat
@@ -138,8 +138,8 @@ ax.set_xlim(*XL); ax.set_ylim(*YL); ax.set_axis_off()
 present = [c for c in CATS if c in cat]
 ax.legend(handles=[Patch(facecolor=EPAL[c], edgecolor="#777777", label=f"{c} ({cat.count(c)})") for c in present], loc="lower right", frameon=False, fontsize=8, title="EHSA category (n)", title_fontsize=8.5)
 plt.tight_layout(); fig.savefig(os.path.join(FIG, f"{TAG}_F24_EHSA.png"), dpi=250, facecolor="white"); plt.close(fig)
-# ---- (c) 지속성: Kendall W(SIR 순위) + 인구보존 Poisson 영모형 ----
-def ranks(M): return np.vstack([rankdata(-r, method="average") for r in M])   # 행=연도, 1=최고
+# ---- (c) Persistence: Kendall W (SIR ranks) + population-preserving Poisson null model ----
+def ranks(M): return np.vstack([rankdata(-r, method="average") for r in M])   # rows = years, 1 = highest
 def kW(R, corrected=True):
     mm, nn = R.shape; S = ((R.sum(0) - R.sum(0).mean()) ** 2).sum(); den = mm ** 2 * (nn ** 3 - nn)
     if corrected:
@@ -151,7 +151,7 @@ RK = ranks(RAW); EMU = E * NAT[:, None]
 post = [y for y in YRS if y >= 2020]
 SETS = {f"{YRS[0]}-{YRS[-1]}": [True] * T}
 for wn, (a, b) in {"W1_2019-21": (2019, 2021), "W2_2022-24": (2022, 2024)}.items(): SETS[wn] = [a <= y <= b for y in YRS]
-SIMS = [rng.poisson(EMU) for _ in range(B)]   # 공용 모의자료(B × T × m)
+SIMS = [rng.poisson(EMU) for _ in range(B)]   # Shared simulated data (B x T x m)
 kw = []
 for nm, sel in SETS.items():
     sel = np.array(sel); R = RK[sel]; Wv = kW(R)

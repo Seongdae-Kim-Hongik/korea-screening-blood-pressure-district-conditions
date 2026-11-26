@@ -1,33 +1,33 @@
-"""50_build_master_panel.py — 여러 원천의 시군구×연도 wide 패널을 하나의 마스터 패널로 병합하고 통합 변수사전을 만든다.
+"""50_build_master_panel.py - merges the district x year wide panels of several sources into one master panel and builds a combined variable dictionary.
 
-기준 키: 02_패널/시군구_마스터키.csv 의 key(= "시도표준명|시군구", FBD 229 시군구, 2024년 경계).
-연도: 각 원천이 가진 범위 그대로(outer), 마스터는 year × key 완전 격자.
+Key: key in 02_패널/시군구_마스터키.csv (= "standard province name|district", 229 FBD districts, 2024 boundaries).
+Years: each source's own range (outer); the master is a complete year x key grid.
 
-입력(02_패널/, 있는 것만 자동 포함):
-  KCHS_시군구_연도_wide.csv                 → kchs__
-  NHIS_주요질환_시군구_연도_wide.csv         → nhis__
-  NHIS_진료현황_시군구_연도_wide.csv         → nhis__
-  NHIS검진_시군구_연도_wide.csv             → chk__
-  사망원인_시군구_연도_wide.csv             → mort__ (level=='시군구'만)
-  인구동향_시군구_연도_wide.csv             → pop__  (level=='시군구'만)
-  체육시설_시군구_연도_wide.csv             → fac__
-  마을체육시설_시군구_연도.csv              → vil__
-  F_e지방지표_시군구_연도_wide.csv          → eloc__ (있으면)
-  E_기타_시군구_연도_wide.csv               → etc__  (있으면)
-  인구 분모: FBD 식중독최종.csv (year, sido, sigungu, population) — 읽기만
+Inputs (02_패널/, included automatically when present):
+  KCHS_시군구_연도_wide.csv                 -> kchs__
+  NHIS_주요질환_시군구_연도_wide.csv         -> nhis__
+  NHIS_진료현황_시군구_연도_wide.csv         -> nhis__
+  NHIS검진_시군구_연도_wide.csv             -> chk__
+  사망원인_시군구_연도_wide.csv             -> mort__ (district level only)
+  인구동향_시군구_연도_wide.csv             -> pop__  (district level only)
+  체육시설_시군구_연도_wide.csv             -> fac__
+  마을체육시설_시군구_연도.csv              -> vil__
+  F_e지방지표_시군구_연도_wide.csv          -> eloc__ (if present)
+  E_기타_시군구_연도_wide.csv               -> etc__  (if present)
+  Population denominator: FBD 식중독최종.csv (year, sido, sigungu, population) - read only
 
-산출(02_패널/):
+Outputs (02_패널/):
   MASTER_시군구_연도_wide.parquet / .csv.gz
   MASTER_변수사전.csv
   MASTER_병합_점검.md
   MASTER_병합_unmatched.csv
 
-경계 규칙(2024 기준): 군위군→대구시, 연기군→세종시, 인천 남구→미추홀구, 제주/서귀포→제주시/서귀포시 (40_region_crosswalk),
-  청원군(~2013)→충청북도|청주시 합산(합산 가능한 양만, 비율은 청주시 값 유지, boundary_flag='청원군합산'),
-  마산시·진해시(~2009)→창원시 합산(비율 결측, '창원통합'), 북제주군→제주시·남제주군→서귀포시(~2005, 비율은 시 값 유지),
-  여주군→여주시, 당진군→당진시, 양주군→양주시, 포천군→포천시, 광주군→광주시, 화성군→화성시(1:1 개명),
-  통합시 하위 구(고양·성남·수원·안산·안양·용인·부천·청주·천안·전주·포항·창원·화성)→시로 합산('하위구합산', 비율은 재계산 가능하면 재계산, 아니면 결측).
-재실행 가능: 입력이 늘면 같은 명령으로 다시 돌린다.
+Boundary rules (2024): Gunwi-gun -> Daegu, Yeongi-gun -> Sejong, Incheon Nam-gu -> Michuhol-gu, Jeju/Seogwipo -> Jeju-si/Seogwipo-si (40_region_crosswalk),
+  Cheongwon-gun (to 2013) -> summed into Cheongju (summable quantities only; ratios keep the Cheongju value; boundary_flag set),
+  Masan and Jinhae (to 2009) -> summed into Changwon (ratios missing), Bukjeju-gun -> Jeju-si and Namjeju-gun -> Seogwipo-si (to 2005; ratios keep the city value),
+  Yeoju, Dangjin, Yangju, Pocheon, Gwangju (Gyeonggi), Hwaseong: county -> city (1:1 renaming),
+  sub-districts of merged cities (Goyang, Seongnam, Suwon, Ansan, Anyang, Yongin, Bucheon, Cheongju, Cheonan, Jeonju, Pohang, Changwon, Hwaseong) -> summed into the city (ratios recomputed when possible, otherwise missing).
+Re-runnable: when inputs grow, run the same command again.
 """
 import os, re, sys, importlib.util, datetime
 import numpy as np, pandas as pd
@@ -40,8 +40,8 @@ _spec = importlib.util.spec_from_file_location("region_crosswalk", os.path.join(
 rc = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(rc)
 sido_std, sgg_clean, make_key = rc.sido_std, rc.sgg_clean, rc.make_key
 
-# ---------------------------------------------------------------- 지역 매핑 규칙
-# 1:1 개명·표기 정정 (시도표준명, 정리된 시군구) -> (시도표준명, 시군구, 플래그)
+# ---------------------------------------------------------------- region mapping rules
+# 1:1 renaming and spelling fixes (standard province name, cleaned district) -> (standard province name, district, flag)
 RENAME = {
     ("경기도", "여주군"): ("경기도", "여주시", "개명"), ("충청남도", "당진군"): ("충청남도", "당진시", "개명"),
     ("경기도", "양주군"): ("경기도", "양주시", "개명"), ("경기도", "포천군"): ("경기도", "포천시", "개명"),
@@ -55,7 +55,7 @@ RENAME = {
     ("서울시", "인천계양구"): ("인천시", "계양구", "표기정정"), ("서울시", "고양시덕양구"): ("경기도", "고양시덕양구", "표기정정"),
     ("충청북도", "상당구"): ("충청북도", "청주시상당구", "표기정정"), ("충청북도", "흥덕구"): ("충청북도", "청주시흥덕구", "표기정정"),
 }
-# 합산 대상(폐지 지역 → 2024 경계의 시) : (시도, 시군구) -> (시도, 시군구, 플래그, 비율처리)  비율처리: 'keep'(시 값 유지) | 'nan'(결측)
+# Units to sum (abolished areas -> city in 2024 boundaries): (province, district) -> (province, district, flag, ratio handling)  ratio handling: 'keep' (keep the city value) | 'nan' (missing)
 MERGE = {
     ("충청북도", "청원군"): ("충청북도", "청주시", "청원군합산", "keep"),
     ("경상남도", "마산시"): ("경상남도", "창원시", "창원통합", "nan"),
@@ -67,9 +67,9 @@ PARENT_CITIES = ["고양시", "성남시", "수원시", "안산시", "안양시"
 
 
 def map_region(sido_raw, sgg_raw, master_keys, subs_unmatched=False, merged_unmatched=False):
-    """(원천 sido, sigungu) -> dict(key, sido_std, sigungu, role, flag). 매칭 실패면 key=None.
-    subs_unmatched=True 면 통합시 하위 구 행을 합산하지 않고 미매칭으로 보낸다(e-지방지표처럼 합산 불가한 지표 원천)."""
-    sgg_raw = re.sub(r"\([^)]*~[^)]*\)|\(변동전\)", "", str(sgg_raw))   # '창원시(2014~)', '청주시 상당구(~2013)', '여주군(변동전)' 꼬리표 제거
+    """(source sido, sigungu) -> dict(key, sido_std, sigungu, role, flag). key=None when unmatched.
+    With subs_unmatched=True, sub-district rows of merged cities are not summed but sent to unmatched (for indicator sources that cannot be summed, such as e-local indicators)."""
+    sgg_raw = re.sub(r"\([^)]*~[^)]*\)|\(변동전\)", "", str(sgg_raw))   # Remove period tags such as '(2014~)', '(~2013)' and the before-change tag
     k = make_key(sido_raw, sgg_raw)
     sd, sg = k.split("|", 1)
     role, flag = "primary", ""
@@ -77,7 +77,7 @@ def map_region(sido_raw, sgg_raw, master_keys, subs_unmatched=False, merged_unma
         sd, sg, flag = RENAME[(sd, sg)]
     ratio_mode = None
     if (sd, sg) in MERGE:
-        if merged_unmatched:   # 합산 불가 지표 원천: 폐지 지역(청원군·마산·진해·남북제주군) 값을 시 값으로 쓰지 않음
+        if merged_unmatched:   # Indicator sources that cannot be summed: values of abolished areas (Cheongwon, Masan, Jinhae, North/South Jeju) are not used as city values
             return dict(key=None, sido_std=sd, sigungu=sg, role="merged", flag="폐지지역(미매칭)", ratio_mode=None)
         sd, sg, flag, ratio_mode = MERGE[(sd, sg)]; role = "merged"
     else:
@@ -92,7 +92,7 @@ def map_region(sido_raw, sgg_raw, master_keys, subs_unmatched=False, merged_unma
     return dict(key=key, sido_std=sd, sigungu=sg, role=role, flag=flag, ratio_mode=ratio_mode)
 
 
-# ---------------------------------------------------------------- 원천 정의
+# ---------------------------------------------------------------- source definitions
 def _exists(f): return os.path.exists(os.path.join(PAN, f))
 
 ID_DROP = ["period", "sgg_code", "sgg_code_std", "level", "parent_code", "code_note", "region_nm", "kchs_code",
@@ -100,30 +100,30 @@ ID_DROP = ["period", "sgg_code", "sgg_code_std", "level", "parent_code", "code_n
 
 SOURCES = [
     dict(name="kchs", prefix="kchs__", files=["KCHS_시군구_연도_wide.csv"], sido="sido", sgg="sigungu", merge_counts=False,
-         ratio=lambda c: not c.endswith("__N"), label="지역사회건강조사(KCHS)", pool="kchs"),
+         ratio=lambda c: not c.endswith("__N"), label="Community Health Survey (KCHS)", pool="kchs"),
     dict(name="nhis", prefix="nhis__", files=["NHIS_주요질환_시군구_연도_wide.csv", "NHIS_진료현황_시군구_연도_wide.csv"], sido="sido", sgg="sigungu",
-         merge_counts=True, ratio=lambda c: False, label="건보 지역별의료이용통계(NHIS)"),
+         merge_counts=True, ratio=lambda c: False, label="NHIS regional medical use statistics (NHIS)"),
     dict(name="chk", prefix="chk__", files=["NHIS검진_시군구_연도_wide.csv"], sido="sido", sgg="sigungu", merge_counts=True,
-         ratio="dict", label="건강검진통계(NHIS 검진)"),
+         ratio="dict", label="NHIS health screening statistics"),
     dict(name="mort", prefix="mort__", files=["사망원인_시군구_연도_wide.csv"], sido="sido", sgg="sigungu", merge_counts=True, level="시군구",
          ratio=lambda c: c.endswith("_rate") or c.endswith("_asr"), label="사망원인통계"),
     dict(name="pop", prefix="pop__", files=["인구동향_시군구_연도_wide.csv"], sido="sido", sgg="sigungu", merge_counts=True, level="시군구",
          ratio=lambda c: ("출산율" in c) or ("평균" in c) or ("연령" in c and "출생아수" not in c), label="인구동향조사"),
     dict(name="fac", prefix="fac__", files=["체육시설_시군구_연도_wide.csv"], sido="sido_clean", sgg="sigungu_clean", merge_counts=True,
-         ratio=lambda c: False, label="문체부 전국공공체육시설현황(공공체육시설)"),
+         ratio=lambda c: False, label="MCST national public sports facilities (public sports facilities)"),
     dict(name="vil", prefix="vil__", files=["마을체육시설_시군구_연도.csv"], sido="sido_clean", sgg="sigungu_clean", merge_counts=True,
-         ratio=lambda c: False, label="문체부 전국공공체육시설현황(마을체육시설)"),
+         ratio=lambda c: False, label="MCST national public sports facilities (village sports facilities)"),
     dict(name="canc", prefix="canc__", files=["암발생_시군구_시기_wide.csv"], sido="sido", sgg="sigungu", merge_counts=True,
-         ratio=lambda c: c.endswith("발생률"), label="암등록통계 시군구 암발생(5년 시기, year=종료연도)", optional=True),
+         ratio=lambda c: c.endswith("발생률"), label="Cancer registry district cancer incidence (5-year periods, year = end year)", optional=True),
     dict(name="eloc", prefix="eloc__", files=["F_e지방지표_시군구_연도_wide.csv"], sido="sido", sgg="sigungu", merge_counts=False,
          ratio=lambda c: True, label="e-지방지표", optional=True, pool="first", subs_unmatched=True, merged_unmatched=True),
     dict(name="etc", prefix="etc__", files=["E_기타_시군구_연도_wide.csv"], sido="sido", sgg="sigungu", merge_counts=False,
-         ratio=lambda c: True, label="기타 시군구 공변량", optional=True, pool="first", subs_unmatched=True, merged_unmatched=True),
+         ratio=lambda c: True, label="Other district covariates", optional=True, pool="first", subs_unmatched=True, merged_unmatched=True),
 ]
 
 
 def load_chk_formulas():
-    """NHIS검진_변수사전의 파생 열 공식('A/B*100') + 대사_*_비율(=인원/대사_수검자수*100)."""
+    """Derived-column formulas ('A/B*100') from the NHIS screening variable dictionary + metabolic *_ratio columns (= count / metabolic examinees *100)."""
     f = os.path.join(PAN, "NHIS검진_변수사전.csv")
     out = {}
     if not os.path.exists(f): return out
@@ -138,7 +138,7 @@ def load_chk_formulas():
 
 
 def load_source(src, master_keys, log):
-    """원천 wide → (key, year) 단위 집계. 반환: df(year,key,boundary_flag, 변수...), 메타 dict."""
+    """Source wide -> aggregation by (key, year). Returns: df(year, key, boundary_flag, variables...), meta dict."""
     frames = []
     for f in src["files"]:
         p = os.path.join(PAN, f)
@@ -162,7 +162,7 @@ def load_source(src, master_keys, log):
     var_cols = [c for c in d.columns if c not in ("year", "_sido", "_sgg")]
     for c in var_cols: d[c] = pd.to_numeric(d[c], errors="coerce")
 
-    # 지역 매핑
+    # Region mapping
     pairs = d[["_sido", "_sgg"]].drop_duplicates()
     mp = {(a, b): map_region(a, b, master_keys, subs_unmatched=src.get("subs_unmatched", False), merged_unmatched=src.get("merged_unmatched", False)) for a, b in zip(pairs._sido, pairs._sgg)}
     d["key"] = [mp[(a, b)]["key"] for a, b in zip(d._sido, d._sgg)]
@@ -178,13 +178,13 @@ def load_source(src, master_keys, log):
     log["unmatched"].append(um_tbl)
     d = d[d.key.notna()].copy()
 
-    # 합산 처리 목록(하위구·폐지 지역·표기 정정)
+    # List of summed units (sub-districts, abolished areas, spelling fixes)
     sp = d[d._role.ne("primary") | d._flag.ne("")].groupby(["_sido", "_sgg", "key", "_role", "_flag"]).agg(
         years=("year", lambda s: f"{s.min()}~{s.max()}"), n_rows=("year", "size")).reset_index()
     sp = sp.rename(columns={"_sido": "sido", "_sgg": "sigungu", "_role": "role", "_flag": "flag"})
     sp.insert(0, "source", src["name"]); log["special"].append(sp)
 
-    # 집계
+    # Aggregation
     ratio_fn = src["ratio"]
     formulas = load_chk_formulas() if ratio_fn == "dict" else {}
     if ratio_fn == "dict":
@@ -210,28 +210,28 @@ def load_source(src, master_keys, log):
             roles = grp._role.tolist(); rmodes = set(m for m in grp._rmode if m)
             out = {}
             prim = grp[grp._role == "primary"]
-            if len(prim) and (grp._role == "sub").any():   # 시 행이 이미 있으면 하위 구 행은 버림(이중계상 방지)
+            if len(prim) and (grp._role == "sub").any():   # When a city row already exists, drop the sub-district rows (prevents double counting)
                 grp = grp[grp._role != "sub"]; rmodes = set(m for m in grp._rmode if m)
                 flags = sorted((set(flags) - {"하위구합산"}) | {"하위구제외"})
                 if len(grp) == 1:
                     out = {c: grp[c].iloc[0] for c in var_cols}
                     out["key"] = key; out["year"] = yr; out["boundary_flag"] = ";".join(flags); rows.append(out); continue
-            # 양(합산)
+            # Quantities (summed)
             for c in count_cols:
                 out[c] = grp[c].sum(min_count=1)
-            # e-지방지표 등: 시도명 변형으로 나뉜 행을 열별 첫 비결측(정식 행 우선, 그다음 합산 대상 행)으로 합침
+            # e-local indicators etc.: rows split by province-name variants are combined column-wise by the first non-missing value (canonical row first, then rows to be summed)
             if src.get("pool") == "first":
                 ordered = pd.concat([prim, grp[grp._role != "primary"]])
                 for c in var_cols:
                     v = ordered[c].dropna(); out[c] = v.iloc[0] if len(v) else np.nan
                 out["key"] = key; out["year"] = yr; out["boundary_flag"] = ";".join(flags); rows.append(out); continue
-            # KCHS: 같은 key에 보건소(코드) 행이 둘 이상이면 응답자수(N) 가중 평균으로 풀링, 시도명 변형(강원도/강원특별자치도)처럼 보완적이면 그대로 합침
+            # KCHS: when one key has two or more health-centre (code) rows, pool by respondent-weighted (N) mean; when complementary (as with province-name variants), combine as is
             if src.get("pool") == "kchs" and len(prim) >= 2:
                 pooled, did_pool = pool_kchs(prim, var_cols)
                 out.update(pooled)
                 if did_pool: flags = sorted(set(flags) | {"보건소합산"})
                 out["key"] = key; out["year"] = yr; out["boundary_flag"] = ";".join(flags); rows.append(out); continue
-            # 비율
+            # Ratios
             for c in ratio_cols:
                 v = np.nan
                 if c in formulas and all(x in out for x in formulas[c]):
@@ -246,7 +246,7 @@ def load_source(src, master_keys, log):
                         nv = grp[c].dropna(); v = nv.iloc[0] if len(nv) == 1 else np.nan
                     else: v = np.nan
                 out[c] = v
-            # 겹침 점검: primary 행이 둘 이상이면서 같은 열에 값이 둘 이상 → 중복 위험 기록
+            # Overlap check: two or more primary rows with two or more values in the same column -> record duplication risk
             if (np.array(roles) == "primary").sum() >= 2:
                 ov = int((prim[var_cols].notna().sum(axis=0) >= 2).sum())
                 overlap_notes.append(dict(source=src["name"], key=key, year=int(yr), rows="+".join(f"{a}/{b}" for a, b in zip(grp._sido, grp._sgg)),
@@ -263,7 +263,7 @@ def load_source(src, master_keys, log):
 
 
 def pool_kchs(prim, var_cols):
-    """KCHS 보건소 단위 행이 둘 이상인 key×year 풀링. 열이 보완적(한 행에만 값)이면 그대로, 겹치면 N 가중 평균(CR·SR), N 합, SE는 sqrt(sum(w^2 se^2))."""
+    """Pool key x year with two or more KCHS health-centre rows. Complementary columns (value in one row only) as is; overlaps by N-weighted mean (CR, SR), N summed, SE = sqrt(sum(w^2 se^2))."""
     out = {}
     overlap = (prim[var_cols].notna().sum(axis=0) >= 2)
     if not overlap.any():
@@ -290,9 +290,9 @@ def pool_kchs(prim, var_cols):
     return out, True
 
 
-# ---------------------------------------------------------------- 변수사전 보조
+# ---------------------------------------------------------------- variable dictionary helpers
 def dict_lookup(src_name):
-    """원천별 변수사전 → column -> (TBL_ID, TBL_NM, 원항목, 단위)"""
+    """Per-source variable dictionary -> column -> (TBL_ID, TBL_NM, source item, unit)"""
     out = {}
     if src_name == "kchs" and _exists("KCHS_변수사전.csv"):
         d = pd.read_csv(os.path.join(PAN, "KCHS_변수사전.csv"), dtype=str)
@@ -333,7 +333,7 @@ def is_dependent(src_name, col, tbl_id):
     return "N"
 
 
-# ---------------------------------------------------------------- 메인
+# ---------------------------------------------------------------- main
 def correct_changwon_population(master):
     # KOSIS DT_1YL20651E, T20, 48120, 2023. The historical FBD input repeats the 2022 value.
     rows = master.index[master.key.eq("경상남도|창원시") & master.year.eq(2023)]
@@ -354,7 +354,7 @@ def main():
     mk = pd.read_csv(os.path.join(PAN, "시군구_마스터키.csv"), dtype=str)
     mk = mk[mk.fbd_sido.notna()].drop_duplicates("key")
     master_keys = set(mk.key)
-    assert len(master_keys) == 229, f"마스터키 229개 아님: {len(master_keys)}"
+    assert len(master_keys) == 229, f"master key does not have 229 entries: {len(master_keys)}"
     keyinfo = mk.set_index("key")[["fbd_region"]]
 
     log = dict(missing_files=[], level_filter={}, unmatched=[], special=[], overlap=[], sources={})
@@ -362,21 +362,21 @@ def main():
     for src in SOURCES:
         if all(not _exists(f) for f in src["files"]):
             if not src.get("optional"): log["missing_files"] += src["files"]
-            print(f"[skip] {src['name']}: 파일 없음"); continue
+            print(f"[skip] {src['name']}: file missing"); continue
         agg, meta = load_source(src, master_keys, log)
         if agg is None: continue
         agg = agg.rename(columns={c: src["prefix"] + c for c in meta["var_cols"]})
         agg = agg.rename(columns={"boundary_flag": f"_flag_{src['name']}"})
         aggs[src["name"]] = (agg, meta, src)
-        print(f"[ok] {src['name']}: 입력행 {meta['n_rows_in']} → 집계행 {len(agg)}, 변수 {len(meta['var_cols'])}, 합산그룹 {meta['n_multi']}")
+        print(f"[ok] {src['name']}: input rows {meta['n_rows_in']} -> aggregated rows {len(agg)}, variables {len(meta['var_cols'])}, summed groups {meta['n_multi']}")
 
-    # 인구 분모
+    # Population denominator
     pop = pd.read_csv(FBD, usecols=["year", "sido", "sigungu", "population"], dtype={"sido": str, "sigungu": str}).drop_duplicates()
     pop["key"] = [make_key(a, b) for a, b in zip(pop.sido, pop.sigungu)]
     pop = pop.groupby(["key", "year"], as_index=False).population.first()
     pop_un = sorted(set(pop.key) - master_keys)
 
-    # 격자
+    # Grid
     years = sorted(set().union(*[set(a.year.unique()) for a, _, _ in aggs.values()]) | set(pop.year.unique()))
     grid = pd.MultiIndex.from_product([years, sorted(master_keys)], names=["year", "key"]).to_frame(index=False)
     grid["sido_std"] = grid.key.str.split("|").str[0]; grid["sigungu"] = grid.key.str.split("|").str[1]
@@ -392,12 +392,12 @@ def main():
     master = master[front + [c for c in master.columns if c not in front]]
     master = master.sort_values(["year", "key"]).reset_index(drop=True)
     assert len(master) == 229 * len(years) and master.key.nunique() == 229 and not master.duplicated(["year", "key"]).any(), \
-        f"마스터 격자 깨짐: {len(master)}행, 229×{len(years)} 기대"
+        f"master grid broken: {len(master)} rows, expected 229x{len(years)}"
     correct_changwon_population(master)
     master.to_parquet(os.path.join(PAN, "MASTER_시군구_연도_wide.parquet"), index=False)
     master.to_csv(os.path.join(PAN, "MASTER_시군구_연도_wide.csv.gz"), index=False, encoding="utf-8-sig", compression="gzip")
 
-    # 변수사전
+    # Variable dictionary
     rows = []
     for name, (agg, meta, src) in aggs.items():
         lk = dict_lookup(name)
@@ -410,32 +410,32 @@ def main():
             y0, y1 = (int(yrs.min()), int(yrs.max())) if nn.any() else (None, None)
             n_last = int(master.loc[nn & (master.year == y1), "key"].nunique()) if nn.any() else 0
             rows.append(dict(column=mc, source=name, source_label=src["label"], orig_column=c, TBL_ID=tbl_id, TBL_NM=tbl_nm, item=item, unit=unit,
-                             kind="합산가능" if c in meta["count_cols"] else ("비율·지표" if src["merge_counts"] else "비합산(표본조사·지표)"),
+                             kind="합산가능" if c in meta["count_cols"] else ("ratios and indicators" if src["merge_counts"] else "not summable (sample surveys and indicators)"),
                              year_min=y0, year_max=y1, n_sgg_latest=n_last, n_nonnull=int(nn.sum()), dependent=is_dependent(name, c, tbl_id)))
     vd = pd.DataFrame(rows)
     vd.to_csv(os.path.join(PAN, "MASTER_변수사전.csv"), index=False, encoding="utf-8-sig")
 
-    # 미매칭 저장
+    # Save unmatched rows
     um = pd.concat(log["unmatched"], ignore_index=True) if log["unmatched"] else pd.DataFrame(columns=["source", "_sido", "_sgg", "years", "n_rows", "n_rows_with_values"])
     um = um.rename(columns={"_sido": "sido", "_sgg": "sigungu"})
     um.to_csv(os.path.join(PAN, "MASTER_병합_unmatched.csv"), index=False, encoding="utf-8-sig")
     sp = pd.concat(log["special"], ignore_index=True) if log["special"] else pd.DataFrame()
 
-    # 점검 md
+    # Check report (md)
     nY = int((vd.dependent == "Y").sum()); nN = int((vd.dependent == "N").sum())
-    L = [f"# MASTER 병합 점검 ({datetime.date.today()})", "",
-         f"- 마스터: {len(master):,}행 × {master.shape[1]:,}열, 시군구 {master.key.nunique()}개 × 연도 {years[0]}~{years[-1]}({len(years)}개), 완전 격자",
-         f"- 인구 분모(population): FBD 식중독최종.csv {int(pop.year.min())}~{int(pop.year.max())}, 마스터에 값 있는 행 {int(master.population.notna().sum()):,}" + (f" (FBD 키 미매칭: {pop_un})" if pop_un else ""),
-         f"- 변수 {len(vd)}개 = 종속변수 후보(Y) {nY} / 공변량(N) {nN}", ""]
-    if log["missing_files"]: L += ["## 없는 입력 파일(건너뜀)"] + [f"- {f}" for f in log["missing_files"]] + [""]
-    L += ["## 원천별 열 수·집계 요약", "", "| 원천 | 접두어 | 입력 파일 | 변수 수 | 합산가능 열 | 비율·지표 열 | 집계행 | 합산 그룹(key×year) |", "|---|---|---|---|---|---|---|---|"]
+    L = [f"# MASTER merge check ({datetime.date.today()})", "",
+         f"- master: {len(master):,} rows x {master.shape[1]:,} columns, {master.key.nunique()} districts x years {years[0]}~{years[-1]} ({len(years)}), complete grid",
+         f"- population denominator: FBD {int(pop.year.min())}~{int(pop.year.max())}, master rows with a value {int(master.population.notna().sum()):,}" + (f" (unmatched FBD keys: {pop_un})" if pop_un else ""),
+         f"- {len(vd)} variables = outcome candidates (Y) {nY} / covariates (N) {nN}", ""]
+    if log["missing_files"]: L += ["## Missing input files (skipped)"] + [f"- {f}" for f in log["missing_files"]] + [""]
+    L += ["## Columns and aggregation by source", "", "| source | prefix | input file | variables | summable columns | ratio/indicator columns | aggregated rows | summed groups (key x year) |", "|---|---|---|---|---|---|---|---|"]
     for name, (agg, meta, src) in aggs.items():
         L.append(f"| {src['label']} | {src['prefix']} | {', '.join(f for f in src['files'] if _exists(f))} | {len(meta['var_cols'])} | {len(meta['count_cols'])} | {len(meta['ratio_cols'])} | {len(agg):,} | {meta['n_multi']} |")
-    L += ["", "## 원천별 매칭된 시군구 수(연도별)", ""]
+    L += ["", "## Matched districts by source (by year)", ""]
     cov = pd.DataFrame({name: pd.Series(meta["match_by_year"]) for name, (agg, meta, src) in aggs.items()}).reindex(years).fillna(0).astype(int)
     L += ["| year | " + " | ".join(cov.columns) + " |", "|---|" + "---|" * len(cov.columns)]
     L += [f"| {y} | " + " | ".join(str(v) for v in cov.loc[y]) + " |" for y in cov.index]
-    L += ["", "## 연도 커버리지(원천×연도, 해당 원천 변수 중 하나라도 값 있는 시군구 수)", ""]
+    L += ["", "## Year coverage (source x year, districts with a value in any variable of the source)", ""]
     cov2 = {}
     for name, (agg, meta, src) in aggs.items():
         cols = [src["prefix"] + c for c in meta["var_cols"]]
@@ -444,51 +444,51 @@ def main():
     cov2 = pd.DataFrame(cov2).reindex(years).fillna(0).astype(int)
     L += ["| year | " + " | ".join(cov2.columns) + " |", "|---|" + "---|" * len(cov2.columns)]
     L += [f"| {y} | " + " | ".join(str(v) for v in cov2.loc[y]) + " |" for y in cov2.index]
-    L += ["", "## 미매칭 (sido, sigungu) — 버리지 않고 MASTER_병합_unmatched.csv 에도 저장(마스터에는 들어가지 않음)", ""]
+    L += ["", "## Unmatched (sido, sigungu) - kept in MASTER_병합_unmatched.csv (not in the master)", ""]
     if len(um):
-        L += ["원천별 미매칭 행 수: " + ", ".join(f"{k} {int(v)}행({int(um[um.source==k].n_rows_with_values.sum())}행 값 있음)" for k, v in um.groupby("source").n_rows.sum().items()), ""]
+        L += ["unmatched rows by source: " + ", ".join(f"{k} {int(v)} rows ({int(um[um.source==k].n_rows_with_values.sum())} rows with values)" for k, v in um.groupby("source").n_rows.sum().items()), ""]
     if len(um):
-        L += ["| 원천 | sido | sigungu | 연도 | 행 수 | 값 있는 행 |", "|---|---|---|---|---|---|"]
+        L += ["| source | sido | sigungu | year | rows | rows with values |", "|---|---|---|---|---|---|"]
         L += [f"| {r.source} | {r.sido} | {r.sigungu} | {r.years} | {r.n_rows} | {r.n_rows_with_values} |" for r in um.itertuples()]
-    else: L.append("- 없음")
-    L += ["", "## 합산·개명·표기정정 처리한 (sido, sigungu) 목록", "", "| 원천 | sido | sigungu | → key | 역할 | 플래그 | 연도 | 행 수 |", "|---|---|---|---|---|---|---|---|"]
+    else: L.append("- none")
+    L += ["", "## (sido, sigungu) summed, renamed or respelled", "", "| source | sido | sigungu | -> key | role | flag | year | rows |", "|---|---|---|---|---|---|---|---|"]
     L += [f"| {r.source} | {r.sido} | {r.sigungu} | {r.key} | {r.role} | {r.flag} | {r.years} | {r.n_rows} |" for r in sp.itertuples()] if len(sp) else ["| - | | | | | | | |"]
-    L += ["", "## 경계 규칙 적용 건수(마스터 행 기준, boundary_flag)", ""]
+    L += ["", "## Boundary rules applied (master rows, boundary_flag)", ""]
     fc = master.boundary_flag.replace("", np.nan).dropna().str.split(";").explode().value_counts()
-    L += [f"- {k}: {v}행" for k, v in fc.items()] or ["- 없음"]
-    L += ["", "원천별 플래그 건수(집계행 기준):"] + [f"- {name}: {meta['flag_counts']}" for name, (agg, meta, src) in aggs.items()]
-    L += ["", "## 합산 때문에 결측 처리한 비율 셀 수(합산 그룹 행 × 비율 열, 원천별)"]
+    L += [f"- {k}: {v} rows" for k, v in fc.items()] or ["- none"]
+    L += ["", "flags by source (aggregated rows):"] + [f"- {name}: {meta['flag_counts']}" for name, (agg, meta, src) in aggs.items()]
+    L += ["", "## Ratio cells set missing because of summing (summed group rows x ratio columns, by source)"]
     for name, (agg, meta, src) in aggs.items():
         if not meta["ratio_cols"] or not src["merge_counts"]: continue
         fl = agg[f"_flag_{name}"].fillna("")
         rc_ = [src["prefix"] + c for c in meta["ratio_cols"]]
         for f_ in ["창원통합", "하위구합산"]:
             sub_ = agg[fl.str.contains(f_)]
-            if len(sub_): L.append(f"- {name} / {f_}: {len(sub_)}행 × 비율 {len(rc_)}열, 결측 셀 {int(sub_[rc_].isna().sum().sum())}")
+            if len(sub_): L.append(f"- {name} / {f_}: {len(sub_)} rows x {len(rc_)} ratio columns, missing cells {int(sub_[rc_].isna().sum().sum())}")
     if log["level_filter"]:
-        L += ["", "## level 필터(시군구만 사용)"] + [f"- {f}: {a}행 → {b}행" for f, (a, b) in log["level_filter"].items()]
-    L += ["", "## 같은 key×year에 원천 행이 둘 이상이면서 둘 다 '정식' 행인 경우(옛 이름·새 이름 공존 등) — 값이 겹친 열 수"]
+        L += ["", "## level filter (district level only)"] + [f"- {f}: {a} rows -> {b} rows" for f, (a, b) in log["level_filter"].items()]
+    L += ["", "## Same key x year with two or more source rows that are both canonical (old and new names together etc.) - number of overlapping columns"]
     ov = pd.DataFrame(log["overlap"])
     if len(ov):
         ovs = ov.groupby(["source", "rows"]).agg(years=("year", lambda s: f"{s.min()}~{s.max()}"), n=("year", "size"), max_overlap_cols=("n_cols_overlap", "max"), sum_overlap=("n_cols_overlap", "sum")).reset_index()
-        L += ["", "| 원천 | 행 조합 | 연도 | 건수 | 겹친 열 최대 | 겹친 열 합 |", "|---|---|---|---|---|---|"]
+        L += ["", "| source | row combination | year | count | max overlapping columns | total overlapping columns |", "|---|---|---|---|---|---|"]
         L += [f"| {r.source} | {r.rows} | {r.years} | {r.n} | {r.max_overlap_cols} | {r.sum_overlap} |" for r in ovs.itertuples()]
-        L += ["", "겹친 열 합이 0이면 값이 서로 보완적(한쪽만 값 있음)이라 합산해도 이중계상 없음. 0보다 크면 해당 열은 두 행 값을 더한 것이므로 확인 필요."]
-    else: L.append("- 없음")
-    L += ["", "## 처리 규칙 요약",
-          "- 지역 키: 40_region_crosswalk.make_key(군위군→대구시, 연기군→세종시, 인천 남구→미추홀구, 제주/서귀포) 뒤 RENAME(1:1 개명·표기 정정) → MERGE(폐지 지역 합산) → 하위 구 규칙(고양·성남·수원·안산·안양·용인·부천·청주·천안·전주·포항·창원·화성의 구).",
-          "- 합산 가능한 양(인원·일수·금액·건수·시설 수·면적·사망자 수·출생아 수)은 합, 비율·율·평균은 (1) 검진 파생비율은 합산 뒤 공식으로 재계산, (2) 창원통합은 결측, (3) 청원군·북제주군·남제주군 합산은 시 값 유지, (4) 하위구 합산은 결측.",
-          "- KCHS는 표본조사 추정치라 합산하지 않음: 청원군(2008~2013) 행은 쓰지 않고 청주시 값 유지, boundary_flag='청원군합산' 기록. 같은 시군구에 보건소 코드 행이 둘(제주시·서귀포시)이면 응답자수(N) 가중 평균으로 풀링(N 합, SE는 가중 제곱합의 제곱근), boundary_flag='보건소합산'. 시도명 변형 행(강원도/강원특별자치도 등)은 열이 보완적이라 그대로 합침.",
-          "- 같은 key×year에 시 행과 하위 구 행이 함께 있으면(암발생 등) 시 행만 쓰고 하위 구는 버림(boundary_flag='하위구제외'), 비율은 시 값 유지.",
-          "- 암발생(canc__)은 5년 시기 종료연도(2003·2008·2013·2018) 행에만 값이 있고 다른 연도는 결측. 연기군(~2013 시기)은 crosswalk대로 세종시 키에 들어감. 청원군(~2013)·남북제주군(~2008)은 발생자수 합산·발생률은 시 값, 마산시·진해시(~2013)는 창원시에 발생자수 합산·발생률 결측.",
-          "- e-지방지표(eloc__)는 같은 시군구가 시도명 변형(경기/경기도, 강원/강원도/강원특별자치도 등)으로 여러 행에 나뉘어 있어 make_key로 표준화한 뒤 같은 key×year를 열별 첫 비결측(정식 행 우선)으로 합침. 통합시 하위 구·소계·출장소·'(변동전)' 꼬리표 행은 합산하지 않고 미매칭으로만 보냄(단 '(변동전)' 꼬리표는 떼고 1:1 개명 지역 여주군·당진군·연기군→세종시·광주군·양주군·포천군·화성군·군위군·인천 남구·창원시·통합청주시는 기존 경계 규칙으로 매핑; 합산이 필요한 청원군·마산시·진해시·북제주군·남제주군은 지표를 합산할 수 없어 미매칭으로 보냄 — 청원군 값을 청주시로 쓰면 2004~2014에 군 단위 값 336셀이 섞여서 제외). '통합청주시'→청주시. 연도 범위(1992~2042, 추계인구 포함)가 마스터 격자의 연도 수를 늘림.",
-          "- 사망원인·인구동향은 level=='시군구' 행만 사용(하위구 제외), 2010~ '통합창원시'→창원시, 2014~ 청주시는 원천이 이미 통합값.",
-          "- 같은 key×year에 옛 이름·새 이름 행이 공존하면(여주군/여주시 등) 열별로 값이 한쪽에만 있는지 위 표로 점검.",
-          "- 종속변수 후보(Y): 사망 전부, NHIS 주요질환, 검진 판정·유질환자·질환의심·대사증후군·인지기능, KCHS 당뇨·고혈압 진단경험률·우울·비만·저작불편(CR/SR). 그 외는 N."]
+        L += ["", "A total of 0 overlapping columns means the values are complementary (only one row has a value), so summing does not double count. Above 0, those columns add the values of two rows and need checking."]
+    else: L.append("- none")
+    L += ["", "## Rule summary",
+          "- Region key: 40_region_crosswalk.make_key (Gunwi -> Daegu, Yeongi -> Sejong, Incheon Nam-gu -> Michuhol-gu, Jeju/Seogwipo), then RENAME (1:1 renaming and spelling fixes) -> MERGE (summing abolished areas) -> sub-district rule (districts of Goyang, Seongnam, Suwon, Ansan, Anyang, Yongin, Bucheon, Cheongju, Cheonan, Jeonju, Pohang, Changwon, Hwaseong).",
+          "- Summable quantities (persons, days, amounts, counts, facilities, area, deaths, births) are summed; ratios, rates and means: (1) screening derived ratios recomputed by formula after summing, (2) Changwon merger missing, (3) Cheongwon, Bukjeju and Namjeju sums keep the city value, (4) sub-district sums missing.",
+          "- KCHS estimates come from a sample survey and are not summed: Cheongwon rows (2008-2013) are not used and the Cheongju value is kept (boundary_flag recorded). When a district has two health-centre code rows (Jeju-si, Seogwipo-si), they are pooled by respondent-weighted (N) mean (N summed, SE = square root of the weighted sum of squares), boundary_flag recorded. Rows split by province-name variants are complementary and combined as is.",
+          "- When a city row and sub-district rows coexist for the same key x year (e.g. cancer incidence), only the city row is used and the sub-districts are dropped (boundary_flag recorded); ratios keep the city value.",
+          "- Cancer incidence (canc__) has values only in the end years of the 5-year periods (2003, 2008, 2013, 2018), other years missing. Yeongi (period to 2013) goes to the Sejong key as in the crosswalk. Cheongwon (to 2013) and North/South Jeju (to 2008): counts summed, rates keep the city value; Masan and Jinhae (to 2013): counts summed into Changwon, rates missing.",
+          "- e-local indicators (eloc__) split one district over several rows by province-name variants, so they are standardised with make_key and the same key x year is combined column-wise by the first non-missing value (canonical row first). Sub-districts of merged cities, subtotals, branch offices and before-change rows are not summed but sent to unmatched (the before-change tag is removed and 1:1 renamed areas are mapped by the existing boundary rules; Cheongwon, Masan, Jinhae, Bukjeju and Namjeju, which would need summing, cannot be summed for indicators and are sent to unmatched - using the Cheongwon value for Cheongju would mix 336 county-level cells into 2004-2014). The year range (1992-2042, including projections) extends the number of years of the master grid.",
+          "- Cause-of-death and population-trend sources use district-level rows only (sub-districts excluded); integrated Changwon from 2010 -> Changwon; Cheongju from 2014 is already merged in the source.",
+          "- When old- and new-name rows coexist for the same key x year (e.g. Yeoju county/city), the table above checks that each column has a value on one side only.",
+          "- Outcome candidates (Y): all deaths, NHIS major diseases, screening criteria, current patients, suspected disease, metabolic syndrome and cognitive function, KCHS diagnosed diabetes and hypertension, depression, obesity and chewing difficulty (CR/SR). All others are N."]
     open(os.path.join(PAN, "MASTER_병합_점검.md"), "w", encoding="utf-8").write("\n".join(L))
 
-    print(f"\n마스터 {len(master):,}행 × {master.shape[1]:,}열 | 종속변수 후보(Y) {nY} / 공변량(N) {nN}")
-    print("미매칭:", len(um), "건 →", um[["source", "sido", "sigungu"]].astype(str).agg("/".join, axis=1).tolist())
+    print(f"\nmaster {len(master):,} rows x {master.shape[1]:,} columns | outcome candidates (Y) {nY} / covariates (N) {nN}")
+    print("unmatched:", len(um), "rows ->", um[["source", "sido", "sigungu"]].astype(str).agg("/".join, axis=1).tolist())
     return master, vd
 
 

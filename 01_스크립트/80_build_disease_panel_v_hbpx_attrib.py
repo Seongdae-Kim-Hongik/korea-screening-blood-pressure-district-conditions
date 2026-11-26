@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#  산출: 04_분석/HBP/results_std3_extra/panel_HBP_vonly.csv(마을체육시설 정정만), panel_HBP_blonly.csv(수급률 정정만), B279_panel_diff.csv
+#  Outputs: 04_분석/HBP/results_std3_extra/panel_HBP_vonly.csv (village sports facility correction only), panel_HBP_blonly.csv (public assistance correction only), B279_panel_diff.csv
 import os, numpy as np, pandas as pd
 R = os.environ.get("ST_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); R0 = os.environ["ST_ROOT_ORIG"]; XD = f"{R}/04_분석/HBP/results_std3_extra"
 rd = lambda p: pd.read_csv(p, encoding="utf-8-sig").sort_values(["year", "fbd_region"]).reset_index(drop=True)

@@ -1,8 +1,8 @@
-#   키워드 1–7, 하이라이트 3–5줄 ≤85자(별도 파일), Clinical Perspectives 권장, 단일 익명, 대괄호 번호(등장순), Elsevier 참고문헌형, CRediT 필수, 선언문은 참고문헌 앞.
+#   Keywords 1-7, highlights 3-5 lines <=85 characters (separate file), single-anonymised, bracketed numbers (order of appearance), Elsevier reference style, CRediT, declarations before the references.
 import os, re, json, subprocess
 from docx.shared import Pt
 from docx.oxml.ns import qn
-from jkms_engine import JKMS
+from manuscript_engine import ManuscriptEngine
 import content_hbp as C
 HERE = os.path.dirname(os.path.abspath(__file__)); MS = os.path.dirname(HERE); OUT = os.path.join(MS, "out"); os.makedirs(OUT, exist_ok=True)
 N = C.N; REFS = json.load(open(os.path.join(HERE, "refs_hbp.json"), encoding="utf-8")); th = C.th
@@ -30,7 +30,7 @@ def _ini(a):   # "Grundy SM" -> "S.M. Grundy", "Smith SC Jr" -> "S.C. Smith Jr"
     if p and p[-1] in ("Jr", "Sr", "II", "III"): suf = " " + p.pop()
     if len(p) >= 2 and p[-1].isupper() and len(p[-1]) <= 4: ini = ".".join(p[-1]) + "."; return f"{ini} {' '.join(p[:-1])}{suf}"
     return a
-def ref(k):   # Elsevier 번호형(저널 예시): A.B. Author, ..., Title, J. Abbrev. Vol (Year) pages. https://doi.org/…; 6인 초과 = 6인 et al.
+def ref(k):   # Elsevier numbered style: A.B. Author, ..., Title, J. Abbrev. Vol (Year) pages. https://doi.org/...; more than 6 authors = 6 et al.
     r = REFS[k]
     if r["type"] == "web":
         return f"{r['authors']}, {r['title']}. {r['url']}, {r['year']} (accessed {r['accessed']})."
@@ -47,7 +47,7 @@ def dashes(text):
     keep = []; t = _PROT.sub(lambda m: (keep.append(m.group(0)), f"\x00{len(keep)-1}\x00")[1], text)
     t = re.sub(r"(?<=[\d%])-(?=\d)", "\u2013", t); t = re.sub(r"(?<=\bS\d)-(?=S\d)|(?<=\bS\d\d)-(?=S\d)", "\u2013", t); t = re.sub(r"\b(I|II|III|IV)-(I|II|III|IV)\b", "\\1\u2013\\2", t); t = re.sub(r"(\d+th)-(\d+th)", "\\1\u2013\\2", t); t = re.sub(r"\(([A-Z])-([A-Z])\)", "(\\1\u2013\\2)", t)
     return re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m.group(1))], t)
-class TX(JKMS):
+class TX(ManuscriptEngine):
     raw = False; table_bold = True
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
@@ -83,12 +83,12 @@ COVLAB = [("Physical activity", [("walking_rate", "Walking rate, % of adults"), 
           ("Blood pressure risk behaviors", [("obesity_rate", "Obesity (self-reported), % of adults"), ("high_risk_drinking", "High-risk drinking, % of adults"), ("smoking_rate", "Current smoking, % of adults")]),
           ("Deprivation and care reach", [("screening_uptake", "Screening uptake, % of invited"), ("im_specialists", "Internal medicine specialists per 100,000 residents"), ("basic_livelihood_rate", "Public assistance recipients per 100 residents")]),
           ("Fixed adjustments", [("urban_population_share", "Urban population share, % of residents"), ("physicians_per_1000", "Physicians per 1,000 residents"), ("sex_ratio", "Sex ratio, men per 100 women"), ("fiscal_independence", "Fiscal autonomy, %"), ("pop80_share", "Aged 80 years or older, % of residents")])]
-def short(lab): return re.sub(r", (% of (adults|residents|invited)|men per 100 women|%)$", "", lab)   # 표 2 라벨(단위 없이, 표 1과 같은 문자열 앞부분)
+def short(lab): return re.sub(r", (% of (adults|residents|invited)|men per 100 women|%)$", "", lab)   # Table 2 labels (no units; same leading string as Table 1)
 def table1():
     import pandas as pd
     T = N["T1"]; cols = ["2019-2021", "2022-2024", "2019-2024"]
     S22 = pd.read_csv(os.path.join(MS, "..", "results_std3_extra", "S22_table1_rates.csv"), encoding="utf-8-sig").set_index("period")
-    assert all(abs(S22.loc[c, "crude_rate_per_100"] - 100 * T[c]["rate"]) < 0.01 for c in cols), "S22 조율 = 표 1 조율"
+    assert all(abs(S22.loc[c, "crude_rate_per_100"] - 100 * T[c]["rate"]) < 0.01 for c in cols), "S22 harmonisation = Table 1 harmonisation"
     rows = [["__H__", "Elevated blood pressure criterion"], ["  District-years, n"] + [th(T[c]["n"]) for c in cols], ["  Examinee records, million"] + [f"{T[c]['exam']/1e6:.1f}" for c in cols],
             ["  Meeting the criterion, million"] + [f"{T[c]['cases']/1e6:.1f}" for c in cols], ["  Meeting the criterion, % of records"] + [f"{100*T[c]['rate']:.1f}" for c in cols], ["  Age-standardized, %<sup>a</sup>"] + [f"{S22.loc[c, 'age_sex_standardised_rate_per_100']:.1f}" for c in cols],
             ["  District ratio, median<sup>b</sup>"] + [f"{T[c]['sir_med']:.2f}" for c in cols], ["  District ratio, 10th-90th percentile<sup>b</sup>"] + [f"{T[c]['sir_p10']:.2f}-{T[c]['sir_p90']:.2f}" for c in cols]]
@@ -128,7 +128,7 @@ def _fit(header, rows, avail, tiers=(10, 9.5, 9, 8.5, 8), pad=0.65, first_min=0.
             cells = [(TF._plain(header[j]), True)] + [(TF._plain(r[j]).strip(), False) for r in data if j < len(r)]
             n = max(TF._w(t, fs, b) for c, b in cells for t in sp(c) for t in [t]) * 1.08 + pad + (0.33 if j == 0 else 0)
             p = max(max(TF._w(x, fs, b) for x in c.split("\n")) for c, b in cells) * 1.02 + pad + (0.33 if j == 0 else 0)
-            if j > 0 and oneline: n = max(n, max(TF._w(c, fs, b) for c, b in cells[1:]) * 1.03 + pad)   # 데이터 칸은 한 줄(긴 글 표는 oneline=False)
+            if j > 0 and oneline: n = max(n, max(TF._w(c, fs, b) for c, b in cells[1:]) * 1.03 + pad)   # Data cells on one line (long-text tables use oneline=False)
             need.append(n); pref.append(max(p, n))
         need[0] = max(need[0], first_min * avail)
         if sum(need) <= avail:
@@ -137,7 +137,7 @@ def _fit(header, rows, avail, tiers=(10, 9.5, 9, 8.5, 8), pad=0.65, first_min=0.
             ws = [n + (extra * w / tw if tw > 0 else extra / ncol) for n, w in zip(need, want)]
             k = (avail - 0.02) / sum(ws); ws = [w * k for w in ws]
             return fs, ws
-    raise ValueError("표가 8 pt로도 폭에 안 들어감 — 가로 쪽 또는 열 분리")
+    raise ValueError("Table does not fit the width even at 8 pt - use a landscape page or split the columns")
 def put_table(J, t, fs=10, first_min=0.44, oneline=True):
     from docx.enum.text import WD_LINE_SPACING
     c = J.counting; J.counting = False
@@ -233,7 +233,7 @@ def counts(path):
     body = wc(s[i:j]); rest_text = wc(s[j:k]); refs = wc(s[k:f]); legends = wc(s[f:])
     return dict(body=body, perspectives_decl=rest_text, refs=refs, legends=legends, tables_all_cells=wc(tcd), total_ex_tables=body + rest_text + refs + legends,
                 total_incl_tables=body + rest_text + refs + legends + wc(tcd), strict_total=ws(s[i:]) + ws(tc))
-def to_pdf(p): subprocess.run(["/opt/homebrew/bin/soffice", "--headless", "-env:UserInstallation=file:///tmp/lo_hbp", "--convert-to", "pdf", "--outdir", os.path.dirname(p), p], check=True, capture_output=True)
+def to_pdf(p): subprocess.run([os.environ.get("ST_SOFFICE", "soffice"), "--headless", "-env:UserInstallation=file://" + os.path.join(__import__("tempfile").gettempdir(), "lo_hbp"), "--convert-to", "pdf", "--outdir", os.path.dirname(p), p], check=True, capture_output=True)
 
 if __name__ == "__main__":
     p = os.path.join(OUT, "Manuscript.docx")
@@ -241,7 +241,7 @@ if __name__ == "__main__":
     assert 1 <= len(C.KEYWORDS.split(";")) <= 7
     assert len(KEYS) <= 30, len(KEYS)
     assert 3 <= len(C.HIGHLIGHTS) <= 5 and all(len(h) <= 85 for h in C.HIGHLIGHTS), [len(h) for h in C.HIGHLIGHTS]
-    J, rl = build(); J.doc_title = "Manuscript"; J.save(p); W0 = counts(p)   # 1차: 단어 수 계산(제목면은 집계 밖이라 2차에서 그대로)
+    J, rl = build(); J.doc_title = "Manuscript"; J.save(p); W0 = counts(p)   # Pass 1: word count (the title page is outside the count and is kept as is in pass 2)
     J, rl = build(f"{W0['total_incl_tables']:,} (text, references, legends, and tables; abstract {aw})"); J.doc_title = "Manuscript"; J.save(p); W = counts(p)
     assert W == W0, (W, W0)
     assert W["total_incl_tables"] <= 4900, W
@@ -253,7 +253,7 @@ if __name__ == "__main__":
              + [f"4.{k}. {t[4:].strip()}" for k, t in enumerate([t for t in C.DISCUSSION if t.startswith("### ")], 1)]} | set(DECL_ORDER)
     for it in range(8):
         orph = [L[-1].strip() for pg in PdfReader(p[:-5] + ".pdf").pages for L in [[l for l in pg.extract_text().split("\n") if l.strip()]] if L and L[-1].strip() in HEADS]
-        print("E192 고립 제목", it, orph)
+        print("orphan heading", it, orph)
         if not orph: break
         for h in orph: TX.HEAD_EXTRA[h] = TX.HEAD_EXTRA.get(h, 0) + 30
         J, rl = build(f"{W['total_incl_tables']:,} (text, references, legends, and tables; abstract {aw})"); J.doc_title = "Manuscript"; J.save(p); assert counts(p) == W; to_pdf(p)

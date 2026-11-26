@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""시군구 코드 결합 공용 도구 (2026-10-21).
+"""Shared tool for joining on district codes.
 
-이름으로 결합하지 말고 반드시 sigungu_cd(5자리, 229 체계)로 바꾼 뒤 결합한다.
-  to_code(names, year=None)              이름(표기 아무거나) -> sigungu_cd. 못 찾으면 예외로 멈춤(조용한 NA 없음).
-  attach_code(df, name_col, year_col)    데이터프레임에 sigungu_cd 열을 붙임. 실패 시 멈춤.
-  read_shp_checked(path)                 final.shp를 읽어 코드 기준으로 canonical_region을 다시 붙이고 코드·이름·면적(±5%) 단언.
-  name_kind(names)                       표기 종류(시군구/일반구/통합전/시도/전국/미확인) 확인용.
-  explicit_fill(df, ...)                 결측 채움이 꼭 필요할 때만 쓰는 명시적 채움(채운 칸을 기록으로 남김).
+Never join on names: convert to sigungu_cd (5 digits, 229 scheme) first, then join.
+  to_code(names, year=None)              name (any spelling) -> sigungu_cd. Stops with an exception when not found (no silent NA).
+  attach_code(df, name_col, year_col)    adds a sigungu_cd column to a data frame. Stops on failure.
+  read_shp_checked(path)                 reads final.shp, re-attaches canonical_region by code and asserts code, name and area (+-5%).
+  name_kind(names)                       reports the kind of spelling (district / general district / pre-merger / province / national / unknown).
+  explicit_fill(df, ...)                 explicit filling, only when filling missing values is unavoidable (filled cells are logged).
 
-표: 같은 폴더의 sigungu_key.csv(229 코드), sigungu_alias.csv(별칭). 규칙은 README_시군구결합_규칙.md.
-명령줄: python3 sigungu_key.py "인천광역시 미추홀구" "경상북도 군위군" [--year 2020]
-        python3 sigungu_key.py --file panel.csv --col region [--year-col year]
+Tables: sigungu_key.csv (229 codes) and sigungu_alias.csv (aliases) in the same folder.
+Command line: python3 sigungu_key.py "<province> <district>" [--year 2020]
+              python3 sigungu_key.py --file panel.csv --col region [--year-col year]
 """
 from __future__ import annotations
 import os, re, sys, unicodedata, warnings
@@ -23,7 +23,7 @@ KEY_CSV = os.path.join(HERE, "sigungu_key.csv")
 ALIAS_CSV = os.path.join(HERE, "sigungu_alias.csv")
 DEFAULT_SHP = os.path.expandvars("$ST_DATA_ROOT") + "/기타/R_Studio/FBD_DATA_ZIP/final.shp"
 
-# 시도 표기 -> 약칭. 긴 표기부터 맞춘다. R 판(sigungu_key.R)과 같은 표.
+# Province spellings -> short names. Longest spellings are matched first. Same table as the R version (sigungu_key.R).
 SIDO_FORMS = {
     "서울": ["서울특별시", "서울시", "서울"], "부산": ["부산광역시", "부산시", "부산"],
     "대구": ["대구광역시", "대구시", "대구"], "인천": ["인천광역시", "인천시", "인천"],
@@ -40,11 +40,11 @@ NATIONAL = {"전국", "합계", "계", "총계", "전체", "소계", "national",
 
 
 class SigunguKeyError(ValueError):
-    """시군구 이름을 코드로 바꾸지 못했거나 표·지도 단언이 깨졌을 때."""
+    """Raised when a district name cannot be converted to a code or a table/map assertion fails."""
 
 
 def norm(x) -> str:
-    """NFC, 괄호 속 숫자 코드 제거, 공백·'-'·'_' 제거."""
+    """NFC, remove numeric codes in parentheses, remove spaces, '-' and '_'."""
     if x is None or (isinstance(x, float) and x != x):
         return ""
     s = unicodedata.normalize("NFC", str(x))
@@ -54,8 +54,8 @@ def norm(x) -> str:
 
 
 def split_sido(n: str):
-    """정규화된 문자열 -> [(시도약칭, 나머지)] 후보. 같은 시도가 두 번 적힌 경우('경기도경기여주군')는 벗긴 후보도 함께 냄.
-    벗긴 후보와 안 벗긴 후보를 모두 내므로 '제주도제주시'는 (제주,'제주시')로도 맞음."""
+    """Normalised string -> [(province short name, remainder)] candidates. When the province is written twice, the stripped candidate is also returned.
+    Both stripped and unstripped candidates are returned, so a name that repeats the province still matches."""
     out = []
     for f, s in _FORMS:
         if n.startswith(f) and len(n) > len(f):
@@ -93,10 +93,10 @@ def load_tables(key_csv: str = KEY_CSV, alias_csv: str = ALIAS_CSV):
         return _CACHE[k]
     key = pd.read_csv(key_csv, dtype=str, encoding="utf-8-sig")
     al = pd.read_csv(alias_csv, dtype=str, encoding="utf-8-sig").fillna("")
-    assert len(key) == 229 and key.sigungu_cd.is_unique, "sigungu_key.csv는 229개 고유 코드여야 함"
+    assert len(key) == 229 and key.sigungu_cd.is_unique, "sigungu_key.csv must have 229 unique codes"
     codes = set(key.sigungu_cd)
     bad = set(al.loc[(al.needs_review != "1") & (al.sigungu_cd != ""), "sigungu_cd"]) - codes
-    assert not bad, f"alias 표에 229에 없는 코드: {bad}"
+    assert not bad, f"codes in the alias table not in the 229 set: {bad}"
     exact = defaultdict(list); pair = defaultdict(list); bare = defaultdict(list); short = defaultdict(list); review = {}
     for i, r in al.iterrows():
         n = norm(r.alias)
@@ -117,72 +117,72 @@ def load_tables(key_csv: str = KEY_CSV, alias_csv: str = ALIAS_CSV):
 
 
 def _resolve(name, T, sido_hint=None):
-    """한 이름 -> (rows, 방법, 메시지). rows가 비면 실패."""
+    """One name -> (rows, method, message). Empty rows means failure."""
     n = norm(name)
     if not n:
-        return [], "빈값", "빈 이름"
-    if sido_hint is not None:               # 시도를 따로 아는 경우(shp sigungu_nm 점검 등): (시도, 이름) 조합만 봄
+        return [], "빈값", "empty name"
+    if sido_hint is not None:               # When the province is known separately (e.g. checking shp sigungu_nm): only the (province, name) pair is used
         cands = [(sido_hint, n)] + [c for c in split_sido(n) if c[0] == sido_hint]
         rows = [x for s_, r in cands for x in T["pair"].get((s_, r), [])]
-        return (rows, "시도힌트", "") if rows else ([], "없음", f"{sido_hint}|{n} 조합이 별칭 표에 없음")
+        return (rows, "시도힌트", "") if rows else ([], "없음", f"{sido_hint}|{n} pair not in the alias table")
     if n in T["review"]:
-        return [], "검토필요", "검토 필요 별칭: " + T["review"][n]
+        return [], "검토필요", "alias needs review: " + T["review"][n]
     if n in T["exact"]:
         return T["exact"][n], "정확", ""
     if n in {f for f, _ in _FORMS}:
-        return [], "시도", "시도 이름(시도 합계 행으로 보임)" + (". 경기 광주시라면 '경기도 광주시'처럼 시도를 붙일 것" if n == "광주시" else "")
+        return [], "시도", "province name (looks like a province total row)" + (". If this is a district sharing its name with others, prefix the province name" if n == "광주시" else "")
     if n.lower() in NATIONAL:
-        return [], "전국", "전국/합계 행"
+        return [], "전국", "national/total row"
     cands = split_sido(n)
     if any(r in SIDO_FORMS[sd] for sd, r in cands):
-        return [], "시도", "시도 이름이 겹쳐 적힌 시도 합계 행"
+        return [], "시도", "province total row with the province name written twice"
     rows = []
-    for s, r in cands:                       # 1) 시도+시군구 전체 이름
+    for s, r in cands:                       # 1) Full province + district name
         rows += T["pair"].get((s, r), [])
     if rows:
         return rows, "시도+시군구", ""
-    for s, r in cands:                       # 2) 시도+시군구에서 끝의 시·군·구 생략(식약처형 '경남 마산', '강원 양구')
+    for s, r in cands:                       # 2) Province + district with the trailing si/gun/gu dropped (food-safety style)
         rows += T["short"].get((s, r), [])
         if not rows and _strip_suffix(r):
             rows += T["short"].get((s, _strip_suffix(r)), [])
     if rows:
-        return rows, "시도+시군구(시·군·구 생략)", ""
-    if n in T["bare"]:  # 3) 시도 없는 시군구 이름(같은 이름이 여러 시도에 있으면 모호로 실패)
+        return rows, "province + district (si/gun/gu dropped)", ""
+    if n in T["bare"]:  # 3) District name without province (fails as ambiguous when the same name exists in several provinces)
         return T["bare"][n], "시군구만", ""
     if cands:
-        return [], "없음", f"시도-시군구 조합이 별칭 표에 없음: {[f'{s}|{r}' for s, r in cands]}"
-    return [], "없음", "별칭 표에 없음"
+        return [], "없음", f"province-district pair not in the alias table: {[f'{s}|{r}' for s, r in cands]}"
+    return [], "없음", "not in the alias table"
 
 
 def _pick(rows, year, subdistrict):
     codes = sorted({r[0] for r in rows})
     if len(codes) > 1:
-        return None, "모호: " + ", ".join(codes)
+        return None, "ambiguous: " + ", ".join(codes)
     kinds = {r[1] for r in rows}
     if kinds == {"일반구"} and subdistrict != "city":
-        return None, f"일반구·하위구역 표기(시 {codes[0]}의 일부). 시 합계 행과 중복 합산될 수 있어 막음 — 의도했다면 subdistrict='city'"
+        return None, f"general district or sub-area spelling (part of city {codes[0]}). Blocked because it could be double counted with the city total row - if intended, use subdistrict='city'"
     msg = ""
     if year is not None and not (isinstance(year, float) and year != year):
         y = int(year)
         ok = any((r[2] is None or y >= r[2]) and (r[3] is None or y <= r[3]) for r in rows)
         if not ok:
-            msg = "시기불일치: " + "; ".join(f"{r[4]}({r[2] or ''}~{r[3] or ''})" for r in rows)
+            msg = "period mismatch: " + "; ".join(f"{r[4]}({r[2] or ''}~{r[3] or ''})" for r in rows)
     return codes[0], msg
 
 
 def to_code(names, year=None, subdistrict: str = "error", strict_period: bool = False,
             key_csv: str = KEY_CSV, alias_csv: str = ALIAS_CSV, _detail: bool = False):
-    """이름(들) -> sigungu_cd(5자리 문자열) 목록. 하나라도 못 찾으면 SigunguKeyError.
+    """Name(s) -> list of sigungu_cd (5-character strings). SigunguKeyError if any is not found.
 
-    year: 스칼라 또는 names와 같은 길이. 별칭의 유효기간 밖이면 경고(strict_period=True면 예외).
-    subdistrict: 'error'(기본, 일반구·출장소·보건소구역 표기를 막음) | 'city'(소속 시 코드로 붙임; 합산은 직접).
+    year: scalar or the same length as names. Warning when outside an alias's valid period (exception with strict_period=True).
+    subdistrict: 'error' (default; blocks general district, branch office and health-centre area spellings) | 'city' (attach the parent city code; sum yourself).
     """
     T = load_tables(key_csv, alias_csv)
     scalar = isinstance(names, (str, bytes)) or not hasattr(names, "__iter__")
     names = [names] if scalar else list(names)
     years = [year] * len(names) if (year is None or not hasattr(year, "__iter__") or isinstance(year, str)) else list(year)
     if len(years) != len(names):
-        raise ValueError("year 길이가 names와 다름")
+        raise ValueError("year length differs from names")
     memo = {}; out = []; fails = defaultdict(set); period = defaultdict(set); detail = []
     for nm, y in zip(names, years):
         k = (nm, y)
@@ -200,13 +200,13 @@ def to_code(names, year=None, subdistrict: str = "error", strict_period: bool = 
         elif m.startswith("시기불일치"):
             period[(str(nm), m)].add(y)
     if fails:
-        lines = [f"  - '{n}' : {m}" + (f" (연도 {sorted(v for v in ys if v is not None)[:6]})" if any(v is not None for v in ys) else "")
+        lines = [f"  - '{n}' : {m}" + (f" (years {sorted(v for v in ys if v is not None)[:6]})" if any(v is not None for v in ys) else "")
                  for (n, m), ys in sorted(fails.items())]
-        raise SigunguKeyError(f"시군구 코드화 실패 {len(fails)}개 이름 — 결합을 멈춤(조용한 NA 금지).\n" + "\n".join(lines[:200]) +
-                              "\n별칭이 맞으면 sigungu_alias.csv에 한 줄 추가(출처 기록) 후 다시 실행.")
+        raise SigunguKeyError(f"district coding failed for {len(fails)} names - join stopped (no silent NA).\n" + "\n".join(lines[:200]) +
+                              "\nIf an alias is correct, add one line to sigungu_alias.csv (with its source) and run again.")
     if period:
-        msg = "별칭 유효기간 밖 연도(같은 코드로 붙였음; 원자료의 소급 표기인지 확인):\n" + "\n".join(
-            f"  - '{n}' 연도 {sorted(ys)[:8]} : {m}" for (n, m), ys in sorted(period.items()))
+        msg = "years outside the alias validity period (attached with the same code; check whether the source uses retrospective spelling):\n" + "\n".join(
+            f"  - '{n}' years {sorted(ys)[:8]} : {m}" for (n, m), ys in sorted(period.items()))
         if strict_period:
             raise SigunguKeyError(msg)
         warnings.warn(msg, stacklevel=2)
@@ -216,7 +216,7 @@ def to_code(names, year=None, subdistrict: str = "error", strict_period: bool = 
 
 
 def name_kind(names, key_csv: str = KEY_CSV, alias_csv: str = ALIAS_CSV):
-    """각 이름의 종류: 시군구 / 일반구(하위구역) / 통합전 / 시도 / 전국 / 모호 / 미확인 / 검토필요."""
+    """Kind of each name: district / general district (sub-area) / pre-merger / province / national / ambiguous / unknown / needs review."""
     T = load_tables(key_csv, alias_csv); out = []
     for nm in (names if hasattr(names, "__iter__") and not isinstance(names, str) else [names]):
         rows, how, m = _resolve(nm, T)
@@ -229,17 +229,17 @@ def name_kind(names, key_csv: str = KEY_CSV, alias_csv: str = ALIAS_CSV):
 
 def attach_code(df: pd.DataFrame, name_col: str, year_col: str | None = None, out_col: str = "sigungu_cd",
                 subdistrict: str = "error", drop_kinds=None, strict_period: bool = False, **kw) -> pd.DataFrame:
-    """df에 sigungu_cd 열을 붙여 새 df를 돌려줌. 이름 하나라도 실패하면 멈춤.
+    """Return a new df with a sigungu_cd column. Stops if any name fails.
 
-    drop_kinds: 미리 빼고 싶은 행 종류 목록(예: ['시도','전국']). 뺀 행 수를 출력함(조용히 빼지 않음).
-    통합 전 단위(마산·진해·청원·연기 등)가 같은 코드로 붙으면 (코드, 연도) 중복이 생길 수 있으니 합산은 직접 하고 panel_gate로 확인.
+    drop_kinds: list of row kinds to drop beforehand (e.g. the province and national kinds). The number of dropped rows is printed (never dropped silently).
+    Pre-merger units (Masan, Jinhae, Cheongwon, Yeongi, etc.) attached to the same code can create (code, year) duplicates, so sum them yourself and check with panel_gate.
     """
     d = df.copy()
     if drop_kinds:
         k = pd.Series(name_kind(d[name_col].tolist(), **kw), index=d.index)
         drop = k.isin(drop_kinds)
         if drop.any():
-            print(f"[attach_code] {name_col}: {drop.sum()}행 제외(종류 {sorted(k[drop].unique())}), 예: {d.loc[drop, name_col].drop_duplicates().head(5).tolist()}")
+            print(f"[attach_code] {name_col}: {drop.sum()} rows dropped (kinds {sorted(k[drop].unique())}), e.g. {d.loc[drop, name_col].drop_duplicates().head(5).tolist()}")
         d = d[~drop].copy()
     yrs = d[year_col].tolist() if year_col else None
     d[out_col] = to_code(d[name_col].tolist(), year=yrs, subdistrict=subdistrict, strict_period=strict_period, **kw)
@@ -247,16 +247,16 @@ def attach_code(df: pd.DataFrame, name_col: str, year_col: str | None = None, ou
     T = load_tables(**kw)
     merged = [(n, c) for n, y, c, h, m in det if any(r[1] == "통합전" for r in _resolve(n, T)[0])]
     if merged:
-        print(f"[attach_code] 통합 전 단위 표기 {len(merged)}개가 통합 코드로 붙음 — (코드, 연도)별 합산 필요: {merged[:8]}")
+        print(f"[attach_code] {len(merged)} pre-merger unit spellings attached to merged codes - sum by (code, year): {merged[:8]}")
     return d
 
 
 def explicit_fill(df: pd.DataFrame, col: str, how: str, reason: str, code_col: str = "sigungu_cd", year_col: str = "year",
                   log_path: str | None = None) -> pd.DataFrame:
-    """결측 채움이 꼭 필요할 때만. how='zero'(건수형 구조적 0) | 'interp'(같은 지역 안 선형 보간, 양끝은 가까운 값).
-    전국 최솟값·평균 같은 '남의 값' 채움은 제공하지 않음. 채운 칸 목록을 출력하고 log_path가 있으면 CSV로 덧붙임."""
+    """Only when filling is unavoidable. how='zero' (structural zeros for counts) | 'interp' (linear interpolation within the same district; nearest value at the ends).
+    Filling with "other districts' values" such as the national minimum or mean is not offered. Filled cells are printed and appended to a CSV when log_path is given."""
     if not reason:
-        raise ValueError("reason(채우는 이유)을 반드시 적을 것")
+        raise ValueError("reason (why the cells are filled) is required")
     d = df.sort_values([code_col, year_col]).copy()
     miss = d[col].isna()
     if how == "zero":
@@ -264,24 +264,24 @@ def explicit_fill(df: pd.DataFrame, col: str, how: str, reason: str, code_col: s
     elif how == "interp":
         d[col] = d.groupby(code_col)[col].transform(lambda s: s.interpolate(limit_direction="both"))
     else:
-        raise ValueError("how는 'zero' 또는 'interp'")
+        raise ValueError("how must be 'zero' or 'interp'")
     filled = d.loc[miss, [code_col, year_col, col]].assign(column=col, how=how, reason=reason)
-    print(f"[explicit_fill] {col}: {len(filled)}칸 채움({how}) — {reason}")
+    print(f"[explicit_fill] {col}: {len(filled)} cells filled ({how}) - {reason}")
     if len(filled):
         print(filled.head(30).to_string(index=False))
     if log_path and len(filled):
         filled.to_csv(log_path, mode="a", header=not os.path.exists(log_path), index=False, encoding="utf-8-sig")
     still = d[col].isna().sum()
     if still:
-        raise SigunguKeyError(f"{col}: 채운 뒤에도 {still}칸 결측(지역 전체가 빈 경우). 원자료에서 확인할 것")
+        raise SigunguKeyError(f"{col}: {still} cells still missing after filling (whole district empty). Check the source data")
     return d
 
 
 def read_shp_checked(path: str = DEFAULT_SHP, crs: int = 5179, area_tol: float = 0.05, key_csv: str = KEY_CSV,
                      alias_csv: str = ALIAS_CSV):
-    """final.shp를 읽어 sigungu_cd 기준으로 canonical_region을 다시 붙이고 단언.
-    단언: 행 229, 코드 고유·229와 일치, sigungu_nm이 코드의 이름과 일치, 기하 면적이 key 면적 ±5%.
-    shp의 region 라벨은 믿지 않음(다르면 경고로 알리고 코드 기준 값으로 바꿈; 원래 값은 region_shp 열)."""
+    """Read final.shp, re-attach canonical_region by sigungu_cd and assert.
+    Assertions: 229 rows, codes unique and equal to the 229 set, sigungu_nm matches the code's name, geometry area within +-5% of the key area.
+    The shp region labels are not trusted (differences are reported as warnings and replaced by code-based values; originals kept in region_shp)."""
     import geopandas as gpd
     T = load_tables(key_csv, alias_csv); key = T["key"]
     g = gpd.read_file(path)
@@ -291,14 +291,14 @@ def read_shp_checked(path: str = DEFAULT_SHP, crs: int = 5179, area_tol: float =
         g = g.to_crs(crs)
     errs = []
     if "sigungu_cd" not in g.columns:
-        raise SigunguKeyError("shp에 sigungu_cd 열 없음")
+        raise SigunguKeyError("shp has no sigungu_cd column")
     g["sigungu_cd"] = g["sigungu_cd"].astype(str).str.strip().str.zfill(5)
-    if len(g) != 229: errs.append(f"행 수 {len(g)} != 229")
+    if len(g) != 229: errs.append(f"row count {len(g)} != 229")
     dup = g.sigungu_cd[g.sigungu_cd.duplicated()].tolist()
-    if dup: errs.append(f"중복 코드 {dup}")
+    if dup: errs.append(f"duplicate codes {dup}")
     extra = sorted(set(g.sigungu_cd) - T["codes"]); missing = sorted(T["codes"] - set(g.sigungu_cd))
-    if extra: errs.append(f"229에 없는 코드 {extra}")
-    if missing: errs.append(f"빠진 코드 {missing}")
+    if extra: errs.append(f"codes not in the 229 set {extra}")
+    if missing: errs.append(f"missing codes {missing}")
     k = key.set_index("sigungu_cd")
     if "sigungu_nm" in g.columns:
         for c, nm in zip(g.sigungu_cd, g.sigungu_nm):
@@ -307,21 +307,21 @@ def read_shp_checked(path: str = DEFAULT_SHP, crs: int = 5179, area_tol: float =
             if c not in {r[0] for r in rows}:
                 rows2, _, _ = _resolve(nm, T)
                 if c not in {r[0] for r in rows2}:
-                    errs.append(f"이름 불일치 {c}: shp '{nm}' vs key '{k.at[c, 'canonical_region']}'")
+                    errs.append(f"name mismatch {c}: shp '{nm}' vs key '{k.at[c, 'canonical_region']}'")
     a = g.geometry.area / 1e6
     for c, ai in zip(g.sigungu_cd, a):
         if c in k.index:
             ref = float(k.at[c, "area_km2"])
             if abs(ai / ref - 1) > area_tol:
-                errs.append(f"면적 불일치 {c} {k.at[c, 'canonical_region']}: shp {ai:.1f} vs key {ref:.1f} km²")
+                errs.append(f"area mismatch {c} {k.at[c, 'canonical_region']}: shp {ai:.1f} vs key {ref:.1f} km2")
     if errs:
-        raise SigunguKeyError("read_shp_checked 실패:\n  " + "\n  ".join(errs[:60]))
+        raise SigunguKeyError("read_shp_checked FAIL:\n  " + "\n  ".join(errs[:60]))
     g["canonical_region"] = g.sigungu_cd.map(k["canonical_region"])
     if "region" in g.columns:
         lab = g["region"].astype(str).map(norm)
         bad = g.loc[lab != g.canonical_region, ["sigungu_cd", "region", "canonical_region"]]
         if len(bad):
-            warnings.warn("shp region 라벨이 코드와 다른 행(코드 기준으로 교정함):\n" + bad.to_string(index=False), stacklevel=2)
+            warnings.warn("rows whose shp region label differs from the code (corrected by code):\n" + bad.to_string(index=False), stacklevel=2)
         g = g.rename(columns={"region": "region_shp"})
     g["region"] = g["canonical_region"]
     g["area_km2"] = a.values
@@ -330,7 +330,7 @@ def read_shp_checked(path: str = DEFAULT_SHP, crs: int = 5179, area_tol: float =
 
 def _main(argv):
     import argparse
-    ap = argparse.ArgumentParser(description="시군구 이름 -> sigungu_cd")
+    ap = argparse.ArgumentParser(description="district name -> sigungu_cd")
     ap.add_argument("names", nargs="*"); ap.add_argument("--year", type=int)
     ap.add_argument("--file"); ap.add_argument("--col", default="region"); ap.add_argument("--year-col")
     ap.add_argument("--subdistrict", default="error")
@@ -339,7 +339,7 @@ def _main(argv):
         if a.file:
             d = pd.read_csv(a.file, dtype=str, encoding="utf-8-sig")
             d = attach_code(d, a.col, a.year_col, subdistrict=a.subdistrict)
-            print(f"통과: {a.file} {a.col} {d[a.col].nunique()}개 이름 -> {d.sigungu_cd.nunique()}개 코드")
+            print(f"PASS: {a.file} {a.col} {d[a.col].nunique()} names -> {d.sigungu_cd.nunique()} codes")
         else:
             for n, y, c, h, m in to_code(a.names, year=a.year, subdistrict=a.subdistrict, _detail=True):
                 print(f"{n}\t{c}\t{load_tables()['name_of'][c]}\t{h}\t{m}")
