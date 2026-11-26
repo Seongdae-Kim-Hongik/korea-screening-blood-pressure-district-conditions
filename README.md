@@ -2,7 +2,7 @@
 
 Analysis code for a manuscript on the district geography of the elevated blood pressure criterion of the metabolic syndrome at the Korean national general health screening.
 
-Archived version: Zenodo, https://doi.org/ZENODO_DOI (v1.0.0).
+Archived version: Zenodo, https://doi.org/10.5281/zenodo.24557967 (v1.0.0).
 
 This code is released under the MIT licence.
 
