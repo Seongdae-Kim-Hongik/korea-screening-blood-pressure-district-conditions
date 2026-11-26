@@ -1,7 +1,7 @@
 import os, json, re
 import pandas as pd
-from build_ajc_hbp import TX, put_table, OUT, N, to_pdf, TITLE, th
-import content_ajc_hbp as C
+from build_hbp import TX, put_table, OUT, N, to_pdf, TITLE, th
+import content_hbp as C
 HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.abspath(os.path.join(HERE, "..", "..")); from rroot_hbp import ap as _ap, RESULTS_ROOT as _RR; RS = _ap("results_std3")
 VARS = {"walking_rate": "ext__walking_rate", "moderate_pa_rate": "moderate_pa_rate", "public_sport_fac": "ext__public_sport_fac_per100k", "village_sport_fac": "ext__village_sport_fac_per100k",
         "obesity_rate": "obesity_rate", "high_risk_drinking": "ext__high_risk_drinking", "smoking_rate": "ext__smoking_rate", "screening_uptake": "ext__screening_uptake",
@@ -112,7 +112,7 @@ def t_rmoran():
     M = pd.read_csv(os.path.join(RS, "S50_resid_moran_by_spec.csv")); L = {"principal": "Principal model (refit)", "forced_only": "Fixed adjustments only", "parsimonious": "Parsimonious model (subset-stable characteristics)", "no_spatial": "No district effect", "iid_district": "Independent district effect only", "icar_district": "ICAR district effect", "typeI_interaction": "Knorr-Held type I interaction"}
     rows = [[L.get(r.spec, r.spec), str(int(r.n_cov)), "–" if r.spec == "typeI_interaction" else f"{r.WAIC:,.1f}", f"{r.resid_moran_I:.3f}", f"{max(r.p_perm, 0.001):.3f}"] for _, r in M.iterrows()]
     return (f"{T('rmoran')}. Residual spatial autocorrelation by model specification", ["Specification", "Terms, n", "WAIC", "Residual Moran's <i>I</i>", "<i>P</i>"], rows,
-            f"Moran's <i>I</i> of district-mean Pearson residuals on the 593-pair contact graph; 2-sided <i>P</i> from 999 permutations, computed as (b + 1)/(999 + 1) with b permutations at least as extreme, so 0.001 is the smallest attainable value; expected <i>I</i> under no autocorrelation {M.expected_I.iloc[0]:.4f}. The Knorr-Held type I WAIC is not shown because its observation-level interaction makes it not comparable with the other WAICs. The parsimonious model was chosen after the principal results (post hoc). WAICs come from a refit that saved residuals, so they differ slightly from the principal fit ({N['waic_main']:,.1f}) and from other refits. ICAR, intrinsic conditional autoregressive; WAIC, widely applicable information criterion.")
+            f"Moran's <i>I</i> of district-mean Pearson residuals on the 593-pair contact graph; 2-sided <i>P</i> from 999 permutations, computed as (b + 1)/(999 + 1) with b permutations at least as extreme, so 0.001 is the smallest attainable value; expected <i>I</i> under no autocorrelation {M.expected_I.iloc[0]:.4f}. The Knorr-Held type I WAIC is not shown because its observation-level interaction makes it not comparable with the other WAICs. The parsimonious model was chosen after the principal results (post hoc). WAICs and permutation <i>P</i> values come from a refit that saved residuals (fixed permutation seed), so they differ slightly from the principal fit (WAIC {N['waic_main']:,.1f}; <i>P</i> ≈ {N['resid_moran2'][2]:.2f}) and from other refits. ICAR, intrinsic conditional autoregressive; WAIC, widely applicable information criterion.")
 SPECS1 = [("Principal model", "S3_main_IRR.csv", "std3"), ("Knorr-Held type I", "S9_typeI_IRR.csv", "std3"), ("Knorr-Held type II", "S43_part_KH_typeII.csv", "std3"),
           ("Knorr-Held type III", "S43_part_KH_typeIII.csv", "std3"), ("Knorr-Held type IV", "S43_part_KH_typeIV.csv", "std3"), ("Spatial+", "S41_part_D1_spatial_plus.csv", "std3"),
           ("Restricted spatial regression", "S43_part_RSR.csv", "std3"),
@@ -250,9 +250,11 @@ def t_extra():
     rows.append(["__H__", "Between- and within-district components (post hoc)"])
     for part, lab in (("between", "  Between districts (district mean)"), ("within", "  Within districts (two-way centered)")):
         rows.append([lab, "–"] + [(f3([C.BW.loc[f'{VARS[k]}__{part}', c] for c in ('IRR', 'lo', 'hi')]) + (CR_A if bool(C.BW.loc[f"{VARS[k]}__{part}", "cred"]) else "")) if f"{VARS[k]}__{part}" in C.BW.index else "–" for k, _ in KEY4])
+    for part, lab in (("between", "  Between districts, per between-district SD"), ("within", "  Within districts, per within-district SD")):
+        rows.append([lab, "–"] + [(f3(N["bw_sd"][k][part]["per_comp_sd"]) + (CR_A if N["bw_sd"][k][part]["cred"] else "")) if k in N["bw_sd"] else "–" for k, _ in KEY4])
     global EXTRA_ADD_TXT; EXTRA_ADD_TXT = "; ".join(ADD)
     return (f"{T('extra')}. Further sensitivity analyses", ["Specification", "WAIC"] + [l for _, l in KEY4], rows,
-            "Rate ratios per 1 standard deviation (95% credible interval). <sup>a</sup>Credible (unrounded interval excludes 1). Each row changes 1 element of the principal specification; WAICs are compared with the same-run refit (20,799.5). " + f"<sup>b</sup>Gunwi-gun (moved from Gyeongbuk to Daegu, July 2023) and Bucheon-si (general districts reinstated, January 2024) set to missing in all 6 years ({th(N['x2_D145']['n_obs'])} district-years, {N['x2_D145']['n_regions']} districts; graph and standardization unchanged), so the WAIC is not comparable; none of the 15 terms changed credibility. All {3 * C.N_FURTHER} estimates for the 3 characteristics in the {C.N_FURTHER} further specifications were credible in the same direction as in the principal model. Between- and within-district components are per 1 standard deviation of the characteristic across all district-years (components not rescaled). Estimates for added terms and definitions are in the Supplementary Methods; overview in Fig. S2; within-district deviations in Fig. S6. PC, penalized complexity; WAIC, widely applicable information criterion.")
+            "Rate ratios per 1 standard deviation (95% credible interval). <sup>a</sup>Credible (unrounded interval excludes 1). Each row changes 1 element of the principal specification; WAICs are compared with the same-run refit (20,799.5). " + f"<sup>b</sup>Gunwi-gun (moved from Gyeongbuk to Daegu, July 2023) and Bucheon-si (general districts reinstated, January 2024) set to missing in all 6 years ({th(N['x2_D145']['n_obs'])} district-years, {N['x2_D145']['n_regions']} districts; graph and standardization unchanged), so the WAIC is not comparable; none of the 15 terms changed credibility. All {3 * C.N_FURTHER} estimates for the 3 characteristics in the {C.N_FURTHER} rows ({C.N_FURTHER_DISTINCT} further specifications and {C.N_SAMERUN} same-run refits of the principal specification) were credible in the same direction as in the principal model. Between- and within-district components are per 1 standard deviation of the characteristic across all district-years; the rows per between- or within-district SD rescale them as exp(log RR × SD of the component / SD across all district-years), with limits rescaled likewise (SD ratios, between " + ", ".join(f"{l.lower()} {N['bw_sd'][k]['between']['ratio']:.2f}" for k, l in KEY4 if k in N["bw_sd"]) + "; within " + ", ".join(f"{l.lower()} {N['bw_sd'][k]['within']['ratio']:.2f}" for k, l in KEY4 if k in N["bw_sd"]) + "). Estimates for added terms and definitions are in the Supplementary Methods; overview in Fig. S2; within-district deviations in Fig. S6. PC, penalized complexity; SD, standard deviation; WAIC, widely applicable information criterion.")
 VPL = [("spatial_structured", "Structured district effect"), ("spatial_unstructured", "Unstructured district effect"), ("fixed_forced_controls", "5 fixed adjustments"), ("fixed_hypothesis", "10 characteristics"), ("fixed_covariates", "All 15 fixed terms"), ("year_effects", "Year effects")]
 def t_vpci():
     V = N["x2_vp"]; pc = lambda x: f"{100 * x:.1f}"
@@ -325,7 +327,7 @@ BASIS = {"Walking rate": ("Aerobic activity lowers blood pressure; walkability a
          "Screening uptake": ("Wider attendance dilutes the share meeting the criterion (selection)", []),
          "Internal medicine specialists": ("Treatment counts toward the criterion; care workforce and treatment", ["vedanthan2019hypertension", "koh2024association"]),
          "Public assistance recipients": ("Deprivation and hypertension; socioeconomic gradient in treatment", ["xu2022association", "kim2026socioeconomic"])}
-import build_ajc_hbp as _BA
+import build_hbp as _BA
 CR_A = "<sup>a</sup>"; EXTRA_ADD_TXT = ""
 SR_ORDER = []
 def sref_cite(keys):
@@ -373,6 +375,7 @@ if __name__ == "__main__":
     for k in order:
         if k == "all15": built[k] = [t_all15(chr(97 + i), ALL[4 * i:4 * i + 4]) for i in range((len(ALL) + 3) // 4)]
         else: built[k] = [tabs[k]()]
+    import build_hbp as _B0; J.para(f"Analysis code: Zenodo, https://doi.org/{_B0.ZENODO}; GitHub, {_B0.GITHUB} (MIT License).", sz=10, double=False, before=6)
     J.head("Contents", 1)
     J.para("Supplementary Methods", sz=10, double=False)
     from docx.shared import Cm as _Cm
@@ -386,7 +389,7 @@ if __name__ == "__main__":
         if h == "Further sensitivity analyses": t += f" Estimates for the added terms (rate ratio per 1 standard deviation, 95% credible interval) were {EXTRA_ADD_TXT}."
         J.head(h, 2); J.para(t, sz=11, double=False, align="justify", after=4)
     cur = "portrait"
-    import build_ajc_hbp as _B
+    import build_hbp as _B
     def put_parts(J, t, fs, first_min, oneline):
         """E120: 전부 세로. 8 pt 이하로 안 들어가면 열을 나눠 part A/B/C(첫 열 라벨 반복, 각주는 마지막 part)."""
         sec = J.doc.sections[-1]; avail = (sec.page_width - sec.left_margin - sec.right_margin) / 360000

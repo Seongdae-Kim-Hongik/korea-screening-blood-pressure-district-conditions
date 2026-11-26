@@ -178,6 +178,22 @@ _b = _D2.loc["BYM2_total_area_effect_logRR"]
 N["x2_d264_fit"] = dict(waic_forced=float(_b.WAIC_forced), waic_main=float(_b.WAIC_main), n_hot_forced=int(_b.n_hot_forced), n_cold_forced=int(_b.n_cold_forced), n_hot_main=int(_b.n_hot_main), n_cold_main=int(_b.n_cold_main), agree=float(_b.class_agree), phi_forced=float(_b.phi_forced), phi_main=float(_b.phi_main),
                         forced_irr={r["cov"]: dict(raw=[float(r.IRR), float(r.lo), float(r.hi)], cred=bool(r.cred)) for _, r in _FO.iterrows()})
 assert abs(N["x2_d264_fit"]["waic_main"] - N["x2_main_same"]["waic"]) < 1e-6 and N["x2_d264"]["BYM2_total_area_effect_logRR"]["spearman"] > 0.98 and N["x2_d264"]["BYM2_total_area_effect_logRR"]["sd_ratio"] > 0.99, N["x2_d264"]
+#  RR_comp_SD = exp(log RR × SD_comp / SD_total), 구간 끝 같게. SD는 지역-연도 1,374칸에 걸친 표본 SD(ddof=1, 비율이라 ddof 무관).
+#  결과 파일 IRR·lo·hi는 88g irr()에서 소수 3자리로 저장됨 → 환산은 그 값으로, credible 판정은 결과 파일 cred 열(적합 시 미반올림 분위수)을 그대로 씀.
+_BWf = pd.read_csv(os.path.join(RS(), "S41_part_bw_twoway.csv")); _BWf["cov"] = _BWf["cov"].astype(str); _BWf = _BWf.set_index("cov"); N["bw_sd"] = {}
+for _k in ROB:
+    _v = VARS[_k]; _x = P[_v].astype(float); assert _x.notna().all() and abs(_x.std(ddof=0) - 1) < 1e-6, (_v, "표준화 열")
+    _mi = P.groupby("fbd_region")[_v].transform("mean"); _mt = P.groupby("year")[_v].transform("mean")
+    _comp = {"between": _mi, "within": _x - _mi - _mt + _x.mean()}; _sdt = float(_x.std(ddof=1)); N["bw_sd"][_k] = {"sd_total": _sdt}
+    for _pt, _s in _comp.items():
+        _r = _BWf.loc[f"{_v}__{_pt}"]; _f = float(_s.std(ddof=1)) / _sdt
+        _raw = [float(_r.IRR), float(_r.lo), float(_r.hi)]; _new = [float(np.exp(np.log(q) * _f)) for q in _raw]
+        _c = bool(_r.cred)
+        # 단조 변환(양수 배수) → 구간이 1을 벗어나는지 바뀌지 않음: 저장된 끝값이 정확히 1.000이 아닌 경우 cred 열과도 맞는지 확인
+        assert all((a > 1) == (b > 1) and (a < 1) == (b < 1) for a, b in zip(_raw, _new)), (_v, _pt)
+        if _raw[1] != 1.0 and _raw[2] != 1.0: assert _c == (_raw[1] > 1 or _raw[2] < 1) == (_new[1] > 1 or _new[2] < 1), (_v, _pt)
+        N["bw_sd"][_k][_pt] = dict(sd=float(_s.std(ddof=1)), ratio=_f, raw=_raw, per_comp_sd=_new, cred=_c, cred_after=_c)
+assert [N["bw_sd"][k]["within"]["cred"] for k in ROB] == [True, False, True], "within 성분 credible = 결과 파일(공공체육시설·기초생활 예, 비만 아니오)"
 json.dump(N, open(os.path.join(HERE, "numbers_hbp.json"), "w"), ensure_ascii=False, indent=1, default=float)
 if __name__ == "__main__":
     print({k: N[k] for k in ("cases_total_m", "exam_total_m", "rate", "sir_p10", "sir_p90", "p90p10", "gi_hot", "gi_cold", "gi_hot_sido", "gi_cold_sido", "hc", "kendall_w", "rho_2019_2024", "moran_min", "moran_max", "rm_spec", "vp", "ppc95", "oos_cov", "evalue", "rate_aux", "rho_sf_dens")})

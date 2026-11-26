@@ -8,7 +8,7 @@ from matplotlib.lines import Line2D
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 SHP = os.environ.get("ST_SHP", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "data", "boundary", "final.shp"))
-HERE = os.path.dirname(os.path.abspath(__file__)); FIG = os.path.join(HERE, "figs"); OUTF = os.path.join(os.path.dirname(HERE), "out_ajc", "Figures"); os.makedirs(FIG, exist_ok=True); os.makedirs(OUTF, exist_ok=True)
+HERE = os.path.dirname(os.path.abspath(__file__)); FIG = os.path.join(HERE, "figs"); OUTF = os.path.join(os.path.dirname(HERE), "out", "Figures"); os.makedirs(FIG, exist_ok=True); os.makedirs(OUTF, exist_ok=True)
 N = json.load(open(os.path.join(HERE, "numbers_hbp.json"))); GI = pd.read_csv(os.path.join(HERE, "gi_hbp.csv"), dtype={"sigungu_cd": str})
 MM = 1 / 25.4; W = 174 * MM; LW = 0.3
 plt.rcParams.update({"font.family": "Arial", "font.size": 10, "axes.labelsize": 12, "xtick.labelsize": 10, "ytick.labelsize": 10, "legend.fontsize": 10, "legend.title_fontsize": 10, "axes.linewidth": 1.0, "xtick.major.width": 1.0, "ytick.major.width": 1.0, "lines.linewidth": 1.0, "pdf.fonttype": 42})
@@ -27,7 +27,7 @@ def mapax(ax):
     nx, ny = x0 + 0.90 * W_, y0 + 0.70 * H_
     ax.add_patch(Polygon([[nx - 0.036 * W_, ny], [nx + 0.036 * W_, ny], [nx, ny + 0.21 * H_]], closed=True, facecolor="black", edgecolor="none")); ax.text(nx, ny + 0.225 * H_, "N", ha="center", va="bottom", fontsize=24)
 def save(fig, k, dpi):
-    p = os.path.join(FIG, f"AJC_Figure_{k}.png"); fig.savefig(p, dpi=dpi, facecolor="white"); plt.close(fig)
+    p = os.path.join(FIG, f"Figure_{k}.png"); fig.savefig(p, dpi=dpi, facecolor="white"); plt.close(fig)
     im = Image.open(p).convert("RGB"); im.save(p, dpi=(dpi, dpi)); im.save(os.path.join(OUTF, f"Figure_{k}.tif"), dpi=(dpi, dpi), compression="tiff_lzw"); return im.size
 ND = "–"
 

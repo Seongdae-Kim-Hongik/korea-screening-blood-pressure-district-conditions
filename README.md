@@ -2,7 +2,7 @@
 
 Analysis code for a manuscript on the district geography of the elevated blood pressure criterion of the metabolic syndrome at the Korean national general health screening.
 
-Archived version: Zenodo, https://doi.org/10.5281/zenodo.24557967 (v1.0.0).
+Archived version: Zenodo, https://doi.org/10.5281/zenodo.24559505 (v1.0.1).
 
 This code is released under the MIT licence.
 
@@ -51,7 +51,7 @@ Other optional environment variables: `ST_ROOT` (analysis root; default is the r
 
 ## Software
 
-R 4.6.0 with R-INLA 25.10.19, spdep and sf; Python 3.9 with pandas, geopandas, numpy, scipy, matplotlib and python-docx.
+R 4.6.0 with R-INLA 25.10.19, spdep and sf; Python 3.9 with pandas, geopandas, numpy, scipy, matplotlib and python-docx. Other R-INLA versions can shift WAIC and DIC values slightly (numerical optimization), without changing the rate ratios at the reported precision; repeat fits with the same version can also differ in the first decimal of the WAIC.
 
 ## Licence
 

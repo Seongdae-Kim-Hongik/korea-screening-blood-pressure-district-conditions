@@ -3,9 +3,9 @@ import os, re, json, subprocess
 from docx.shared import Pt
 from docx.oxml.ns import qn
 from jkms_engine import JKMS
-import content_ajc_hbp as C
-HERE = os.path.dirname(os.path.abspath(__file__)); MS = os.path.dirname(HERE); OUT = os.path.join(MS, "out_ajc"); os.makedirs(OUT, exist_ok=True)
-N = C.N; REFS = json.load(open(os.path.join(HERE, "refs_ajc_hbp.json"), encoding="utf-8")); th = C.th
+import content_hbp as C
+HERE = os.path.dirname(os.path.abspath(__file__)); MS = os.path.dirname(HERE); OUT = os.path.join(MS, "out"); os.makedirs(OUT, exist_ok=True)
+N = C.N; REFS = json.load(open(os.path.join(HERE, "refs_hbp.json"), encoding="utf-8")); th = C.th
 _zf = os.path.join(OUT, "zenodo_doi.txt"); ZENODO = open(_zf).read().strip() if os.path.exists(_zf) else "[ZENODO DOI]"
 REPO = C.REPO; GITHUB = f"https://github.com/Seongdae-Kim-Hongik/{REPO}"
 TITLE = C.TITLE; ORCID = "0000-0002-1525-0091"
@@ -18,7 +18,7 @@ AI_STATEMENT = "During the preparation of this work the author used Claude (Anth
 CONTRIB = "Seongdae Kim: Conceptualization, Data curation, Formal analysis, Methodology, Software, Visualization, Writing \u2013 original draft, Writing \u2013 review & editing."
 def data_statement(): return ("All source data are public aggregate statistics cited in the Methods. The derived district-year panel is available from the author on reasonable request. "
                               f"The analysis code, which rebuilds this panel from the public tables and refits all models, is openly available on Zenodo (https://doi.org/{ZENODO}) and GitHub ({GITHUB}) under the MIT License.")
-SRCS = ("content_ajc_hbp.py", "content_ajc_intro_methods.py")
+SRCS = ("content_hbp.py", "content_intro_methods.py")
 def cites(t): return re.sub(r"\s*\[(@[^\]]+)\]", lambda m: " {{" + ",".join(k.strip().lstrip("@") for k in m.group(1).split(";")) + "}}", t)
 def all_keys():
     src = "".join(open(os.path.join(HERE, f), encoding="utf-8").read() for f in SRCS)
@@ -227,13 +227,13 @@ def _sections(path):
                 seen.add(c._tc); cells.append(c.text)
     tcells_dup = " ".join(c.text for t in d.tables for r in t.rows for c in r.cells)
     return s, i, j, k, f, " ".join(cells), tcells_dup
-def counts(path):   # AJC: 본문 전체(초록 제외)+참고문헌+범례. 제목면·초록은 빼고, Introduction부터 끝(표 제목·각주 포함)까지
+def counts(path):
     s, i, j, k, f, tc, tcd = _sections(path)
     wc = lambda x: len(re.findall(r"\S+", x)); ws = lambda x: len([t for t in re.split(r"[\s\-–—/]+", x) if t])
     body = wc(s[i:j]); rest_text = wc(s[j:k]); refs = wc(s[k:f]); legends = wc(s[f:])
     return dict(body=body, perspectives_decl=rest_text, refs=refs, legends=legends, tables_all_cells=wc(tcd), total_ex_tables=body + rest_text + refs + legends,
                 total_incl_tables=body + rest_text + refs + legends + wc(tcd), strict_total=ws(s[i:]) + ws(tc))
-def to_pdf(p): subprocess.run(["/opt/homebrew/bin/soffice", "--headless", "-env:UserInstallation=file:///tmp/lo_hbp_ajc", "--convert-to", "pdf", "--outdir", os.path.dirname(p), p], check=True, capture_output=True)
+def to_pdf(p): subprocess.run(["/opt/homebrew/bin/soffice", "--headless", "-env:UserInstallation=file:///tmp/lo_hbp", "--convert-to", "pdf", "--outdir", os.path.dirname(p), p], check=True, capture_output=True)
 
 if __name__ == "__main__":
     p = os.path.join(OUT, "Manuscript.docx")
@@ -258,7 +258,7 @@ if __name__ == "__main__":
         for h in orph: TX.HEAD_EXTRA[h] = TX.HEAD_EXTRA.get(h, 0) + 30
         J, rl = build(f"{W['total_incl_tables']:,} (text, references, legends, and tables; abstract {aw})"); J.doc_title = "Manuscript"; J.save(p); assert counts(p) == W; to_pdf(p)
     assert not orph, orph
-    open(os.path.join(OUT, "wordcount_ajc.txt"), "w").write("".join(f"{k}={v}\n" for k, v in W.items()) + f"abstract_words={aw}\nrefs_n={len(KEYS)}\ntables=2\nfigures=2\ntitle_words={len(TITLE.split())}\n")
+    open(os.path.join(OUT, "wordcount.txt"), "w").write("".join(f"{k}={v}\n" for k, v in W.items()) + f"abstract_words={aw}\nrefs_n={len(KEYS)}\ntables=2\nfigures=2\ntitle_words={len(TITLE.split())}\n")
     open(os.path.join(OUT, "references.txt"), "w").write("\n".join(rl))
     open(os.path.join(OUT, "portal_AI_statement.txt"), "w").write(AI_STATEMENT + "\n")
     from docx import Document; from docx.shared import Cm; h = Document(); sec = h.sections[0]; sec.page_width, sec.page_height = Cm(21), Cm(29.7); sec.left_margin = sec.right_margin = sec.top_margin = sec.bottom_margin = Cm(2.54)
